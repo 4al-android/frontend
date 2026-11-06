@@ -132,16 +132,16 @@ private fun BottomBar(modifier: Modifier) {
         modifier.fillMaxWidth().height(74.dp).shadow(14.dp, shape).background(colors.raised, shape)
             .border(1.dp, colors.border, shape).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        NavItem("Accueil", R.drawable.fig_home, true, Modifier.weight(1f))
-        NavItem("Frigo", R.drawable.fig_fridge, false, Modifier.weight(1f))
+        NavItem("Accueil", R.drawable.fig_home, true, Modifier.weight(1f, fill = false).width(62.dp))
+        NavItem("Frigo", R.drawable.fig_fridge, false, Modifier.weight(1f, fill = false).width(62.dp))
         Box(
             Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(colors.accent),
             contentAlignment = Alignment.Center,
         ) { Glyph(R.drawable.fig_add, 26.dp, Color.White, "Ajouter un produit") }
-        NavItem("Courses", R.drawable.fig_basket, false, Modifier.weight(1f))
-        NavItem("Tâches", R.drawable.fig_tasks, false, Modifier.weight(1f))
+        NavItem("Courses", R.drawable.fig_basket, false, Modifier.weight(1f, fill = false).width(62.dp))
+        NavItem("Tâches", R.drawable.fig_tasks, false, Modifier.weight(1f, fill = false).width(62.dp))
     }
 }
 

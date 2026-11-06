@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColumnScope.HomeScreen() {
     var showActivity by rememberSaveable { mutableStateOf(false) }
@@ -29,7 +30,11 @@ internal fun ColumnScope.HomeScreen() {
         Initials("RT", colors.accent, 46.dp, 17)
     }
     WeeklyTasks()
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         Shortcut("Carte", R.drawable.fig_pin, primary = true)
         Shortcut("Ma coloc", R.drawable.fig_members)
         Shortcut("Dépenses", R.drawable.fig_euro)
@@ -100,9 +105,9 @@ private fun Contribution(initials: String, done: Int, total: Int, color: Color) 
 private fun Shortcut(text: String, icon: Int, primary: Boolean = false) {
     val foreground = if (primary) Color.White else colors.text
     Row(
-        Modifier.height(47.dp).background(if (primary) colors.accent else colors.raised, CircleShape)
+        Modifier.height(if (primary) 45.dp else 47.dp).background(if (primary) colors.accent else colors.raised, CircleShape)
             .border(1.dp, if (primary) Color.Transparent else colors.border, CircleShape)
-            .padding(horizontal = if (primary) 18.dp else 16.dp),
+            .padding(horizontal = if (primary) 18.dp else 17.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
