@@ -23,37 +23,22 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.saveable.listSaver
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.coloc.app.R
-import fr.coloc.app.data.local.demoProducts
-import fr.coloc.app.data.model.Category
-import fr.coloc.app.data.model.Product
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.fridge.AddProductDialog
 import fr.coloc.app.ui.fridge.FridgeScreen
+import fr.coloc.app.ui.fridge.FridgeViewModel
 import fr.coloc.app.ui.home.HomeScreen
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-private val FridgeProductsSaver = listSaver<List<Product>, Any>(
-    save = { products ->
-        products.flatMap { listOf(it.id, it.name, it.quantity) }
-    },
-    restore = { saved ->
-        saved.chunked(3).map { (id, name, quantity) ->
-            val product = demoProducts.firstOrNull { it.id == id }
-                ?: Product(id as Int, name as String, Category.Pantry)
-            product.copy(quantity = quantity as Int)
-        }
-    },
-)
-
 @Composable
 internal fun ColocApp() {
+    val fridgeViewModel: FridgeViewModel = viewModel(factory = FridgeViewModel.Factory)
     var fridge by rememberSaveable { mutableStateOf(false) }
     var addProduct by rememberSaveable { mutableStateOf(false) }
-    var products by rememberSaveable(stateSaver = FridgeProductsSaver) { mutableStateOf(demoProducts) }
     val screens = rememberSaveableStateHolder()
     val homeScroll = rememberScrollState()
     val fridgeScroll = rememberScrollState()
@@ -69,9 +54,7 @@ internal fun ColocApp() {
             ) {
                 screens.SaveableStateProvider(fridge) {
                     if (fridge) {
-                        FridgeScreen(products) { product, quantity ->
-                            products = products.map { if (it.id == product.id) it.copy(quantity = quantity) else it }
-                        }
+                        FridgeScreen(fridgeViewModel)
                     } else {
                         HomeScreen(onFridge = { fridge = true })
                     }
@@ -88,8 +71,7 @@ internal fun ColocApp() {
             AddProductDialog(
                 onDismiss = { addProduct = false },
                 onAdd = { name ->
-                    val nextId = (products.maxOfOrNull { it.id } ?: 0) + 1
-                    products = listOf(Product(nextId, name, Category.Pantry)) + products
+                    fridgeViewModel.onAdd(name)
                     fridge = true
                     addProduct = false
                 },

@@ -17,9 +17,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.coloc.app.R
 import fr.coloc.app.data.model.Category
-import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Product
 import fr.coloc.app.ui.components.Caption
 import fr.coloc.app.ui.components.Glyph
@@ -32,39 +32,19 @@ import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.components.Stat
 import fr.coloc.app.ui.theme.colors
 
-private enum class Filter(val label: String) {
-    All("Tout"), Shared("Commun"), Mine("À moi"),
-}
-
 @Composable
-internal fun ColumnScope.FridgeScreen(products: List<Product>, onQuantity: (Product, Int) -> Unit) {
-    var filter by rememberSaveable { mutableStateOf(Filter.All) }
-    var search by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
-    var sorted by rememberSaveable { mutableStateOf(false) }
+internal fun ColumnScope.FridgeScreen(viewModel: FridgeViewModel) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val controls = state.controls
     var showExpiring by rememberSaveable { mutableStateOf(false) }
 
-    val active = products.filter(Product::active)
-    val visible = active.filter { product ->
-        product.name.contains(query.trim(), ignoreCase = true) && when (filter) {
-            Filter.All -> true
-            Filter.Shared -> product.owner == null
-            Filter.Mine -> product.owner == Owner.Remy
-        }
-    }
-    val expiring = visible.filter { it.expiresIn != null }.sortedBy { it.expiresIn }
-    val inventory = if (sorted) visible.sortedBy { it.name } else visible
-    val alerts = active.count { it.expiresIn != null }
-    Heading("Frigo", "${active.size} PRODUITS · $alerts ALERTES") {
-        RoundIcon(R.drawable.fig_search, "Rechercher", onClick = {
-            search = !search
-            if (!search) query = ""
-        })
+    Heading("Frigo", "${state.active.size} PRODUITS · ${state.alerts} ALERTES") {
+        RoundIcon(R.drawable.fig_search, "Rechercher", onClick = viewModel::onToggleSearch)
         RoundIcon(R.drawable.fig_scanner, "Scanner un code-barres")
     }
-    if (search) {
+    if (controls.searchOpen) {
         OutlinedTextField(
-            query, { query = it },
+            controls.query, viewModel::onQuery,
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Rechercher un produit") },
             singleLine = true,
@@ -73,50 +53,50 @@ internal fun ColumnScope.FridgeScreen(products: List<Product>, onQuantity: (Prod
     Panel(Modifier.fillMaxWidth(), 22.dp) {
         Row(Modifier.fillMaxWidth().padding(5.dp)) {
             Filter.entries.forEach { option ->
-                val selected = option == filter
+                val selected = option == controls.filter
                 Box(
                     Modifier.weight(1f).height(34.dp).clip(CircleShape)
                         .background(if (selected) colors.accent else Color.Transparent)
                         .semantics { this.selected = selected }
-                        .clickable(role = Role.Tab) { filter = option },
+                        .clickable(role = Role.Tab) { viewModel.onFilter(option) },
                     contentAlignment = Alignment.Center,
                 ) { Label(option.label, 12, 700, if (selected) Color.White else colors.muted) }
             }
         }
     }
-    FridgeSummary(active, alerts)
-    if (expiring.isNotEmpty()) {
+    FridgeSummary(state)
+    if (state.expiring.isNotEmpty()) {
         Section("Expire bientôt", "Tout voir") { showExpiring = true }
-        ProductList(expiring) { ExpiryBadge(it) }
+        ProductList(state.expiring) { ExpiryBadge(it) }
     }
-    Section("Dans le frigo", if (sorted) "Tri par nom" else "Trier") { sorted = !sorted }
-    if (inventory.isEmpty()) {
+    Section("Dans le frigo", if (controls.sorted) "Tri par nom" else "Trier", viewModel::onToggleSort)
+    if (state.inventory.isEmpty()) {
         Panel(Modifier.fillMaxWidth()) {
             Label("Aucun produit", 15, modifier = Modifier.padding(16.dp))
         }
     } else {
-        ProductList(inventory) { product -> QuantityControl(product, onQuantity) }
+        ProductList(state.inventory) { product -> QuantityControl(product, viewModel::onQuantity) }
     }
     if (showExpiring) {
         AlertDialog(
             onDismissRequest = { showExpiring = false },
             title = { Label("Expire bientôt", 21, 800) },
-            text = { ProductList(expiring) { ExpiryBadge(it) } },
+            text = { ProductList(state.expiring) { ExpiryBadge(it) } },
             confirmButton = { TextButton(onClick = { showExpiring = false }) { Text("Fermer") } },
         )
     }
 }
 
 @Composable
-private fun FridgeSummary(products: List<Product>, alerts: Int) {
-    val counts = Category.entries.map { category -> products.count { it.category == category } }
+private fun FridgeSummary(state: FridgeUiState) {
+    val counts = state.categoryCounts
     val tints = listOf(colors.accent, colors.second, colors.third)
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(21.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Stat("PRODUITS", products.size.toString())
-                Stat("EXPIRENT", alerts.toString(), "sous 3 j", colors.warning)
-                Stat("À RACHETER", products.count(Product::lowStock).toString(), color = colors.third)
+                Stat("PRODUITS", state.active.size.toString())
+                Stat("EXPIRENT", state.alerts.toString(), "sous 3 j", colors.warning)
+                Stat("À RACHETER", state.lowStock.toString(), color = colors.third)
             }
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Caption("PAR CATÉGORIE")
