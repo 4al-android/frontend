@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import fr.coloc.app.R
+import fr.coloc.app.data.model.Owner
 
 internal class ColocColors(
     val background: Color,
@@ -70,4 +71,12 @@ internal fun ColocTheme(content: @Composable () -> Unit) {
     ) {
         CompositionLocalProvider(LocalColocColors provides palette, content = content)
     }
+}
+
+/** Couleur associée à chaque colocataire (avatars, barres de tâches). */
+@Composable
+internal fun memberColor(member: Owner) = when (member) {
+    Owner.Remy -> colors.accent
+    Owner.Racim -> colors.second
+    else -> colors.third
 }
