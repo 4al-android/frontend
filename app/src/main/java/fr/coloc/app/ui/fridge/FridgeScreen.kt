@@ -16,9 +16,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.coloc.app.R
+import fr.coloc.app.data.local.demoProducts
+import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Category
 import fr.coloc.app.data.model.Product
 import fr.coloc.app.ui.components.Caption
@@ -30,6 +33,9 @@ import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.components.Stat
+import fr.coloc.app.ui.PagePreviews
+import fr.coloc.app.ui.PreviewPage
+import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
 @Composable
@@ -253,3 +259,26 @@ internal fun AddProductDialog(onDismiss: () -> Unit, onAdd: (String) -> Unit) {
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
     )
 }
+
+@PagePreviews
+@Composable
+private fun FridgePreview() = PreviewPage {
+    FridgeContent(fridgeUiState(demoProducts, FridgeControls(), Owner.Remy), {}, {}, {}, {}, { _, _ -> })
+}
+
+@Preview(name = "Recherche et filtre « À moi »", widthDp = 393, heightDp = 1000)
+@Composable
+private fun FridgeSearchPreview() = PreviewPage {
+    val controls = FridgeControls(filter = Filter.Mine, searchOpen = true, query = "po", sorted = true)
+    FridgeContent(fridgeUiState(demoProducts, controls, Owner.Remy), {}, {}, {}, {}, { _, _ -> })
+}
+
+@Preview(name = "Frigo vide", widthDp = 393, heightDp = 900)
+@Composable
+private fun FridgeEmptyPreview() = PreviewPage {
+    FridgeContent(fridgeUiState(emptyList(), FridgeControls(), Owner.Remy), {}, {}, {}, {}, { _, _ -> })
+}
+
+@Preview(name = "Ajouter un produit")
+@Composable
+private fun AddProductDialogPreview() = ColocTheme { AddProductDialog({}, {}) }

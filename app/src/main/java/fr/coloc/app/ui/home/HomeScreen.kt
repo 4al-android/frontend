@@ -19,6 +19,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.coloc.app.R
+import fr.coloc.app.data.local.demoActivity
+import fr.coloc.app.data.local.demoContributions
+import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Activity
 import fr.coloc.app.data.model.Contribution
 import fr.coloc.app.data.model.Owner
@@ -31,6 +34,8 @@ import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.components.Stat
+import fr.coloc.app.ui.PagePreviews
+import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.theme.colors
 import kotlin.math.roundToInt
 
@@ -227,4 +232,10 @@ private fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
             }
         }
     }
+}
+
+@PagePreviews
+@Composable
+private fun HomePreview() = PreviewPage {
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {})
 }
