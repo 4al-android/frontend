@@ -23,11 +23,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import fr.coloc.app.Category
-import fr.coloc.app.FridgeProductsSaver
-import fr.coloc.app.Product
+import androidx.compose.runtime.saveable.listSaver
 import fr.coloc.app.R
-import fr.coloc.app.demoProducts
+import fr.coloc.app.data.local.demoProducts
+import fr.coloc.app.data.model.Category
+import fr.coloc.app.data.model.Product
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.fridge.AddProductDialog
@@ -35,6 +35,19 @@ import fr.coloc.app.ui.fridge.FridgeScreen
 import fr.coloc.app.ui.home.HomeScreen
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
+
+private val FridgeProductsSaver = listSaver<List<Product>, Any>(
+    save = { products ->
+        products.flatMap { listOf(it.id, it.name, it.quantity) }
+    },
+    restore = { saved ->
+        saved.chunked(3).map { (id, name, quantity) ->
+            val product = demoProducts.firstOrNull { it.id == id }
+                ?: Product(id as Int, name as String, Category.Pantry)
+            product.copy(quantity = quantity as Int)
+        }
+    },
+)
 
 @Composable
 internal fun ColocApp() {

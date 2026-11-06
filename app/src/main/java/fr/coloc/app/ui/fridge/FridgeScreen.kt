@@ -17,10 +17,10 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import fr.coloc.app.Category
-import fr.coloc.app.Owner
-import fr.coloc.app.Product
 import fr.coloc.app.R
+import fr.coloc.app.data.model.Category
+import fr.coloc.app.data.model.Owner
+import fr.coloc.app.data.model.Product
 import fr.coloc.app.ui.components.Caption
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Heading
