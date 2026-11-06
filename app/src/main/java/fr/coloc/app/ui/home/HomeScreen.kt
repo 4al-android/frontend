@@ -1,4 +1,4 @@
-package fr.coloc.app
+package fr.coloc.app.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +16,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
+import fr.coloc.app.ui.components.Caption
+import fr.coloc.app.ui.components.Glyph
+import fr.coloc.app.ui.components.Heading
+import fr.coloc.app.ui.components.Initials
+import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.Panel
+import fr.coloc.app.ui.components.RoundIcon
+import fr.coloc.app.ui.components.Section
+import fr.coloc.app.ui.components.Stat
+import fr.coloc.app.ui.theme.colors
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
