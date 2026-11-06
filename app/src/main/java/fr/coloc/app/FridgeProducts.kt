@@ -20,6 +20,7 @@ internal data class Product(
     val unit: String? = null,
     val amountPerUnit: Int = 1,
     val lowStockThreshold: Int = 0,
+    val initial: String = name.take(name.offsetByCodePoints(0, 1)).uppercase(),
 ) {
     val active get() = quantity > 0
     val lowStock get() = active && quantity <= lowStockThreshold
@@ -37,7 +38,7 @@ internal val demoProducts = listOf(
     Product(4, "Tomates grappe", Category.Fresh, quantity = 6, owner = Owner.Erwan),
     Product(5, "Lait demi-écrémé", Category.Fresh, expiresIn = 1, unit = "L"),
     Product(6, "Yaourts nature", Category.Fresh, quantity = 4, owner = Owner.Lea, expiresIn = 2),
-    Product(7, "Blancs de poulet", Category.Fresh, expiresIn = 3, unit = "g", amountPerUnit = 400),
+    Product(7, "Blancs de poulet", Category.Fresh, expiresIn = 3, unit = "g", amountPerUnit = 400, initial = "P"),
     Product(8, "Carottes", Category.Fresh, quantity = 5),
     Product(9, "Courgettes", Category.Fresh, quantity = 3),
     Product(10, "Pommes", Category.Fresh, quantity = 5, owner = Owner.Remy),

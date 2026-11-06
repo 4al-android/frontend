@@ -98,13 +98,13 @@ private fun FridgeSummary(products: List<Product>, alerts: Int) {
     val counts = Category.entries.map { category -> products.count { it.category == category } }
     val tints = listOf(colors.accent, colors.second, colors.third)
     Panel(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(21.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.padding(21.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Stat("PRODUITS", products.size.toString())
                 Stat("EXPIRENT", alerts.toString(), "sous 3 j", colors.warning)
                 Stat("À RACHETER", products.count(Product::lowStock).toString(), color = colors.third)
             }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Caption("PAR CATÉGORIE")
                 Row(
                     Modifier.fillMaxWidth().height(10.dp).background(colors.raised, CircleShape),
@@ -157,7 +157,7 @@ private fun ProductList(products: List<Product>, accessory: @Composable (Product
                     Box(
                         Modifier.size(42.dp).background(background, RoundedCornerShape(14.dp)),
                         contentAlignment = Alignment.Center,
-                    ) { Label(product.name.take(1).uppercase(), 18, 800, tint) }
+                    ) { Label(product.initial, 18, 800, tint) }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Label(product.name, 15, 700, line = 20)
                         Row(
