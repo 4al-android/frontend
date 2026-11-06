@@ -53,13 +53,17 @@ internal fun ColocApp() {
         Box(Modifier.fillMaxSize().background(colors.background)) {
             NavHost(navController, startDestination = Destination.LOGIN) {
                 composable(Destination.LOGIN) {
-                    page {
-                        LoginScreen(onLogin = {
+                    LoginScreen(
+                        onLoggedIn = {
                             navController.navigate(Destination.HOME) {
                                 popUpTo(Destination.LOGIN) { inclusive = true }
                             }
-                        })
-                    }
+                        },
+                        onForgotPassword = {},
+                        modifier = Modifier.fillMaxSize().padding(
+                            start = 24.dp, end = 24.dp, top = maxOf(56.dp, topInset + 16.dp), bottom = bottomInset + 24.dp,
+                        ),
+                    )
                 }
                 composable(Destination.HOME) { page { HomeScreen(onFridge = { selectTab(HomeTab.FRIGO) }) } }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
