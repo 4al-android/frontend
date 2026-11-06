@@ -2,31 +2,18 @@ package fr.coloc.app.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import fr.coloc.app.R
-import fr.coloc.app.ui.components.Glyph
-import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.fridge.AddProductDialog
 import fr.coloc.app.ui.fridge.FridgeScreen
 import fr.coloc.app.ui.fridge.FridgeViewModel
@@ -77,44 +64,5 @@ internal fun ColocApp() {
                 },
             )
         }
-    }
-}
-
-@Composable
-private fun BottomBar(fridge: Boolean, onScreen: (Boolean) -> Unit, onAdd: () -> Unit, modifier: Modifier) {
-    val shape = RoundedCornerShape(37.dp)
-    Row(
-        modifier.fillMaxWidth().height(74.dp).shadow(14.dp, shape).background(colors.raised, shape)
-            .border(1.dp, colors.border, shape).padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        NavItem("Accueil", R.drawable.fig_home, !fridge, Modifier.weight(1f, fill = false).width(62.dp)) { onScreen(false) }
-        NavItem("Frigo", R.drawable.fig_fridge, fridge, Modifier.weight(1f, fill = false).width(62.dp)) { onScreen(true) }
-        Box(
-            Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(colors.accent)
-                .clickable(role = Role.Button, onClick = onAdd),
-            contentAlignment = Alignment.Center,
-        ) { Glyph(R.drawable.fig_add, 26.dp, Color.White, "Ajouter un produit") }
-        NavItem("Courses", R.drawable.fig_basket, false, Modifier.weight(1f, fill = false).width(62.dp))
-        NavItem("Tâches", R.drawable.fig_tasks, false, Modifier.weight(1f, fill = false).width(62.dp))
-    }
-}
-
-@Composable
-private fun NavItem(label: String, icon: Int, active: Boolean, modifier: Modifier, onClick: (() -> Unit)? = null) {
-    Column(
-        modifier.height(52.dp).clip(RoundedCornerShape(16.dp))
-            .semantics { selected = active }
-            .clickable(enabled = onClick != null, role = Role.Tab) { onClick?.invoke() },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-    ) {
-        Box(
-            Modifier.widthIn(max = 52.dp).fillMaxWidth().height(28.dp)
-                .background(if (active) colors.selected else Color.Transparent, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) { Glyph(icon, 20.dp, if (active) colors.accentText else colors.muted) }
-        Label(label, 10, if (active) 700 else 600, if (active) colors.text else colors.muted)
     }
 }
