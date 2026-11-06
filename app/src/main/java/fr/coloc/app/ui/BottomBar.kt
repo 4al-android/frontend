@@ -18,13 +18,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
+import fr.coloc.app.navigation.Destination
+import fr.coloc.app.navigation.HomeTab
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
 @Composable
-internal fun BottomBar(fridge: Boolean, onScreen: (Boolean) -> Unit, onAdd: () -> Unit, modifier: Modifier) {
+internal fun BottomBar(currentRoute: String?, onSelect: (HomeTab) -> Unit, onAdd: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(37.dp)
     Row(
         modifier.fillMaxWidth().height(74.dp).shadow(14.dp, shape).background(colors.raised, shape)
@@ -32,8 +34,10 @@ internal fun BottomBar(fridge: Boolean, onScreen: (Boolean) -> Unit, onAdd: () -
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        NavItem("Accueil", R.drawable.fig_home, !fridge, Modifier.weight(1f, fill = false).width(62.dp)) { onScreen(false) }
-        NavItem("Frigo", R.drawable.fig_fridge, fridge, Modifier.weight(1f, fill = false).width(62.dp)) { onScreen(true) }
+        NavItem(HomeTab.HOME.label, R.drawable.fig_home, currentRoute == HomeTab.HOME.route,
+            Modifier.weight(1f, fill = false).width(62.dp)) { onSelect(HomeTab.HOME) }
+        NavItem(HomeTab.FRIGO.label, R.drawable.fig_fridge, currentRoute == HomeTab.FRIGO.route,
+            Modifier.weight(1f, fill = false).width(62.dp)) { onSelect(HomeTab.FRIGO) }
         Box(
             Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(colors.accent)
                 .clickable(role = Role.Button, onClick = onAdd),
@@ -47,14 +51,17 @@ internal fun BottomBar(fridge: Boolean, onScreen: (Boolean) -> Unit, onAdd: () -
 @Composable
 private fun NavItem(label: String, icon: Int, active: Boolean, modifier: Modifier, onClick: (() -> Unit)? = null) {
     Column(
-        modifier.height(52.dp).clip(RoundedCornerShape(16.dp))
+        modifier.height(52.dp)
+            .clip(RoundedCornerShape(16.dp))
             .semantics { selected = active }
             .clickable(enabled = onClick != null, role = Role.Tab) { onClick?.invoke() },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         Box(
-            Modifier.widthIn(max = 52.dp).fillMaxWidth().height(28.dp)
+            Modifier.widthIn(max = 52.dp)
+                .fillMaxWidth()
+                .height(28.dp)
                 .background(if (active) colors.selected else Color.Transparent, CircleShape),
             contentAlignment = Alignment.Center,
         ) { Glyph(icon, 20.dp, if (active) colors.accentText else colors.muted) }
@@ -62,6 +69,15 @@ private fun NavItem(label: String, icon: Int, active: Boolean, modifier: Modifie
     }
 }
 
-@Preview(name = "Barre du bas", widthDp = 393)
+@Preview(name = "Bottom Bar", widthDp = 393)
 @Composable
-private fun BottomBarPreview() = ColocTheme { BottomBar(fridge = true, onScreen = {}, onAdd = {}, Modifier.padding(16.dp)) }
+private fun BottomBarPreview() {
+    ColocTheme {
+        BottomBar(
+            Destination.FRIGO,
+            onSelect = {},
+            onAdd = {},
+            Modifier.padding(16.dp)
+        )
+    }
+}
