@@ -16,7 +16,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.coloc.app.R
+import fr.coloc.app.data.model.Activity
+import fr.coloc.app.data.model.Contribution
+import fr.coloc.app.data.model.Owner
 import fr.coloc.app.ui.components.Caption
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Heading
@@ -27,21 +32,25 @@ import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.components.Stat
 import fr.coloc.app.ui.theme.colors
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun ColumnScope.HomeScreen(onFridge: () -> Unit) {
+internal fun ColumnScope.HomeScreen(
+    onFridge: () -> Unit,
+    viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     var showActivity by rememberSaveable { mutableStateOf(false) }
-    var thanked by rememberSaveable { mutableStateOf(false) }
-    Heading("Salut Rémy", "DIM. 1 NOVEMBRE") {
+    Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
         RoundIcon(R.drawable.fig_message, "Messages non lus", badge = true)
         Glyph(
             if (colors.background == Color(0xFF0C1712)) R.drawable.fig_bell_dark else R.drawable.fig_bell,
             46.dp, description = "Notifications",
         )
-        Initials("RT", colors.accent, 46.dp, 17)
+        Initials(state.user.initials, colors.accent, 46.dp, 17)
     }
-    WeeklyTasks()
+    WeeklyTasks(state)
     FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -53,62 +62,77 @@ internal fun ColumnScope.HomeScreen(onFridge: () -> Unit) {
     }
     Section("À surveiller", "Frigo", onFridge)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        AlertTile("Lait demi-écrémé", "Expire demain", R.drawable.fig_warning, colors.warning, colors.warningBg,
-            Modifier.weight(1f), onFridge)
-        AlertTile("Œufs ×2", "Bientôt épuisé", R.drawable.fig_package, colors.third, colors.greenBg,
-            Modifier.weight(1f), onFridge)
+        state.expiring?.let { product ->
+            val days = product.expiresIn ?: 0
+            val subtitle = when (days) {
+                0 -> "Expire aujourd’hui"
+                1 -> "Expire demain"
+                else -> "Expire dans $days j"
+            }
+            AlertTile(product.name, subtitle, R.drawable.fig_warning, colors.warning, colors.warningBg,
+                Modifier.weight(1f), onFridge)
+        }
+        state.lowStock?.let { product ->
+            AlertTile("${product.name} ×${product.quantity}", "Bientôt épuisé", R.drawable.fig_package, colors.third,
+                colors.greenBg, Modifier.weight(1f), onFridge)
+        }
     }
     Section("Fil de la coloc", "Tout voir") { showActivity = true }
-    ActivityCard(thanked) { thanked = !thanked }
+    ActivityCard(state.activity, viewModel::onThanks)
     if (showActivity) {
         AlertDialog(
             onDismissRequest = { showActivity = false },
             title = { Label("Fil de la coloc", 21, 800) },
-            text = { ActivityCard(thanked) { thanked = !thanked } },
+            text = { ActivityCard(state.activity, viewModel::onThanks) },
             confirmButton = { TextButton(onClick = { showActivity = false }) { Label("Fermer", 14, 700) } },
         )
     }
 }
 
 @Composable
-private fun WeeklyTasks() {
+private fun memberColor(member: Owner) = when (member) {
+    Owner.Remy -> colors.accent
+    Owner.Racim -> colors.second
+    else -> colors.third
+}
+
+@Composable
+private fun WeeklyTasks(state: HomeUiState) {
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Caption("TÂCHES DE LA COLOC · SEMAINE 45")
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Label("7", 46, 800, modifier = Modifier.alignByBaseline(), line = 62, tracking = -0.92)
-                        Label("/ 10 faites", 14, 600, colors.muted, Modifier.alignByBaseline())
+                        Label(state.tasksDone.toString(), 46, 800, modifier = Modifier.alignByBaseline(), line = 62, tracking = -0.92)
+                        Label("/ ${state.tasksTotal} faites", 14, 600, colors.muted, Modifier.alignByBaseline())
                     }
                 }
                 Box(
                     Modifier.background(colors.accent, CircleShape).padding(horizontal = 11.dp, vertical = 6.dp),
-                ) { Label("70 %", 13, 700, Color.White, line = 18) }
+                ) { Label("${(state.progress * 100).roundToInt()} %", 13, 700, Color.White, line = 18) }
             }
             Box(Modifier.fillMaxWidth().height(8.dp).background(colors.raised, CircleShape)) {
-                Box(Modifier.fillMaxWidth(0.7f).fillMaxHeight().background(colors.accent, CircleShape))
+                Box(Modifier.fillMaxWidth(state.progress).fillMaxHeight().background(colors.accent, CircleShape))
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Contribution("RT", 3, 3, colors.accent)
-                Contribution("RA", 2, 3, colors.second)
-                Contribution("EL", 1, 2, colors.third)
-                Contribution("LM", 1, 2, colors.third)
+                state.contributions.forEach { ContributionBar(it) }
             }
         }
     }
 }
 
 @Composable
-private fun Contribution(initials: String, done: Int, total: Int, color: Color) {
+private fun ContributionBar(contribution: Contribution) {
+    val color = memberColor(contribution.member)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val shape = RoundedCornerShape(14.dp)
         Box(Modifier.size(56.dp).background(colors.raised, shape), contentAlignment = Alignment.BottomCenter) {
-            Box(Modifier.fillMaxWidth().fillMaxHeight(done.toFloat() / total).background(color, shape))
+            Box(Modifier.fillMaxWidth().fillMaxHeight(contribution.done.toFloat() / contribution.total).background(color, shape))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Initials(initials, color, 28.dp, 11)
-            Label("$done/$total", 11, 700, tracking = 0.55)
+            Initials(contribution.member.initials, color, 28.dp, 11)
+            Label("${contribution.done}/${contribution.total}", 11, 700, tracking = 0.55)
         }
     }
 }
@@ -149,14 +173,15 @@ private fun AlertTile(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ActivityCard(thanked: Boolean, onThanks: () -> Unit) {
+private fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
+    val extra = activity.articles - activity.items.size
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Initials("RA", colors.second, 38.dp, 14)
+                Initials(activity.author.initials, memberColor(activity.author), 38.dp, 14)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Label("Racim a fait les courses", 15, 700, line = 20)
-                    Label("Il y a 2 h · Carrefour City Voltaire", 12, 500, colors.muted, line = 16)
+                    Label("${activity.author.label} a fait les courses", 15, 700, line = 20)
+                    Label("${activity.timeAgo} · ${activity.place}", 12, 500, colors.muted, line = 16)
                 }
                 Box(Modifier.size(38.dp).background(colors.raised, CircleShape), contentAlignment = Alignment.Center) {
                     Glyph(R.drawable.fig_basket_activity, 18.dp, colors.accentText)
@@ -167,15 +192,15 @@ private fun ActivityCard(thanked: Boolean, onThanks: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                listOf("Lait", "Pâtes", "Œufs", "Tomates", "PQ", "+1").forEach { item ->
+                (activity.items + if (extra > 0) listOf("+$extra") else emptyList()).forEach { item ->
                     Label(item, 12, 700, modifier = Modifier.background(colors.card, CircleShape)
                         .padding(horizontal = 10.dp, vertical = 6.dp))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Stat("ARTICLES", "6")
-                Stat("TOTAL", "23,40", "€")
-                Stat("AU FRIGO", "5", "/ 6", colors.accentText)
+                Stat("ARTICLES", activity.articles.toString())
+                Stat("TOTAL", "%d,%02d".format(activity.totalCents / 100, activity.totalCents % 100), "€")
+                Stat("AU FRIGO", activity.inFridge.toString(), "/ ${activity.articles}", colors.accentText)
             }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -187,13 +212,11 @@ private fun ActivityCard(thanked: Boolean, onThanks: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Glyph(R.drawable.fig_heart, 18.dp, description = if (thanked) "Retirer mon merci" else "Dire merci")
-                    Label(if (thanked) "4 mercis" else "3 mercis", 13, 700)
+                    Glyph(R.drawable.fig_heart, 18.dp, description = if (activity.thanked) "Retirer mon merci" else "Dire merci")
+                    Label("${activity.thanks + if (activity.thanked) 1 else 0} mercis", 13, 700)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-                    Initials("RT", colors.accent, 28.dp, 11)
-                    Initials("EL", colors.third, 28.dp, 11)
-                    Initials("LM", colors.third, 28.dp, 11)
+                    activity.thankedBy.forEach { Initials(it.initials, memberColor(it), 28.dp, 11) }
                 }
             }
         }
