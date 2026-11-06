@@ -12,12 +12,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import fr.coloc.app.ui.BottomBar
+import fr.coloc.app.ui.auth.login.LoginScreen
 import fr.coloc.app.ui.fridge.AddProductDialog
 import fr.coloc.app.ui.fridge.FridgeScreen
 import fr.coloc.app.ui.fridge.FridgeViewModel
@@ -33,7 +33,7 @@ internal fun ColocApp() {
     var addProduct by rememberSaveable { mutableStateOf(false) }
     val selectTab: (HomeTab) -> Unit = { tab ->
         navController.navigate(tab.route) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            popUpTo(Destination.HOME) { saveState = true }
             launchSingleTop = true
             restoreState = true
         }
@@ -51,16 +51,31 @@ internal fun ColocApp() {
             )
         }
         Box(Modifier.fillMaxSize().background(colors.background)) {
-            NavHost(navController, startDestination = Destination.HOME) {
+            NavHost(navController, startDestination = Destination.LOGIN) {
+                composable(Destination.LOGIN) {
+                    LoginScreen(
+                        onLoggedIn = {
+                            navController.navigate(Destination.HOME) {
+                                popUpTo(Destination.LOGIN) { inclusive = true }
+                            }
+                        },
+                        onForgotPassword = {},
+                        modifier = Modifier.fillMaxSize().padding(
+                            start = 24.dp, end = 24.dp, top = maxOf(56.dp, topInset + 16.dp), bottom = bottomInset + 24.dp,
+                        ),
+                    )
+                }
                 composable(Destination.HOME) { page { HomeScreen(onFridge = { selectTab(HomeTab.FRIGO) }) } }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
             }
-            Box(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(220.dp)
-                    .background(Brush.verticalGradient(listOf(colors.background.copy(alpha = 0f), colors.background))),
-            )
-            BottomBar(currentRoute, selectTab, { addProduct = true }, Modifier
-                .align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = bottomInset + 8.dp))
+            if (HomeTab.entries.any { it.route == currentRoute }) {
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(220.dp)
+                        .background(Brush.verticalGradient(listOf(colors.background.copy(alpha = 0f), colors.background))),
+                )
+                BottomBar(currentRoute, selectTab, { addProduct = true }, Modifier
+                    .align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = bottomInset + 8.dp))
+            }
         }
         if (addProduct) {
             AddProductDialog(
