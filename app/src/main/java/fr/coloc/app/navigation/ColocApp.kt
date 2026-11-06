@@ -18,6 +18,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import fr.coloc.app.ui.BottomBar
 import fr.coloc.app.ui.auth.login.LoginScreen
+import fr.coloc.app.ui.auth.register.RegisterScreen
 import fr.coloc.app.ui.fridge.AddProductDialog
 import fr.coloc.app.ui.fridge.FridgeScreen
 import fr.coloc.app.ui.fridge.FridgeViewModel
@@ -50,6 +51,9 @@ internal fun ColocApp() {
                 content = content,
             )
         }
+        val authPage = Modifier.fillMaxSize().padding(
+            start = 24.dp, end = 24.dp, top = maxOf(56.dp, topInset + 16.dp), bottom = bottomInset + 24.dp,
+        )
         Box(Modifier.fillMaxSize().background(colors.background)) {
             NavHost(navController, startDestination = Destination.LOGIN) {
                 composable(Destination.LOGIN) {
@@ -60,11 +64,11 @@ internal fun ColocApp() {
                             }
                         },
                         onForgotPassword = {},
-                        modifier = Modifier.fillMaxSize().padding(
-                            start = 24.dp, end = 24.dp, top = maxOf(56.dp, topInset + 16.dp), bottom = bottomInset + 24.dp,
-                        ),
+                        onRegister = { navController.navigate(Destination.REGISTER) },
+                        modifier = authPage,
                     )
                 }
+                composable(Destination.REGISTER) { RegisterScreen(authPage) }
                 composable(Destination.HOME) { page { HomeScreen(onFridge = { selectTab(HomeTab.FRIGO) }) } }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
             }
