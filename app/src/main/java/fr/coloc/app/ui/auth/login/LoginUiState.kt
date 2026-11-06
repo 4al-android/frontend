@@ -15,6 +15,6 @@ internal fun loginInputError(email: String, password: String): String? = when {
     else -> null
 }
 
-fun isEmailValid(email: String): Boolean {
-    return android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()
-}
+private val EMAIL = Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
+
+internal fun isEmailValid(email: String): Boolean = EMAIL.matches(email.trim())
