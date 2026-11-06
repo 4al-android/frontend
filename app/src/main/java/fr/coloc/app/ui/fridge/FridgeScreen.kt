@@ -35,16 +35,32 @@ import fr.coloc.app.ui.theme.colors
 @Composable
 internal fun ColumnScope.FridgeScreen(viewModel: FridgeViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    FridgeContent(
+        state, viewModel::onFilter, viewModel::onToggleSearch, viewModel::onQuery,
+        viewModel::onToggleSort, viewModel::onQuantity,
+    )
+}
+
+/** Écran sans état : affiche l'UiState et remonte les clics. Utilisé tel quel par les previews. */
+@Composable
+private fun ColumnScope.FridgeContent(
+    state: FridgeUiState,
+    onFilter: (Filter) -> Unit,
+    onToggleSearch: () -> Unit,
+    onQuery: (String) -> Unit,
+    onToggleSort: () -> Unit,
+    onQuantity: (Product, Int) -> Unit,
+) {
     val controls = state.controls
     var showExpiring by rememberSaveable { mutableStateOf(false) }
 
     Heading("Frigo", "${state.active.size} PRODUITS · ${state.alerts} ALERTES") {
-        RoundIcon(R.drawable.fig_search, "Rechercher", onClick = viewModel::onToggleSearch)
+        RoundIcon(R.drawable.fig_search, "Rechercher", onClick = onToggleSearch)
         RoundIcon(R.drawable.fig_scanner, "Scanner un code-barres")
     }
     if (controls.searchOpen) {
         OutlinedTextField(
-            controls.query, viewModel::onQuery,
+            controls.query, onQuery,
             modifier = Modifier.fillMaxWidth(),
             label = { Text("Rechercher un produit") },
             singleLine = true,
@@ -58,7 +74,7 @@ internal fun ColumnScope.FridgeScreen(viewModel: FridgeViewModel) {
                     Modifier.weight(1f).height(34.dp).clip(CircleShape)
                         .background(if (selected) colors.accent else Color.Transparent)
                         .semantics { this.selected = selected }
-                        .clickable(role = Role.Tab) { viewModel.onFilter(option) },
+                        .clickable(role = Role.Tab) { onFilter(option) },
                     contentAlignment = Alignment.Center,
                 ) { Label(option.label, 12, 700, if (selected) Color.White else colors.muted) }
             }
@@ -69,13 +85,13 @@ internal fun ColumnScope.FridgeScreen(viewModel: FridgeViewModel) {
         Section("Expire bientôt", "Tout voir") { showExpiring = true }
         ProductList(state.expiring) { ExpiryBadge(it) }
     }
-    Section("Dans le frigo", if (controls.sorted) "Tri par nom" else "Trier", viewModel::onToggleSort)
+    Section("Dans le frigo", if (controls.sorted) "Tri par nom" else "Trier", onToggleSort)
     if (state.inventory.isEmpty()) {
         Panel(Modifier.fillMaxWidth()) {
             Label("Aucun produit", 15, modifier = Modifier.padding(16.dp))
         }
     } else {
-        ProductList(state.inventory) { product -> QuantityControl(product, viewModel::onQuantity) }
+        ProductList(state.inventory) { product -> QuantityControl(product, onQuantity) }
     }
     if (showExpiring) {
         AlertDialog(

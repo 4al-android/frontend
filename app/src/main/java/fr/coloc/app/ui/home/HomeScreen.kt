@@ -34,13 +34,19 @@ import fr.coloc.app.ui.components.Stat
 import fr.coloc.app.ui.theme.colors
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColumnScope.HomeScreen(
     onFridge: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    HomeContent(state, onFridge, viewModel::onThanks)
+}
+
+/** Écran sans état : affiche l'UiState et remonte les clics. Utilisé tel quel par les previews. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColumnScope.HomeContent(state: HomeUiState, onFridge: () -> Unit, onThanks: () -> Unit) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
     Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
         RoundIcon(R.drawable.fig_message, "Messages non lus", badge = true)
@@ -78,12 +84,12 @@ internal fun ColumnScope.HomeScreen(
         }
     }
     Section("Fil de la coloc", "Tout voir") { showActivity = true }
-    ActivityCard(state.activity, viewModel::onThanks)
+    ActivityCard(state.activity, onThanks)
     if (showActivity) {
         AlertDialog(
             onDismissRequest = { showActivity = false },
             title = { Label("Fil de la coloc", 21, 800) },
-            text = { ActivityCard(state.activity, viewModel::onThanks) },
+            text = { ActivityCard(state.activity, onThanks) },
             confirmButton = { TextButton(onClick = { showActivity = false }) { Label("Fermer", 14, 700) } },
         )
     }
