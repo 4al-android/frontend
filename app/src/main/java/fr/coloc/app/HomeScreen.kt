@@ -12,12 +12,13 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 @Composable
-internal fun ColumnScope.HomeScreen() {
+internal fun ColumnScope.HomeScreen(onFridge: () -> Unit) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
     var thanked by rememberSaveable { mutableStateOf(false) }
     Heading("Salut Rémy", "DIM. 1 NOVEMBRE") {
@@ -34,12 +35,12 @@ internal fun ColumnScope.HomeScreen() {
         Shortcut("Ma coloc", R.drawable.fig_members)
         Shortcut("Dépenses", R.drawable.fig_euro)
     }
-    Section("À surveiller", "Frigo")
+    Section("À surveiller", "Frigo", onFridge)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         AlertTile("Lait demi-écrémé", "Expire demain", R.drawable.fig_warning, colors.warning, colors.warningBg,
-            Modifier.weight(1f))
+            Modifier.weight(1f), onFridge)
         AlertTile("Œufs ×2", "Bientôt épuisé", R.drawable.fig_package, colors.third, colors.greenBg,
-            Modifier.weight(1f))
+            Modifier.weight(1f), onFridge)
     }
     Section("Fil de la coloc", "Tout voir") { showActivity = true }
     ActivityCard(thanked) { thanked = !thanked }
@@ -113,9 +114,10 @@ private fun Shortcut(text: String, icon: Int, primary: Boolean = false) {
 
 @Composable
 private fun AlertTile(
-    title: String, subtitle: String, asset: Int, tint: Color, background: Color, modifier: Modifier,
+    title: String, subtitle: String, asset: Int, tint: Color, background: Color, modifier: Modifier, onClick: () -> Unit,
 ) {
-    Panel(modifier, 22.dp) {
+    val shape = RoundedCornerShape(22.dp)
+    Panel(modifier.clip(shape).clickable(role = Role.Button, onClick = onClick), 22.dp) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
                 Modifier.size(34.dp).background(background, RoundedCornerShape(12.dp)),

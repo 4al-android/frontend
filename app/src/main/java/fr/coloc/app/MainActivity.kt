@@ -3,6 +3,7 @@ package fr.coloc.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
@@ -17,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -95,6 +98,13 @@ private fun ColocApp() {
     val dark = isSystemInDarkTheme()
     val palette = if (dark) Dark else Light
     val scheme = if (dark) darkColorScheme() else lightColorScheme()
+    var fridge by rememberSaveable { mutableStateOf(false) }
+    var addProduct by rememberSaveable { mutableStateOf(false) }
+    var products by rememberSaveable(stateSaver = FridgeProductsSaver) { mutableStateOf(demoProducts) }
+    val screens = rememberSaveableStateHolder()
+    val homeScroll = rememberScrollState()
+    val fridgeScroll = rememberScrollState()
+    BackHandler(fridge) { fridge = false }
     MaterialTheme(
         colorScheme = scheme.copy(
             primary = palette.accentText,
@@ -108,25 +118,44 @@ private fun ColocApp() {
             val bottomInset = with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
             Box(Modifier.fillMaxSize().background(colors.background)) {
                 Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    Modifier.fillMaxSize().verticalScroll(if (fridge) fridgeScroll else homeScroll)
                         .padding(start = 24.dp, end = 24.dp, top = maxOf(56.dp, topInset + 16.dp), bottom = bottomInset + 110.dp),
                     verticalArrangement = Arrangement.spacedBy(22.dp),
                 ) {
-                    HomeScreen()
+                    screens.SaveableStateProvider(fridge) {
+                        if (fridge) {
+                            FridgeScreen(products) { product, quantity ->
+                                products = products.map { if (it.id == product.id) it.copy(quantity = quantity) else it }
+                            }
+                        } else {
+                            HomeScreen(onFridge = { fridge = true })
+                        }
+                    }
                 }
                 Box(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(220.dp)
                         .background(Brush.verticalGradient(listOf(colors.background.copy(alpha = 0f), colors.background))),
                 )
-                BottomBar(Modifier
+                BottomBar(fridge, { fridge = it }, { addProduct = true }, Modifier
                     .align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = bottomInset + 8.dp))
+            }
+            if (addProduct) {
+                AddProductDialog(
+                    onDismiss = { addProduct = false },
+                    onAdd = { name ->
+                        val nextId = (products.maxOfOrNull { it.id } ?: 0) + 1
+                        products = listOf(Product(nextId, name, Category.Pantry)) + products
+                        fridge = true
+                        addProduct = false
+                    },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun BottomBar(modifier: Modifier) {
+private fun BottomBar(fridge: Boolean, onScreen: (Boolean) -> Unit, onAdd: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(37.dp)
     Row(
         modifier.fillMaxWidth().height(74.dp).shadow(14.dp, shape).background(colors.raised, shape)
@@ -134,10 +163,11 @@ private fun BottomBar(modifier: Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        NavItem("Accueil", R.drawable.fig_home, true, Modifier.weight(1f))
-        NavItem("Frigo", R.drawable.fig_fridge, false, Modifier.weight(1f))
+        NavItem("Accueil", R.drawable.fig_home, !fridge, Modifier.weight(1f)) { onScreen(false) }
+        NavItem("Frigo", R.drawable.fig_fridge, fridge, Modifier.weight(1f)) { onScreen(true) }
         Box(
-            Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(colors.accent),
+            Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(colors.accent)
+                .clickable(role = Role.Button, onClick = onAdd),
             contentAlignment = Alignment.Center,
         ) { Glyph(R.drawable.fig_add, 26.dp, Color.White, "Ajouter un produit") }
         NavItem("Courses", R.drawable.fig_basket, false, Modifier.weight(1f))
