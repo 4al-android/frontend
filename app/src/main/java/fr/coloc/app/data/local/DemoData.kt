@@ -1,8 +1,29 @@
 package fr.coloc.app.data.local
 
+import fr.coloc.app.data.model.Activity
 import fr.coloc.app.data.model.Category
+import fr.coloc.app.data.model.Contribution
 import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Product
+
+internal val demoContributions = listOf(
+    Contribution(Owner.Remy, 3, 3),
+    Contribution(Owner.Racim, 2, 3),
+    Contribution(Owner.Erwan, 1, 2),
+    Contribution(Owner.Lea, 1, 2),
+)
+
+internal val demoActivity = Activity(
+    author = Owner.Racim,
+    timeAgo = "Il y a 2 h",
+    place = "Carrefour City Voltaire",
+    items = listOf("Lait", "Pâtes", "Œufs", "Tomates", "PQ"),
+    articles = 6,
+    totalCents = 2340,
+    inFridge = 5,
+    thanks = 3,
+    thankedBy = listOf(Owner.Remy, Owner.Erwan, Owner.Lea),
+)
 
 internal val demoProducts = listOf(
     Product(1, "Œufs", Category.Fresh, quantity = 2, lowStockThreshold = 2),

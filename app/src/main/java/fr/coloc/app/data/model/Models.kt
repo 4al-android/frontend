@@ -28,3 +28,18 @@ internal data class Product(
         else -> "×$quantity"
     }
 }
+
+internal data class Contribution(val member: Owner, val done: Int, val total: Int)
+
+internal data class Activity(
+    val author: Owner,
+    val timeAgo: String,
+    val place: String,
+    val items: List<String>,
+    val articles: Int,
+    val totalCents: Int,
+    val inFridge: Int,
+    val thanks: Int,
+    val thankedBy: List<Owner>,
+    val thanked: Boolean = false,
+)
