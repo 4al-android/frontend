@@ -1,11 +1,14 @@
-package fr.coloc.app
+package fr.coloc.app.data
 
+import fr.coloc.app.data.local.demoProducts
+import fr.coloc.app.data.model.Category
+import fr.coloc.app.data.model.Product
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class FridgeProductsTest {
+class ProductTest {
     @Test
     fun stockReactsToQuantityChanges() {
         val eggs = demoProducts.first { it.name == "Œufs" }

@@ -1,0 +1,73 @@
+package fr.coloc.app.ui.home
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
+import fr.coloc.app.data.model.Activity
+import fr.coloc.app.ui.components.Glyph
+import fr.coloc.app.ui.components.Initials
+import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.Panel
+import fr.coloc.app.ui.components.Stat
+import fr.coloc.app.ui.theme.colors
+import fr.coloc.app.ui.theme.memberColor
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
+    val extra = activity.articles - activity.items.size
+    Panel(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Initials(activity.author.initials, memberColor(activity.author), 38.dp, 14)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Label("${activity.author.label} a fait les courses", 15, 700, line = 20)
+                    Label("${activity.timeAgo} · ${activity.place}", 12, 500, colors.muted, line = 16)
+                }
+                Box(Modifier.size(38.dp).background(colors.raised, CircleShape), contentAlignment = Alignment.Center) {
+                    Glyph(R.drawable.fig_basket_activity, 18.dp, colors.accentText)
+                }
+            }
+            FlowRow(
+                Modifier.fillMaxWidth().background(colors.raised, RoundedCornerShape(20.dp)).padding(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                (activity.items + if (extra > 0) listOf("+$extra") else emptyList()).forEach { item ->
+                    Label(item, 12, 700, modifier = Modifier.background(colors.card, CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 6.dp))
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Stat("ARTICLES", activity.articles.toString())
+                Stat("TOTAL", "%d,%02d".format(activity.totalCents / 100, activity.totalCents % 100), "€")
+                Stat("AU FRIGO", activity.inFridge.toString(), "/ ${activity.articles}", colors.accentText)
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onThanks),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Glyph(R.drawable.fig_heart, 18.dp, description = if (activity.thanked) "Retirer mon merci" else "Dire merci")
+                    Label("${activity.thanks + if (activity.thanked) 1 else 0} mercis", 13, 700)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+                    activity.thankedBy.forEach { Initials(it.initials, memberColor(it), 28.dp, 11) }
+                }
+            }
+        }
+    }
+}
