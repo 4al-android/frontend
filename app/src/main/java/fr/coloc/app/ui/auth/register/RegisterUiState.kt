@@ -1,5 +1,7 @@
 package fr.coloc.app.ui.auth.register
 
+import fr.coloc.app.ui.auth.login.isEmailValid
+
 internal enum class RegisterStep(val number: Int, val action: String) {
     ACCOUNT(1, "Continuer"),
     COLOC_CHOICE(2, "Continuer"),
@@ -11,5 +13,33 @@ internal const val REGISTER_STEP_COUNT = 3
 
 internal data class RegisterUiState(
     val step: RegisterStep = RegisterStep.ACCOUNT,
+    val firstName: String = "",
+    val lastName: String = "",
+    val email: String = "",
+    val password: String = "",
+    val acceptTerms: Boolean = false,
     val finished: Boolean = false,
+) {
+    val emailError: Boolean get() = email.isNotBlank() && !isEmailValid(email)
+    val passwordRules: List<Pair<String, Boolean>> get() = passwordRules(password)
+    val passwordStrength: Int get() = passwordRules.count { it.second }
+
+    val canContinue: Boolean
+        get() = when (step) {
+            RegisterStep.ACCOUNT -> firstName.isNotBlank() && lastName.isNotBlank() && isEmailValid(email) &&
+                passwordStrength == passwordRules.size && acceptTerms
+            else -> true
+        }
+}
+
+internal fun passwordRules(password: String): List<Pair<String, Boolean>> = listOf(
+    "8 caractères" to (password.length >= 8),
+    "1 chiffre" to password.any(Char::isDigit),
+    "1 symbole" to password.any { !it.isLetterOrDigit() && !it.isWhitespace() },
 )
+
+internal fun passwordStrengthLabel(strength: Int): String = when (strength) {
+    0, 1 -> "Faible"
+    2 -> "Moyen"
+    else -> "Solide"
+}
