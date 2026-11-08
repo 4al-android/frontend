@@ -4,22 +4,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.auth.register.RegisterUiState
+import fr.coloc.app.ui.components.ColocSwitch
 import fr.coloc.app.ui.components.ColocTextField
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.MembersStepper
 import fr.coloc.app.ui.components.OptionCard
-import fr.coloc.app.ui.theme.colors
 
 @Composable
 internal fun CreateColocStep(
@@ -60,17 +57,7 @@ internal fun CreateColocStep(
         }
         Spacer(Modifier.height(12.dp))
         OptionCard(R.drawable.fig_map, "Visible sur la carte", "Seul le quartier est affiché") {
-            Switch(
-                checked = state.visibleOnMap,
-                onCheckedChange = onVisibleOnMap,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = colors.accent,
-                    uncheckedThumbColor = colors.muted,
-                    uncheckedTrackColor = colors.raised,
-                    uncheckedBorderColor = colors.border,
-                ),
-            )
+            ColocSwitch(state.visibleOnMap, onVisibleOnMap)
         }
     }
 }
