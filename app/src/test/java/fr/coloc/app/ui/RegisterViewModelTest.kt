@@ -1,5 +1,6 @@
 package fr.coloc.app.ui
 
+import fr.coloc.app.ui.auth.register.ColocChoice
 import fr.coloc.app.ui.auth.register.RegisterStep
 import fr.coloc.app.ui.auth.register.RegisterUiState
 import fr.coloc.app.ui.auth.register.RegisterViewModel
@@ -19,8 +20,20 @@ class RegisterViewModelTest {
     }
 
     @Test
+    fun `rejoindre saute la création de coloc, dans les deux sens`() {
+        val vm = validAccount()
+        vm.onNext()
+        vm.onColocChoice(ColocChoice.JOIN)
+        vm.onNext()
+        assertEquals(RegisterStep.PROFILE, vm.uiState.value.step)
+        assertTrue(vm.onBack())
+        assertEquals(RegisterStep.COLOC_CHOICE, vm.uiState.value.step)
+    }
+
+    @Test
     fun `onNext parcourt les étapes puis termine`() {
         val vm = validAccount()
+        vm.onColocChoice(ColocChoice.CREATE)
         RegisterStep.entries.forEach { step ->
             assertEquals(step, vm.uiState.value.step)
             assertFalse(vm.uiState.value.finished)

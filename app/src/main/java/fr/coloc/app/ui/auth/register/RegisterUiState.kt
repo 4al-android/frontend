@@ -11,6 +11,8 @@ internal enum class RegisterStep(val number: Int, val action: String) {
 
 internal const val REGISTER_STEP_COUNT = 3
 
+internal enum class ColocChoice { JOIN, CREATE }
+
 internal data class RegisterUiState(
     val step: RegisterStep = RegisterStep.ACCOUNT,
     val firstName: String = "",
@@ -18,8 +20,12 @@ internal data class RegisterUiState(
     val email: String = "",
     val password: String = "",
     val acceptTerms: Boolean = false,
+    val colocChoice: ColocChoice = ColocChoice.JOIN,
     val finished: Boolean = false,
 ) {
+    val steps: List<RegisterStep>
+        get() = RegisterStep.entries.filter { it != RegisterStep.CREATE_COLOC || colocChoice == ColocChoice.CREATE }
+
     val emailError: Boolean get() = email.isNotBlank() && !isEmailValid(email)
     val passwordRules: List<Pair<String, Boolean>> get() = passwordRules(password)
     val passwordStrength: Int get() = passwordRules.count { it.second }
