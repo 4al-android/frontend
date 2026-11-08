@@ -49,6 +49,7 @@ internal fun RegisterScreen(
     RegisterContent(
         state, viewModel::onNext, onBack,
         viewModel::onFirstName, viewModel::onLastName, viewModel::onEmail, viewModel::onPassword, viewModel::onAcceptTerms,
+        viewModel::onColocChoice,
         modifier,
     )
 }
@@ -63,6 +64,7 @@ private fun RegisterContent(
     onEmail: (String) -> Unit,
     onPassword: (String) -> Unit,
     onAcceptTerms: (Boolean) -> Unit,
+    onColocChoice: (ColocChoice) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -70,7 +72,7 @@ private fun RegisterContent(
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 28.dp)) {
             when (state.step) {
                 RegisterStep.ACCOUNT -> AccountStep(state, onFirstName, onLastName, onEmail, onPassword, onAcceptTerms)
-                RegisterStep.COLOC_CHOICE -> ColocChoiceStep()
+                RegisterStep.COLOC_CHOICE -> ColocChoiceStep(state.colocChoice, onColocChoice)
                 RegisterStep.CREATE_COLOC -> CreateColocStep()
                 RegisterStep.PROFILE -> ProfileStep()
             }
@@ -112,11 +114,11 @@ private fun StepHeader(number: Int, onBack: () -> Unit) {
 @PagePreviews
 @Composable
 private fun RegisterPreview() = PreviewPage {
-    RegisterContent(RegisterUiState(), {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
+    RegisterContent(RegisterUiState(), {}, {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
 
 @PagePreviews
 @Composable
 private fun RegisterProfilePreview() = PreviewPage {
-    RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
+    RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
