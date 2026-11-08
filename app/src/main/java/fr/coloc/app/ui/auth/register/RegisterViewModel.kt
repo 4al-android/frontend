@@ -10,24 +10,24 @@ internal class RegisterViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
-    fun onFirstName(value: String) = _uiState.update { it.copy(firstName = value) }
-    fun onLastName(value: String) = _uiState.update { it.copy(lastName = value) }
-    fun onEmail(value: String) = _uiState.update { it.copy(email = value) }
-    fun onPassword(value: String) = _uiState.update { it.copy(password = value) }
-    fun onAcceptTerms(value: Boolean) = _uiState.update { it.copy(acceptTerms = value) }
+    // Chaque écran renvoie son formulaire modifié ; le ViewModel applique les règles métier au passage.
+
+    fun onAccount(form: AccountForm) = _uiState.update { it.copy(account = form) }
+
     fun onColocChoice(value: ColocChoice) = _uiState.update { it.copy(colocChoice = value) }
-    fun onColocName(value: String) = _uiState.update { it.copy(colocName = value) }
-    fun onColocCode(value: String) = _uiState.update {
-        it.copy(colocCode = normalizeColocCode(value), colocCodeError = null)
+
+    fun onJoin(form: JoinColocForm) = _uiState.update { state ->
+        val code = normalizeColocCode(form.code)
+        state.copy(join = form.copy(code = code, error = form.error.takeIf { code == state.join.code }))
     }
-    fun onUnknownColocCode() = _uiState.update { it.copy(colocCodeError = UNKNOWN_COLOC_CODE_ERROR) }
-    fun onAddress(value: String) = _uiState.update { it.copy(address = value) }
-    fun onMembers(value: Int) = _uiState.update { it.copy(members = value.coerceIn(COLOC_MEMBERS_RANGE)) }
-    fun onVisibleOnMap(value: Boolean) = _uiState.update { it.copy(visibleOnMap = value) }
-    fun onRoomName(value: String) = _uiState.update { it.copy(roomName = value) }
-    fun onTaskAlerts(value: Boolean) = _uiState.update { it.copy(taskAlerts = value) }
-    fun onMessageAlerts(value: Boolean) = _uiState.update { it.copy(messageAlerts = value) }
-    fun onFridgeAlerts(value: Boolean) = _uiState.update { it.copy(fridgeAlerts = value) }
+
+    fun onUnknownColocCode() = _uiState.update { it.copy(join = it.join.copy(error = UNKNOWN_COLOC_CODE_ERROR)) }
+
+    fun onCreate(form: CreateColocForm) = _uiState.update {
+        it.copy(create = form.copy(members = form.members.coerceIn(COLOC_MEMBERS_RANGE)))
+    }
+
+    fun onProfile(form: ProfileForm) = _uiState.update { it.copy(profile = form) }
 
     fun onNext() = _uiState.update { state ->
         if (!state.canContinue) return@update state
