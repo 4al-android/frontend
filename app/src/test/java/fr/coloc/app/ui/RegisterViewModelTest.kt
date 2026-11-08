@@ -6,6 +6,7 @@ import fr.coloc.app.ui.auth.register.RegisterUiState
 import fr.coloc.app.ui.auth.register.RegisterViewModel
 import fr.coloc.app.ui.auth.register.UNKNOWN_COLOC_CODE_ERROR
 import fr.coloc.app.ui.auth.register.passwordStrengthLabel
+import fr.coloc.app.ui.components.initialsOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,6 +33,31 @@ class RegisterViewModelTest {
         val join = RegisterUiState(step = RegisterStep.JOIN_COLOC, colocCode = "AB12CD")
         assertTrue(join.canContinue)
         assertFalse(join.copy(colocCode = "AB12").canContinue)
+    }
+
+    @Test
+    fun `profil - chambre et alertes`() {
+        val vm = RegisterViewModel()
+        with(vm.uiState.value) {
+            assertTrue(taskAlerts)
+            assertTrue(messageAlerts)
+            assertFalse(fridgeAlerts)
+        }
+        vm.onRoomName("Chambre 1")
+        vm.onTaskAlerts(false)
+        vm.onFridgeAlerts(true)
+        with(vm.uiState.value) {
+            assertEquals("Chambre 1", roomName)
+            assertFalse(taskAlerts)
+            assertTrue(fridgeAlerts)
+        }
+    }
+
+    @Test
+    fun `initiales du profil`() {
+        assertEquals("RT", initialsOf("rémy", " Thibaut"))
+        assertEquals("R", initialsOf("Rémy", ""))
+        assertEquals("", initialsOf("", ""))
     }
 
     @Test

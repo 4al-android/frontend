@@ -24,6 +24,10 @@ internal class RegisterViewModel : ViewModel() {
     fun onAddress(value: String) = _uiState.update { it.copy(address = value) }
     fun onMembers(value: Int) = _uiState.update { it.copy(members = value.coerceIn(COLOC_MEMBERS_RANGE)) }
     fun onVisibleOnMap(value: Boolean) = _uiState.update { it.copy(visibleOnMap = value) }
+    fun onRoomName(value: String) = _uiState.update { it.copy(roomName = value) }
+    fun onTaskAlerts(value: Boolean) = _uiState.update { it.copy(taskAlerts = value) }
+    fun onMessageAlerts(value: Boolean) = _uiState.update { it.copy(messageAlerts = value) }
+    fun onFridgeAlerts(value: Boolean) = _uiState.update { it.copy(fridgeAlerts = value) }
 
     fun onNext() = _uiState.update { state ->
         if (!state.canContinue) return@update state
