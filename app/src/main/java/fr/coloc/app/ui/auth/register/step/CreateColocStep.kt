@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
-import fr.coloc.app.ui.auth.register.RegisterUiState
+import fr.coloc.app.ui.auth.register.CreateColocForm
 import fr.coloc.app.ui.components.ColocSwitch
 import fr.coloc.app.ui.components.ColocTextField
 import fr.coloc.app.ui.components.Label
@@ -20,11 +20,8 @@ import fr.coloc.app.ui.components.OptionCard
 
 @Composable
 internal fun CreateColocStep(
-    state: RegisterUiState,
-    onColocName: (String) -> Unit,
-    onAddress: (String) -> Unit,
-    onMembers: (Int) -> Unit,
-    onVisibleOnMap: (Boolean) -> Unit,
+    form: CreateColocForm,
+    onChange: (CreateColocForm) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -34,8 +31,8 @@ internal fun CreateColocStep(
         Label("Nom de la coloc", 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
-            value = state.colocName,
-            onValueChange = onColocName,
+            value = form.name,
+            onValueChange = { onChange(form.copy(name = it)) },
             icon = R.drawable.fig_home,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             placeholder = "Ma super coloc",
@@ -45,19 +42,19 @@ internal fun CreateColocStep(
         Label("Adresse", 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
-            value = state.address,
-            onValueChange = onAddress,
+            value = form.address,
+            onValueChange = { onChange(form.copy(address = it)) },
             icon = R.drawable.fig_pin,
             placeholder = "12 rue Saint-Maur, Paris",
         )
 
         Spacer(Modifier.height(18.dp))
         OptionCard(R.drawable.fig_members, "Nombre de colocs") {
-            MembersStepper(state.members, onMembers)
+            MembersStepper(form.members) { onChange(form.copy(members = it)) }
         }
         Spacer(Modifier.height(12.dp))
         OptionCard(R.drawable.fig_map, "Visible sur la carte", "Seul le quartier est affiché") {
-            ColocSwitch(state.visibleOnMap, onVisibleOnMap)
+            ColocSwitch(form.visibleOnMap, { onChange(form.copy(visibleOnMap = it)) })
         }
     }
 }
@@ -65,14 +62,11 @@ internal fun CreateColocStep(
 @PagePreviews
 @Composable
 private fun CreateColocStepPreview() = PreviewPage {
-    CreateColocStep(
-        RegisterUiState(colocName = "Coloc Voltaire", address = "12 rue Saint-Maur, Paris"),
-        {}, {}, {}, {},
-    )
+    CreateColocStep(CreateColocForm(name = "Coloc Voltaire", address = "12 rue Saint-Maur, Paris"), {})
 }
 
 @PagePreviews
 @Composable
 private fun CreateColocStepEmptyPreview() = PreviewPage {
-    CreateColocStep(RegisterUiState(), {}, {}, {}, {})
+    CreateColocStep(CreateColocForm(), {})
 }
