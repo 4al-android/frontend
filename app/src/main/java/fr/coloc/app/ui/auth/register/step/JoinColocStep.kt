@@ -1,19 +1,60 @@
 package fr.coloc.app.ui.auth.register.step
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
+import fr.coloc.app.ui.auth.register.COLOC_CODE_LENGTH
+import fr.coloc.app.ui.auth.register.RegisterUiState
+import fr.coloc.app.ui.components.ColocTextField
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.theme.colors
 
 @Composable
-internal fun JoinColocStep(modifier: Modifier = Modifier) {
+internal fun JoinColocStep(
+    state: RegisterUiState,
+    onColocCode: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier) {
         Label("Rejoins ta coloc", 34, 800, line = 42, tracking = -0.8)
+        Spacer(Modifier.height(10.dp))
+        Label("Entre le code d'invitation envoyé par un de tes colocs.", 16, 500, colors.muted)
+
+        Spacer(Modifier.height(28.dp))
+        Label("Code d'invitation", 14, 700)
+        Spacer(Modifier.height(8.dp))
+        ColocTextField(
+            value = state.colocCode,
+            onValueChange = onColocCode,
+            icon = R.drawable.fig_members,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Characters,
+                keyboardType = KeyboardType.Ascii,
+                autoCorrectEnabled = false,
+            ),
+            placeholder = "AB12CD",
+        )
+        Spacer(Modifier.height(8.dp))
+        Label(
+            "${state.colocCode.length}/$COLOC_CODE_LENGTH caractères · Ton coloc le trouve dans les réglages de la coloc.",
+            13, 500, colors.muted,
+        )
     }
 }
 
 @PagePreviews
 @Composable
-private fun JoinColocStepPreview() = PreviewPage { JoinColocStep() }
+private fun JoinColocStepPreview() = PreviewPage { JoinColocStep(RegisterUiState(colocCode = "VOLT42"), {}) }
+
+@PagePreviews
+@Composable
+private fun JoinColocStepEmptyPreview() = PreviewPage { JoinColocStep(RegisterUiState(), {}) }
