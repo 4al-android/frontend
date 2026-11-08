@@ -39,6 +39,7 @@ import fr.coloc.app.ui.theme.colors
 internal fun LoginScreen(
     onLoggedIn: () -> Unit,
     onForgotPassword: () -> Unit,
+    onRegister: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory),
 ) {
@@ -46,7 +47,7 @@ internal fun LoginScreen(
     LaunchedEffect(state.loggedIn) { if (state.loggedIn) onLoggedIn() }
     LoginContent(
         state, viewModel::onEmail, viewModel::onPassword, viewModel::onStayConnected,
-        viewModel::onLogin, onForgotPassword,
+        viewModel::onLogin, onForgotPassword, onRegister,
         modifier = modifier,
     )
 }
@@ -59,6 +60,7 @@ private fun LoginContent(
     onStayConnected: (Boolean) -> Unit,
     onLogin: () -> Unit,
     onForgotPassword: () -> Unit,
+    onRegister: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -128,7 +130,10 @@ private fun LoginContent(
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             Label("Pas encore de compte ? ", 15, 500, colors.muted)
-            Label("Créer un compte", 15, 700, colors.accentText)
+            Label(
+                "Créer un compte", 15, 700, colors.accentText,
+                Modifier.clickable(role = Role.Button, onClick = onRegister),
+            )
         }
     }
 }
@@ -138,7 +143,7 @@ private fun LoginContent(
 private fun LoginPreview() = PreviewPage {
     LoginContent(
         LoginUiState(email = "remy.thibaut@mail.fr", password = "secret1234", stayConnected = true),
-        {}, {}, {}, {}, {}, Modifier.fillMaxSize(),
+        {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize(),
     )
 }
 
@@ -146,7 +151,7 @@ private fun LoginPreview() = PreviewPage {
 @Composable
 private fun LoginErrorPreview() = PreviewPage {
     LoginContent(
-        LoginUiState(email = "remy", error = loginInputError("remy", "")), {}, {}, {}, {}, {},
+        LoginUiState(email = "remy", error = loginInputError("remy", "")), {}, {}, {}, {}, {}, {},
         Modifier.fillMaxSize(),
     )
 }
@@ -155,7 +160,7 @@ private fun LoginErrorPreview() = PreviewPage {
 @Composable
 private fun LoginLoadingPreview() = PreviewPage {
     LoginContent(
-        LoginUiState(email = "remy@coloc.fr", password = "secret", loading = true), {}, {}, {}, {}, {},
+        LoginUiState(email = "remy@coloc.fr", password = "secret", loading = true), {}, {}, {}, {}, {}, {},
         Modifier.fillMaxSize(),
     )
 }
