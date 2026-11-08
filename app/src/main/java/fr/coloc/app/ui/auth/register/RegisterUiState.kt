@@ -23,6 +23,7 @@ internal data class RegisterUiState(
     val acceptTerms: Boolean = false,
     val colocChoice: ColocChoice = ColocChoice.JOIN,
     val colocCode: String = "",
+    val colocCodeError: String? = null,
     val colocName: String = "",
     val address: String = "",
     val members: Int = 4,
@@ -40,13 +41,14 @@ internal data class RegisterUiState(
         get() = when (step) {
             RegisterStep.ACCOUNT -> firstName.isNotBlank() && lastName.isNotBlank() && isEmailValid(email) &&
                 passwordStrength == passwordRules.size && acceptTerms
-            RegisterStep.JOIN_COLOC -> colocCode.length == COLOC_CODE_LENGTH
+            RegisterStep.JOIN_COLOC -> colocCode.length == COLOC_CODE_LENGTH && colocCodeError == null
             RegisterStep.CREATE_COLOC -> colocName.isNotBlank() && address.isNotBlank()
             else -> true
         }
 }
 
 internal const val COLOC_CODE_LENGTH = 6
+internal const val UNKNOWN_COLOC_CODE_ERROR = "Ce code ne correspond à aucune coloc."
 
 internal fun normalizeColocCode(input: String): String =
     input.filter { it.isLetterOrDigit() }.uppercase().take(COLOC_CODE_LENGTH)

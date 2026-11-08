@@ -14,6 +14,7 @@ import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.auth.register.COLOC_CODE_LENGTH
 import fr.coloc.app.ui.auth.register.RegisterUiState
+import fr.coloc.app.ui.auth.register.UNKNOWN_COLOC_CODE_ERROR
 import fr.coloc.app.ui.components.ColocTextField
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.colors
@@ -36,6 +37,7 @@ internal fun JoinColocStep(
             value = state.colocCode,
             onValueChange = onColocCode,
             icon = R.drawable.fig_members,
+            isError = state.colocCodeError != null,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Characters,
                 keyboardType = KeyboardType.Ascii,
@@ -44,16 +46,27 @@ internal fun JoinColocStep(
             placeholder = "AB12CD",
         )
         Spacer(Modifier.height(8.dp))
-        Label(
-            "${state.colocCode.length}/$COLOC_CODE_LENGTH caractères · Ton coloc le trouve dans les réglages de la coloc.",
-            13, 500, colors.muted,
-        )
+        val error = state.colocCodeError
+        if (error != null) {
+            Label(error, 14, 600, colors.warning)
+        } else {
+            Label(
+                "${state.colocCode.length}/$COLOC_CODE_LENGTH caractères · Ton coloc le trouve dans les réglages de la coloc.",
+                13, 500, colors.muted,
+            )
+        }
     }
 }
 
 @PagePreviews
 @Composable
 private fun JoinColocStepPreview() = PreviewPage { JoinColocStep(RegisterUiState(colocCode = "VOLT42"), {}) }
+
+@PagePreviews
+@Composable
+private fun JoinColocStepErrorPreview() = PreviewPage {
+    JoinColocStep(RegisterUiState(colocCode = "ZZZ999", colocCodeError = UNKNOWN_COLOC_CODE_ERROR), {})
+}
 
 @PagePreviews
 @Composable

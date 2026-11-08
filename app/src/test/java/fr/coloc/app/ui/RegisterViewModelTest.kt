@@ -4,9 +4,11 @@ import fr.coloc.app.ui.auth.register.ColocChoice
 import fr.coloc.app.ui.auth.register.RegisterStep
 import fr.coloc.app.ui.auth.register.RegisterUiState
 import fr.coloc.app.ui.auth.register.RegisterViewModel
+import fr.coloc.app.ui.auth.register.UNKNOWN_COLOC_CODE_ERROR
 import fr.coloc.app.ui.auth.register.passwordStrengthLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -30,6 +32,17 @@ class RegisterViewModelTest {
         val join = RegisterUiState(step = RegisterStep.JOIN_COLOC, colocCode = "AB12CD")
         assertTrue(join.canContinue)
         assertFalse(join.copy(colocCode = "AB12").canContinue)
+    }
+
+    @Test
+    fun `code inconnu - erreur qui bloque puis s'efface à la saisie`() {
+        val vm = RegisterViewModel()
+        vm.onColocCode("ZZZ999")
+        vm.onUnknownColocCode()
+        assertEquals(UNKNOWN_COLOC_CODE_ERROR, vm.uiState.value.colocCodeError)
+        assertFalse(vm.uiState.value.copy(step = RegisterStep.JOIN_COLOC).canContinue)
+        vm.onColocCode("ZZZ998")
+        assertNull(vm.uiState.value.colocCodeError)
     }
 
     @Test
