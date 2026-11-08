@@ -28,6 +28,10 @@ internal data class RegisterUiState(
     val address: String = "",
     val members: Int = 4,
     val visibleOnMap: Boolean = true,
+    val roomName: String = "",
+    val taskAlerts: Boolean = true,
+    val messageAlerts: Boolean = true,
+    val fridgeAlerts: Boolean = false,
     val finished: Boolean = false,
 ) {
     val steps: List<RegisterStep>
