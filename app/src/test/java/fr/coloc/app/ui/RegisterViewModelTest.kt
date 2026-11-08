@@ -19,6 +19,17 @@ class RegisterViewModelTest {
         onAcceptTerms(true)
         onColocName("Coloc Voltaire")
         onAddress("12 rue Saint-Maur")
+        onColocCode("VOLT42")
+    }
+
+    @Test
+    fun `code d'invitation nettoyé et exigé`() {
+        val vm = RegisterViewModel()
+        vm.onColocCode("ab-12 cd99")
+        assertEquals("AB12CD", vm.uiState.value.colocCode)
+        val join = RegisterUiState(step = RegisterStep.JOIN_COLOC, colocCode = "AB12CD")
+        assertTrue(join.canContinue)
+        assertFalse(join.copy(colocCode = "AB12").canContinue)
     }
 
     @Test

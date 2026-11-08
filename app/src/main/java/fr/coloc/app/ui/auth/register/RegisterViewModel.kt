@@ -17,6 +17,7 @@ internal class RegisterViewModel : ViewModel() {
     fun onAcceptTerms(value: Boolean) = _uiState.update { it.copy(acceptTerms = value) }
     fun onColocChoice(value: ColocChoice) = _uiState.update { it.copy(colocChoice = value) }
     fun onColocName(value: String) = _uiState.update { it.copy(colocName = value) }
+    fun onColocCode(value: String) = _uiState.update { it.copy(colocCode = normalizeColocCode(value)) }
     fun onAddress(value: String) = _uiState.update { it.copy(address = value) }
     fun onMembers(value: Int) = _uiState.update { it.copy(members = value.coerceIn(COLOC_MEMBERS_RANGE)) }
     fun onVisibleOnMap(value: Boolean) = _uiState.update { it.copy(visibleOnMap = value) }
