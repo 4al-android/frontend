@@ -2,6 +2,8 @@ package fr.coloc.app.ui.auth.register
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,7 +46,11 @@ internal fun RegisterScreen(
     LaunchedEffect(state.finished) { if (state.finished) onFinished() }
     val onBack = { if (!viewModel.onBack()) onExit() }
     BackHandler(onBack = onBack)
-    RegisterContent(state, viewModel::onNext, onBack, modifier)
+    RegisterContent(
+        state, viewModel::onNext, onBack,
+        viewModel::onFirstName, viewModel::onLastName, viewModel::onEmail, viewModel::onPassword, viewModel::onAcceptTerms,
+        modifier,
+    )
 }
 
 @Composable
@@ -52,23 +58,34 @@ private fun RegisterContent(
     state: RegisterUiState,
     onNext: () -> Unit,
     onBack: () -> Unit,
+    onFirstName: (String) -> Unit,
+    onLastName: (String) -> Unit,
+    onEmail: (String) -> Unit,
+    onPassword: (String) -> Unit,
+    onAcceptTerms: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
         StepHeader(state.step.number, onBack)
-        Spacer(Modifier.height(28.dp))
-        when (state.step) {
-            RegisterStep.ACCOUNT -> AccountStep()
-            RegisterStep.COLOC_CHOICE -> ColocChoiceStep()
-            RegisterStep.CREATE_COLOC -> CreateColocStep()
-            RegisterStep.PROFILE -> ProfileStep()
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 28.dp)) {
+            when (state.step) {
+                RegisterStep.ACCOUNT -> AccountStep(state, onFirstName, onLastName, onEmail, onPassword, onAcceptTerms)
+                RegisterStep.COLOC_CHOICE -> ColocChoiceStep()
+                RegisterStep.CREATE_COLOC -> CreateColocStep()
+                RegisterStep.PROFILE -> ProfileStep()
+            }
         }
-        Spacer(Modifier.weight(1f))
         Button(
             onClick = onNext,
+            enabled = state.canContinue,
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = Color.White),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.accent,
+                contentColor = Color.White,
+                disabledContainerColor = colors.accent.copy(alpha = 0.6f),
+                disabledContentColor = Color.White,
+            ),
         ) { Label(state.step.action, 17, 700, Color.White) }
     }
 }
@@ -95,11 +112,11 @@ private fun StepHeader(number: Int, onBack: () -> Unit) {
 @PagePreviews
 @Composable
 private fun RegisterPreview() = PreviewPage {
-    RegisterContent(RegisterUiState(), {}, {}, Modifier.fillMaxSize())
+    RegisterContent(RegisterUiState(), {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
 
 @PagePreviews
 @Composable
 private fun RegisterProfilePreview() = PreviewPage {
-    RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, Modifier.fillMaxSize())
+    RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
