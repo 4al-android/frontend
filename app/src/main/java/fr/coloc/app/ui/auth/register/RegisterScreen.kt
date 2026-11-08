@@ -49,11 +49,7 @@ internal fun RegisterScreen(
     BackHandler(onBack = onBack)
     RegisterContent(
         state, viewModel::onNext, onBack,
-        viewModel::onFirstName, viewModel::onLastName, viewModel::onEmail, viewModel::onPassword, viewModel::onAcceptTerms,
-        viewModel::onColocChoice, viewModel::onColocCode,
-        viewModel::onColocName, viewModel::onAddress, viewModel::onMembers,
-        viewModel::onVisibleOnMap,
-        viewModel::onRoomName, viewModel::onTaskAlerts, viewModel::onMessageAlerts, viewModel::onFridgeAlerts,
+        viewModel::onAccount, viewModel::onColocChoice, viewModel::onJoin, viewModel::onCreate, viewModel::onProfile,
         modifier,
     )
 }
@@ -63,37 +59,23 @@ private fun RegisterContent(
     state: RegisterUiState,
     onNext: () -> Unit,
     onBack: () -> Unit,
-    onFirstName: (String) -> Unit,
-    onLastName: (String) -> Unit,
-    onEmail: (String) -> Unit,
-    onPassword: (String) -> Unit,
-    onAcceptTerms: (Boolean) -> Unit,
+    onAccount: (AccountForm) -> Unit,
     onColocChoice: (ColocChoice) -> Unit,
-    onColocCode: (String) -> Unit,
-    onColocName: (String) -> Unit,
-    onAddress: (String) -> Unit,
-    onMembers: (Int) -> Unit,
-    onVisibleOnMap: (Boolean) -> Unit,
-    onRoomName: (String) -> Unit,
-    onTaskAlerts: (Boolean) -> Unit,
-    onMessageAlerts: (Boolean) -> Unit,
-    onFridgeAlerts: (Boolean) -> Unit,
+    onJoin: (JoinColocForm) -> Unit,
+    onCreate: (CreateColocForm) -> Unit,
+    onProfile: (ProfileForm) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
         StepHeader(state.step.number, onBack)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 28.dp)) {
             when (state.step) {
-                RegisterStep.ACCOUNT -> AccountStep(state, onFirstName, onLastName, onEmail, onPassword, onAcceptTerms)
+                RegisterStep.ACCOUNT -> AccountStep(state.account, onAccount)
                 RegisterStep.COLOC_CHOICE -> ColocChoiceStep(state.colocChoice, onColocChoice)
-                RegisterStep.JOIN_COLOC -> JoinColocStep(state, onColocCode)
-                RegisterStep.CREATE_COLOC -> CreateColocStep(
-                    state, onColocName, onAddress, onMembers, onVisibleOnMap,
-                )
+                RegisterStep.JOIN_COLOC -> JoinColocStep(state.join, onJoin)
+                RegisterStep.CREATE_COLOC -> CreateColocStep(state.create, onCreate)
                 // ponytail: « Ajouter une photo » ne fait rien tant qu'on n'a pas de sélecteur d'image.
-                RegisterStep.PROFILE -> ProfileStep(
-                    state, onAddPhoto = {}, onRoomName, onTaskAlerts, onMessageAlerts, onFridgeAlerts,
-                )
+                RegisterStep.PROFILE -> ProfileStep(state.account, state.profile, onProfile, onAddPhoto = {})
             }
         }
         Button(
@@ -133,11 +115,11 @@ private fun StepHeader(number: Int, onBack: () -> Unit) {
 @PagePreviews
 @Composable
 private fun RegisterPreview() = PreviewPage {
-    RegisterContent(RegisterUiState(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
+    RegisterContent(RegisterUiState(), {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
 
 @PagePreviews
 @Composable
 private fun RegisterProfilePreview() = PreviewPage {
-    RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
+    RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
