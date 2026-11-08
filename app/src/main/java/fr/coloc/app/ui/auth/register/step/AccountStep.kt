@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
-import fr.coloc.app.ui.auth.register.RegisterUiState
+import fr.coloc.app.ui.auth.register.AccountForm
 import fr.coloc.app.ui.auth.register.passwordStrengthLabel
 import fr.coloc.app.ui.components.ColocTextField
 import fr.coloc.app.ui.components.Label
@@ -33,12 +33,8 @@ import fr.coloc.app.ui.theme.colors
 
 @Composable
 internal fun AccountStep(
-    state: RegisterUiState,
-    onFirstName: (String) -> Unit,
-    onLastName: (String) -> Unit,
-    onEmail: (String) -> Unit,
-    onPassword: (String) -> Unit,
-    onAcceptTerms: (Boolean) -> Unit,
+    form: AccountForm,
+    onChange: (AccountForm) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -48,18 +44,18 @@ internal fun AccountStep(
 
         Spacer(Modifier.height(28.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NameField("Prénom", state.firstName, onFirstName, Modifier.weight(1f))
-            NameField("Nom", state.lastName, onLastName, Modifier.weight(1f))
+            NameField("Prénom", form.firstName, { onChange(form.copy(firstName = it)) }, Modifier.weight(1f))
+            NameField("Nom", form.lastName, { onChange(form.copy(lastName = it)) }, Modifier.weight(1f))
         }
 
         Spacer(Modifier.height(18.dp))
         Label("Adresse e-mail", 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
-            value = state.email,
-            onValueChange = onEmail,
+            value = form.email,
+            onValueChange = { onChange(form.copy(email = it)) },
             icon = R.drawable.fig_mail,
-            isError = state.emailError,
+            isError = form.emailError,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             placeholder = "prenom.nom@mail.fr",
         )
@@ -67,19 +63,23 @@ internal fun AccountStep(
         Spacer(Modifier.height(18.dp))
         Label("Mot de passe", 14, 700)
         Spacer(Modifier.height(8.dp))
-        PasswordOutlinedTextField(state.password, onPassword, placeholder = "Ton mot de passe")
-        if (state.password.isNotEmpty()) {
+        PasswordOutlinedTextField(
+            form.password, { onChange(form.copy(password = it)) }, placeholder = "Ton mot de passe",
+        )
+        if (form.password.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
-            PasswordStrength(state.passwordStrength, state.passwordRules)
+            PasswordStrength(form.passwordStrength, form.passwordRules)
         }
 
         Spacer(Modifier.height(18.dp))
         Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Checkbox) { onAcceptTerms(!state.acceptTerms) },
+            Modifier.fillMaxWidth().clickable(role = Role.Checkbox) {
+                onChange(form.copy(acceptTerms = !form.acceptTerms))
+            },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(
-                checked = state.acceptTerms,
+                checked = form.acceptTerms,
                 onCheckedChange = null,
                 colors = CheckboxDefaults.colors(
                     checkedColor = colors.accent, uncheckedColor = colors.border, checkmarkColor = Color.White,
@@ -131,13 +131,13 @@ private fun PasswordStrength(strength: Int, rules: List<Pair<String, Boolean>>) 
 @Composable
 private fun AccountStepPreview() = PreviewPage {
     AccountStep(
-        RegisterUiState(firstName = "Rémy", lastName = "THIBAUT", email = "remy.thibaut@mail.fr", password = "secret123", acceptTerms = true),
-        {}, {},{}, {}, {},
+        AccountForm("Rémy", "THIBAUT", "remy.thibaut@mail.fr", "secret123", acceptTerms = true),
+        {},
     )
 }
 
 @PagePreviews
 @Composable
 private fun AccountStepEmptyPreview() = PreviewPage {
-    AccountStep(RegisterUiState(), {}, {}, {}, {}, {})
+    AccountStep(AccountForm(), {})
 }
