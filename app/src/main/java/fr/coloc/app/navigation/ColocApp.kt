@@ -68,7 +68,17 @@ internal fun ColocApp() {
                         modifier = authPage,
                     )
                 }
-                composable(Destination.REGISTER) { RegisterScreen(authPage) }
+                composable(Destination.REGISTER) {
+                    RegisterScreen(
+                        onExit = { navController.popBackStack() },
+                        onFinished = {
+                            navController.navigate(Destination.HOME) {
+                                popUpTo(Destination.LOGIN) { inclusive = true }
+                            }
+                        },
+                        modifier = authPage,
+                    )
+                }
                 composable(Destination.HOME) { page { HomeScreen(onFridge = { selectTab(HomeTab.FRIGO) }) } }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
             }
