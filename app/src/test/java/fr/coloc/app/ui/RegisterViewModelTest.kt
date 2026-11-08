@@ -17,6 +17,25 @@ class RegisterViewModelTest {
         onEmail("remy@coloc.fr")
         onPassword("secret12!")
         onAcceptTerms(true)
+        onColocName("Coloc Voltaire")
+        onAddress("12 rue Saint-Maur")
+    }
+
+    @Test
+    fun `nombre de colocs borné`() {
+        val vm = RegisterViewModel()
+        vm.onMembers(1)
+        assertEquals(2, vm.uiState.value.members)
+        vm.onMembers(99)
+        assertEquals(12, vm.uiState.value.members)
+    }
+
+    @Test
+    fun `créer la coloc exige un nom et une adresse`() {
+        val ok = RegisterUiState(step = RegisterStep.CREATE_COLOC, colocName = "Voltaire", address = "12 rue Saint-Maur")
+        assertTrue(ok.canContinue)
+        assertFalse(ok.copy(colocName = " ").canContinue)
+        assertFalse(ok.copy(address = "").canContinue)
     }
 
     @Test
