@@ -29,6 +29,7 @@ import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.auth.register.step.AccountStep
 import fr.coloc.app.ui.auth.register.step.ColocChoiceStep
 import fr.coloc.app.ui.auth.register.step.CreateColocStep
+import fr.coloc.app.ui.auth.register.step.JoinColocStep
 import fr.coloc.app.ui.auth.register.step.ProfileStep
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Label
@@ -73,6 +74,7 @@ private fun RegisterContent(
             when (state.step) {
                 RegisterStep.ACCOUNT -> AccountStep(state, onFirstName, onLastName, onEmail, onPassword, onAcceptTerms)
                 RegisterStep.COLOC_CHOICE -> ColocChoiceStep(state.colocChoice, onColocChoice)
+                RegisterStep.JOIN_COLOC -> JoinColocStep()
                 RegisterStep.CREATE_COLOC -> CreateColocStep()
                 RegisterStep.PROFILE -> ProfileStep()
             }

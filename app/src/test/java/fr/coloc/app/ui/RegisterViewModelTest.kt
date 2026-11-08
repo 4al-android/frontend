@@ -20,13 +20,21 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun `rejoindre saute la création de coloc, dans les deux sens`() {
+    fun `le choix décide entre rejoindre et créer, dans les deux sens`() {
         val vm = validAccount()
         vm.onNext()
         vm.onColocChoice(ColocChoice.JOIN)
         vm.onNext()
+        assertEquals(RegisterStep.JOIN_COLOC, vm.uiState.value.step)
+        vm.onNext()
         assertEquals(RegisterStep.PROFILE, vm.uiState.value.step)
-        assertTrue(vm.onBack())
+        vm.onBack()
+        assertEquals(RegisterStep.JOIN_COLOC, vm.uiState.value.step)
+        vm.onBack()
+        vm.onColocChoice(ColocChoice.CREATE)
+        vm.onNext()
+        assertEquals(RegisterStep.CREATE_COLOC, vm.uiState.value.step)
+        vm.onBack()
         assertEquals(RegisterStep.COLOC_CHOICE, vm.uiState.value.step)
     }
 
@@ -34,7 +42,9 @@ class RegisterViewModelTest {
     fun `onNext parcourt les étapes puis termine`() {
         val vm = validAccount()
         vm.onColocChoice(ColocChoice.CREATE)
-        RegisterStep.entries.forEach { step ->
+        listOf(
+            RegisterStep.ACCOUNT, RegisterStep.COLOC_CHOICE, RegisterStep.CREATE_COLOC, RegisterStep.PROFILE,
+        ).forEach { step ->
             assertEquals(step, vm.uiState.value.step)
             assertFalse(vm.uiState.value.finished)
             vm.onNext()

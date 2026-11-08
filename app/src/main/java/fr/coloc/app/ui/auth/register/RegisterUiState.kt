@@ -2,10 +2,11 @@ package fr.coloc.app.ui.auth.register
 
 import fr.coloc.app.ui.auth.login.isEmailValid
 
-internal enum class RegisterStep(val number: Int, val action: String) {
+internal enum class RegisterStep(val number: Int, val action: String, val onlyFor: ColocChoice? = null) {
     ACCOUNT(1, "Continuer"),
     COLOC_CHOICE(2, "Continuer"),
-    CREATE_COLOC(2, "Créer la coloc"),
+    JOIN_COLOC(2, "Rejoindre la coloc", ColocChoice.JOIN),
+    CREATE_COLOC(2, "Créer la coloc", ColocChoice.CREATE),
     PROFILE(3, "C'est parti !"),
 }
 
@@ -24,7 +25,7 @@ internal data class RegisterUiState(
     val finished: Boolean = false,
 ) {
     val steps: List<RegisterStep>
-        get() = RegisterStep.entries.filter { it != RegisterStep.CREATE_COLOC || colocChoice == ColocChoice.CREATE }
+        get() = RegisterStep.entries.filter { it.onlyFor == null || it.onlyFor == colocChoice }
 
     val emailError: Boolean get() = email.isNotBlank() && !isEmailValid(email)
     val passwordRules: List<Pair<String, Boolean>> get() = passwordRules(password)
