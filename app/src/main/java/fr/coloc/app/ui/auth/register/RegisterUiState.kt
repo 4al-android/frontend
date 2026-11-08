@@ -22,6 +22,10 @@ internal data class RegisterUiState(
     val password: String = "",
     val acceptTerms: Boolean = false,
     val colocChoice: ColocChoice = ColocChoice.JOIN,
+    val colocName: String = "",
+    val address: String = "",
+    val members: Int = 4,
+    val visibleOnMap: Boolean = true,
     val finished: Boolean = false,
 ) {
     val steps: List<RegisterStep>
@@ -35,9 +39,12 @@ internal data class RegisterUiState(
         get() = when (step) {
             RegisterStep.ACCOUNT -> firstName.isNotBlank() && lastName.isNotBlank() && isEmailValid(email) &&
                 passwordStrength == passwordRules.size && acceptTerms
+            RegisterStep.CREATE_COLOC -> colocName.isNotBlank() && address.isNotBlank()
             else -> true
         }
 }
+
+internal val COLOC_MEMBERS_RANGE = 2..12
 
 internal fun passwordRules(password: String): List<Pair<String, Boolean>> = listOf(
     "8 caractères" to (password.length >= 8),
