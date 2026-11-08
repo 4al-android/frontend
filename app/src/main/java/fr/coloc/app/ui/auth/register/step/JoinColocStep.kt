@@ -13,7 +13,7 @@ import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.auth.register.COLOC_CODE_LENGTH
-import fr.coloc.app.ui.auth.register.RegisterUiState
+import fr.coloc.app.ui.auth.register.JoinColocForm
 import fr.coloc.app.ui.auth.register.UNKNOWN_COLOC_CODE_ERROR
 import fr.coloc.app.ui.components.ColocTextField
 import fr.coloc.app.ui.components.Label
@@ -21,8 +21,8 @@ import fr.coloc.app.ui.theme.colors
 
 @Composable
 internal fun JoinColocStep(
-    state: RegisterUiState,
-    onColocCode: (String) -> Unit,
+    form: JoinColocForm,
+    onChange: (JoinColocForm) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -34,10 +34,10 @@ internal fun JoinColocStep(
         Label("Code d'invitation", 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
-            value = state.colocCode,
-            onValueChange = onColocCode,
+            value = form.code,
+            onValueChange = { onChange(form.copy(code = it)) },
             icon = R.drawable.fig_members,
-            isError = state.colocCodeError != null,
+            isError = form.error != null,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Characters,
                 keyboardType = KeyboardType.Ascii,
@@ -46,12 +46,12 @@ internal fun JoinColocStep(
             placeholder = "AB12CD",
         )
         Spacer(Modifier.height(8.dp))
-        val error = state.colocCodeError
+        val error = form.error
         if (error != null) {
             Label(error, 14, 600, colors.warning)
         } else {
             Label(
-                "${state.colocCode.length}/$COLOC_CODE_LENGTH caractères · Ton coloc le trouve dans les réglages de la coloc.",
+                "${form.code.length}/$COLOC_CODE_LENGTH caractères · Ton coloc le trouve dans les réglages de la coloc.",
                 13, 500, colors.muted,
             )
         }
@@ -60,14 +60,14 @@ internal fun JoinColocStep(
 
 @PagePreviews
 @Composable
-private fun JoinColocStepPreview() = PreviewPage { JoinColocStep(RegisterUiState(colocCode = "VOLT42"), {}) }
+private fun JoinColocStepPreview() = PreviewPage { JoinColocStep(JoinColocForm(code = "VOLT42"), {}) }
 
 @PagePreviews
 @Composable
 private fun JoinColocStepErrorPreview() = PreviewPage {
-    JoinColocStep(RegisterUiState(colocCode = "ZZZ999", colocCodeError = UNKNOWN_COLOC_CODE_ERROR), {})
+    JoinColocStep(JoinColocForm(code = "ZZZ999", error = UNKNOWN_COLOC_CODE_ERROR), {})
 }
 
 @PagePreviews
 @Composable
-private fun JoinColocStepEmptyPreview() = PreviewPage { JoinColocStep(RegisterUiState(), {}) }
+private fun JoinColocStepEmptyPreview() = PreviewPage { JoinColocStep(JoinColocForm(), {}) }
