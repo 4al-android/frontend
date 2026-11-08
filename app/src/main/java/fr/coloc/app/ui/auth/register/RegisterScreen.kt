@@ -51,6 +51,8 @@ internal fun RegisterScreen(
         state, viewModel::onNext, onBack,
         viewModel::onFirstName, viewModel::onLastName, viewModel::onEmail, viewModel::onPassword, viewModel::onAcceptTerms,
         viewModel::onColocChoice,
+        viewModel::onColocName, viewModel::onAddress, viewModel::onMembers,
+        viewModel::onVisibleOnMap,
         modifier,
     )
 }
@@ -66,6 +68,10 @@ private fun RegisterContent(
     onPassword: (String) -> Unit,
     onAcceptTerms: (Boolean) -> Unit,
     onColocChoice: (ColocChoice) -> Unit,
+    onColocName: (String) -> Unit,
+    onAddress: (String) -> Unit,
+    onMembers: (Int) -> Unit,
+    onVisibleOnMap: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -75,7 +81,9 @@ private fun RegisterContent(
                 RegisterStep.ACCOUNT -> AccountStep(state, onFirstName, onLastName, onEmail, onPassword, onAcceptTerms)
                 RegisterStep.COLOC_CHOICE -> ColocChoiceStep(state.colocChoice, onColocChoice)
                 RegisterStep.JOIN_COLOC -> JoinColocStep()
-                RegisterStep.CREATE_COLOC -> CreateColocStep()
+                RegisterStep.CREATE_COLOC -> CreateColocStep(
+                    state, onColocName, onAddress, onMembers, onVisibleOnMap,
+                )
                 RegisterStep.PROFILE -> ProfileStep()
             }
         }
@@ -116,11 +124,11 @@ private fun StepHeader(number: Int, onBack: () -> Unit) {
 @PagePreviews
 @Composable
 private fun RegisterPreview() = PreviewPage {
-    RegisterContent(RegisterUiState(), {}, {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
+    RegisterContent(RegisterUiState(), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
 
 @PagePreviews
 @Composable
 private fun RegisterProfilePreview() = PreviewPage {
-    RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
+    RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
