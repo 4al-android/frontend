@@ -3,12 +3,17 @@ package fr.coloc.app.ui.auth.register
 import fr.coloc.app.data.model.Address
 import fr.coloc.app.ui.auth.login.isEmailValid
 
-internal enum class RegisterStep(val number: Int, val action: String, val onlyFor: ColocChoice? = null) {
-    ACCOUNT(1, "Continuer"),
+internal enum class RegisterStep(
+    val number: Int,
+    val action: String,
+    val loadingLabel: String = "Un instant…",
+    val onlyFor: ColocChoice? = null,
+) {
+    ACCOUNT(1, "Continuer", "Création de ton compte…"),
     COLOC_CHOICE(2, "Continuer"),
-    JOIN_COLOC(2, "Rejoindre la coloc", ColocChoice.JOIN),
-    CREATE_COLOC(2, "Créer la coloc", ColocChoice.CREATE),
-    PROFILE(3, "C'est parti !"),
+    JOIN_COLOC(2, "Rejoindre la coloc", "On rejoint ta coloc…", ColocChoice.JOIN),
+    CREATE_COLOC(2, "Créer la coloc", "Création de ta coloc…", ColocChoice.CREATE),
+    PROFILE(3, "C'est parti !", "On prépare ton espace…"),
 }
 
 internal const val REGISTER_STEP_COUNT = 3

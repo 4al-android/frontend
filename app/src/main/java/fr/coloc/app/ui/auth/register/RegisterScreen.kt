@@ -2,6 +2,7 @@ package fr.coloc.app.ui.auth.register
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +35,7 @@ import fr.coloc.app.ui.auth.register.step.JoinColocStep
 import fr.coloc.app.ui.auth.register.step.ProfileStep
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.LoadingIndicator
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.theme.colors
 
@@ -69,14 +71,19 @@ private fun RegisterContent(
 ) {
     Column(modifier) {
         StepHeader(state.step.number, onBack.takeIf { state.canGoBack })
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 28.dp)) {
-            when (state.step) {
-                RegisterStep.ACCOUNT -> AccountStep(state.account, onAccount)
-                RegisterStep.COLOC_CHOICE -> ColocChoiceStep(state.colocChoice, onColocChoice)
-                RegisterStep.JOIN_COLOC -> JoinColocStep(state.join, onJoin)
-                RegisterStep.CREATE_COLOC -> CreateColocStep(state.create, onCreate)
-                // ponytail: « Ajouter une photo » ne fait rien tant qu'on n'a pas de sélecteur d'image.
-                RegisterStep.PROFILE -> ProfileStep(state.account, state.profile, onProfile, onAddPhoto = {})
+        Crossfade(state.loading, Modifier.weight(1f), label = "register-loading") { loading ->
+            if (loading) {
+                LoadingIndicator(state.step.loadingLabel, Modifier.fillMaxSize())
+            } else {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 28.dp)) {
+                    when (state.step) {
+                        RegisterStep.ACCOUNT -> AccountStep(state.account, onAccount)
+                        RegisterStep.COLOC_CHOICE -> ColocChoiceStep(state.colocChoice, onColocChoice)
+                        RegisterStep.JOIN_COLOC -> JoinColocStep(state.join, onJoin)
+                        RegisterStep.CREATE_COLOC -> CreateColocStep(state.create, onCreate)
+                        RegisterStep.PROFILE -> ProfileStep(state.account, state.profile, onProfile, onAddPhoto = {})
+                    }
+                }
             }
         }
         AnimatedVisibility(visible = state.error != null) {
@@ -135,4 +142,10 @@ private fun RegisterErrorPreview() = PreviewPage {
         RegisterUiState(step = RegisterStep.PROFILE, error = "Cette adresse e-mail est déjà utilisée."),
         {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize(),
     )
+}
+
+@PagePreviews
+@Composable
+private fun RegisterLoadingPreview() = PreviewPage {
+    RegisterContent(RegisterUiState(loading = true), {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
