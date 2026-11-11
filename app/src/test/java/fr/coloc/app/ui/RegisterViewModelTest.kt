@@ -1,5 +1,8 @@
 package fr.coloc.app.ui
 
+import fr.coloc.app.testing.FakeBackend
+import fr.coloc.app.testing.MainDispatcherRule
+import fr.coloc.app.testing.httpError
 import fr.coloc.app.ui.auth.register.AccountForm
 import fr.coloc.app.ui.auth.register.ColocChoice
 import fr.coloc.app.ui.auth.register.CreateColocForm
@@ -15,18 +18,25 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class RegisterViewModelTest {
+    @get:Rule
+    val main = MainDispatcherRule()
+
+    private val backend = FakeBackend()
+
+    private fun newViewModel() = RegisterViewModel(backend.authRepository, backend.colocationRepository)
+
     private val account = AccountForm("Rémy", "Thibaut", "remy@coloc.fr", "secret12!", acceptTerms = true)
 
-    private fun filledViewModel() = RegisterViewModel().apply {
+    private fun filledViewModel() = newViewModel().apply {
         onAccount(account)
         onCreate(CreateColocForm(name = "Coloc Voltaire", street = "12 rue Saint-Maur", postalCode = "75011", city = "Paris"))
         onJoin(JoinColocForm(code = "VOLT42"))
     }
 
-    // --- Navigation ---
 
     @Test
     fun `onNext parcourt les étapes puis termine`() {
@@ -44,22 +54,17 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun `le choix décide entre rejoindre et créer, dans les deux sens`() {
+    fun `le choix décide entre rejoindre et créer, avec retour au choix`() {
         val vm = filledViewModel()
         vm.onNext()
         vm.onColocChoice(ColocChoice.JOIN)
         vm.onNext()
         assertEquals(RegisterStep.JOIN_COLOC, vm.uiState.value.step)
-        vm.onNext()
-        assertEquals(RegisterStep.PROFILE, vm.uiState.value.step)
         vm.onBack()
-        assertEquals(RegisterStep.JOIN_COLOC, vm.uiState.value.step)
-        vm.onBack()
+        assertEquals(RegisterStep.COLOC_CHOICE, vm.uiState.value.step)
         vm.onColocChoice(ColocChoice.CREATE)
         vm.onNext()
         assertEquals(RegisterStep.CREATE_COLOC, vm.uiState.value.step)
-        vm.onBack()
-        assertEquals(RegisterStep.COLOC_CHOICE, vm.uiState.value.step)
     }
 
     @Test
@@ -68,19 +73,44 @@ class RegisterViewModelTest {
         vm.onAccount(account.copy(acceptTerms = false))
         vm.onNext()
         assertEquals(RegisterStep.ACCOUNT, vm.uiState.value.step)
+        assertTrue(backend.auth.registrations.isEmpty())
     }
 
     @Test
-    fun `onBack recule et renvoie false sur la première étape`() {
+    fun `onBack renvoie false sur la première étape`() {
         val vm = filledViewModel()
-        vm.onNext()
-        assertTrue(vm.onBack())
-        assertEquals(RegisterStep.ACCOUNT, vm.uiState.value.step)
         assertFalse(vm.onBack())
         assertEquals(RegisterStep.ACCOUNT, vm.uiState.value.step)
     }
 
-    // --- Compte ---
+    @Test
+    fun `chaque étape appelle l'API au moment où on la valide`() {
+        val vm = filledViewModel()
+        vm.onColocChoice(ColocChoice.CREATE)
+        vm.onNext()
+        assertEquals(1, backend.auth.registrations.size)
+        assertTrue(backend.colocations.created.isEmpty())
+        vm.onNext()
+        vm.onNext()
+        assertEquals(1, backend.colocations.created.size)
+        assertEquals("c1", vm.uiState.value.colocationId)
+        assertTrue(backend.me.settings.isEmpty())
+    }
+
+    @Test
+    fun `retour bloqué une fois le compte puis la coloc enregistrés`() {
+        val vm = filledViewModel()
+        vm.onNext()
+        assertFalse(vm.uiState.value.canGoBack)
+        assertTrue(vm.onBack())
+        assertEquals(RegisterStep.COLOC_CHOICE, vm.uiState.value.step)
+        vm.onNext()
+        vm.onNext()
+        assertEquals(RegisterStep.PROFILE, vm.uiState.value.step)
+        assertTrue(vm.onBack())
+        assertEquals(RegisterStep.PROFILE, vm.uiState.value.step)
+    }
+
 
     @Test
     fun `validation du compte`() {
@@ -103,11 +133,10 @@ class RegisterViewModelTest {
         assertEquals("Solide", passwordStrengthLabel(3))
     }
 
-    // --- Rejoindre une coloc ---
 
     @Test
     fun `code d'invitation nettoyé et exigé`() {
-        val vm = RegisterViewModel()
+        val vm = newViewModel()
         vm.onJoin(JoinColocForm(code = "ab-12 cd99"))
         assertEquals("AB12CD", vm.uiState.value.join.code)
         assertTrue(JoinColocForm(code = "AB12CD").isValid)
@@ -116,7 +145,7 @@ class RegisterViewModelTest {
 
     @Test
     fun `code inconnu - erreur qui bloque puis s'efface à la saisie`() {
-        val vm = RegisterViewModel()
+        val vm = newViewModel()
         vm.onJoin(JoinColocForm(code = "ZZZ999"))
         vm.onUnknownColocCode()
         val join = vm.uiState.value.join
@@ -128,18 +157,17 @@ class RegisterViewModelTest {
 
     @Test
     fun `l'erreur reste si le code ne change pas`() {
-        val vm = RegisterViewModel()
+        val vm = newViewModel()
         vm.onJoin(JoinColocForm(code = "ZZZ999"))
         vm.onUnknownColocCode()
         vm.onJoin(vm.uiState.value.join.copy(code = "zzz-999"))
         assertEquals(UNKNOWN_COLOC_CODE_ERROR, vm.uiState.value.join.error)
     }
 
-    // --- Créer une coloc ---
 
     @Test
     fun `nombre de colocs borné`() {
-        val vm = RegisterViewModel()
+        val vm = newViewModel()
         vm.onCreate(CreateColocForm(members = 1))
         assertEquals(2, vm.uiState.value.create.members)
         vm.onCreate(CreateColocForm(members = 99))
@@ -159,16 +187,15 @@ class RegisterViewModelTest {
 
     @Test
     fun `code postal limité à 5 chiffres`() {
-        val vm = RegisterViewModel()
+        val vm = newViewModel()
         vm.onCreate(CreateColocForm(postalCode = "75 0a11-9"))
         assertEquals("75011", vm.uiState.value.create.postalCode)
     }
 
-    // --- Profil ---
 
     @Test
     fun `profil - chambre et alertes`() {
-        val vm = RegisterViewModel()
+        val vm = newViewModel()
         with(vm.uiState.value.profile) {
             assertTrue(taskAlerts)
             assertTrue(messageAlerts)
@@ -187,5 +214,94 @@ class RegisterViewModelTest {
         assertEquals("RT", initialsOf("rémy", " Thibaut"))
         assertEquals("R", initialsOf("Rémy", ""))
         assertEquals("", initialsOf("", ""))
+    }
+
+    private fun RegisterViewModel.finish(choice: ColocChoice) {
+        onColocChoice(choice)
+        repeat(4) { onNext() }
+    }
+
+    @Test
+    fun `fin du parcours - inscription, création de coloc et alertes`() {
+        val vm = filledViewModel()
+        vm.onProfile(ProfileForm(roomName = " Chambre 1 ", fridgeAlerts = true))
+        vm.finish(ColocChoice.CREATE)
+
+        assertTrue(vm.uiState.value.finished)
+        assertEquals("remy@coloc.fr", backend.auth.registrations.single().email)
+        with(backend.colocations.created.single()) {
+            assertEquals("Coloc Voltaire", name)
+            assertEquals("12 rue Saint-Maur", addressLine)
+            assertEquals("75011", postalCode)
+            assertEquals("Paris", city)
+        }
+        assertEquals("c1" to "Chambre 1", backend.colocations.rooms.single())
+        assertEquals(true, backend.me.settings.single().notifyFridge)
+        assertTrue(backend.tokens.isLoggedIn)
+    }
+
+    @Test
+    fun `fin du parcours - rejoindre avec le code`() {
+        val vm = filledViewModel()
+        vm.finish(ColocChoice.JOIN)
+        assertTrue(vm.uiState.value.finished)
+        assertEquals("VOLT42", backend.colocations.joined.single().first)
+        assertTrue(backend.colocations.rooms.isEmpty())
+    }
+
+    @Test
+    fun `code inconnu côté serveur - on reste sur l'étape code sans réinscription`() {
+        val vm = filledViewModel()
+        backend.colocations.failure = httpError(404)
+        vm.finish(ColocChoice.JOIN)
+
+        with(vm.uiState.value) {
+            assertFalse(finished)
+            assertFalse(loading)
+            assertEquals(RegisterStep.JOIN_COLOC, step)
+            assertEquals(UNKNOWN_COLOC_CODE_ERROR, join.error)
+            assertTrue(registered)
+        }
+
+        backend.colocations.failure = null
+        vm.onJoin(JoinColocForm(code = "VOLT43"))
+        repeat(2) { vm.onNext() }
+        assertTrue(vm.uiState.value.finished)
+        assertEquals(1, backend.auth.registrations.size)
+    }
+
+    @Test
+    fun `e-mail déjà utilisé - on reste sur l'étape compte avec le message`() {
+        val vm = filledViewModel()
+        backend.auth.failure = httpError(409, "email_taken", "E-mail déjà utilisé.")
+        vm.onNext()
+
+        with(vm.uiState.value) {
+            assertFalse(loading)
+            assertFalse(registered)
+            assertEquals("E-mail déjà utilisé.", error)
+            assertEquals(RegisterStep.ACCOUNT, step)
+        }
+
+        backend.auth.failure = null
+        vm.onAccount(account.copy(email = "remy2@coloc.fr"))
+        assertNull(vm.uiState.value.error)
+        vm.onNext()
+        assertEquals(RegisterStep.COLOC_CHOICE, vm.uiState.value.step)
+        assertEquals("remy2@coloc.fr", backend.auth.registrations.last().email)
+    }
+
+    @Test
+    fun `échec à la création de coloc - message affiché sur l'étape`() {
+        val vm = filledViewModel()
+        backend.colocations.failure = httpError(409, "already_member", "Tu as déjà une coloc.")
+        vm.onColocChoice(ColocChoice.CREATE)
+        repeat(3) { vm.onNext() }
+
+        with(vm.uiState.value) {
+            assertEquals(RegisterStep.CREATE_COLOC, step)
+            assertEquals("Tu as déjà une coloc.", error)
+            assertNull(colocationId)
+        }
     }
 }

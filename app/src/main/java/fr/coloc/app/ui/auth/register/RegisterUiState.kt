@@ -22,10 +22,21 @@ internal data class RegisterUiState(
     val join: JoinColocForm = JoinColocForm(),
     val create: CreateColocForm = CreateColocForm(),
     val profile: ProfileForm = ProfileForm(),
+    val loading: Boolean = false,
+    val error: String? = null,
+    val registered: Boolean = false,
+    val colocationId: String? = null,
     val finished: Boolean = false,
 ) {
     val steps: List<RegisterStep>
         get() = RegisterStep.entries.filter { it.onlyFor == null || it.onlyFor == colocChoice }
+
+    val canGoBack: Boolean
+        get() = !loading && when (step) {
+            RegisterStep.COLOC_CHOICE -> !registered
+            RegisterStep.PROFILE -> colocationId == null
+            else -> true
+        }
 
     val canContinue: Boolean
         get() = when (step) {

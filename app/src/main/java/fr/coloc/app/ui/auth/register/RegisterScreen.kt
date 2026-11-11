@@ -1,6 +1,7 @@
 package fr.coloc.app.ui.auth.register
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,7 +42,7 @@ internal fun RegisterScreen(
     onExit: () -> Unit,
     onFinished: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: RegisterViewModel = viewModel(),
+    viewModel: RegisterViewModel = viewModel(factory = RegisterViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.finished) { if (state.finished) onFinished() }
@@ -67,7 +68,7 @@ private fun RegisterContent(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        StepHeader(state.step.number, onBack)
+        StepHeader(state.step.number, onBack.takeIf { state.canGoBack })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 28.dp)) {
             when (state.step) {
                 RegisterStep.ACCOUNT -> AccountStep(state.account, onAccount)
@@ -78,9 +79,12 @@ private fun RegisterContent(
                 RegisterStep.PROFILE -> ProfileStep(state.account, state.profile, onProfile, onAddPhoto = {})
             }
         }
+        AnimatedVisibility(visible = state.error != null) {
+            Label(state.error.orEmpty(), 14, 600, colors.warning, Modifier.padding(bottom = 12.dp))
+        }
         Button(
             onClick = onNext,
-            enabled = state.canContinue,
+            enabled = state.canContinue && !state.loading,
             modifier = Modifier.fillMaxWidth().height(56.dp),
             shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
@@ -89,15 +93,15 @@ private fun RegisterContent(
                 disabledContainerColor = colors.accent.copy(alpha = 0.6f),
                 disabledContentColor = Color.White,
             ),
-        ) { Label(state.step.action, 17, 700, Color.White) }
+        ) { Label(if (state.loading) "Un instant…" else state.step.action, 17, 700, Color.White) }
     }
 }
 
 @Composable
-private fun StepHeader(number: Int, onBack: () -> Unit) {
+private fun StepHeader(number: Int, onBack: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
-        Column(Modifier.padding(start = 14.dp).weight(1f)) {
+        if (onBack != null) RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
+        Column(Modifier.padding(start = if (onBack != null) 14.dp else 0.dp).weight(1f)) {
             Label("ÉTAPE $number SUR $REGISTER_STEP_COUNT", 12, 700, colors.muted, tracking = 0.8)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -122,4 +126,13 @@ private fun RegisterPreview() = PreviewPage {
 @Composable
 private fun RegisterProfilePreview() = PreviewPage {
     RegisterContent(RegisterUiState(step = RegisterStep.PROFILE), {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
+}
+
+@PagePreviews
+@Composable
+private fun RegisterErrorPreview() = PreviewPage {
+    RegisterContent(
+        RegisterUiState(step = RegisterStep.PROFILE, error = "Cette adresse e-mail est déjà utilisée."),
+        {}, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize(),
+    )
 }
