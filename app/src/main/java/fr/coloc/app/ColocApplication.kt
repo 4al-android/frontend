@@ -7,6 +7,7 @@ import fr.coloc.app.data.remote.API_BASE_URL
 import fr.coloc.app.data.remote.createRetrofit
 import fr.coloc.app.data.repository.AuthRepository
 import fr.coloc.app.data.repository.ColocRepository
+import fr.coloc.app.data.repository.ColocationRepository
 import fr.coloc.app.data.repository.FridgeRepository
 import retrofit2.create
 
@@ -16,5 +17,8 @@ class ColocApplication : Application() {
 
     internal val fridgeRepository = FridgeRepository()
     internal val colocRepository = ColocRepository()
-    internal val authRepository by lazy { AuthRepository(retrofit.create(), tokenStore, Build.MODEL) }
+    internal val authRepository by lazy {
+        AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL)
+    }
+    internal val colocationRepository by lazy { ColocationRepository(retrofit.create()) }
 }
