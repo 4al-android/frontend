@@ -1,0 +1,39 @@
+package fr.coloc.app.data.remote
+
+import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.remote.api.AuthApi
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNamingStrategy
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import retrofit2.create
+import java.util.concurrent.TimeUnit
+
+internal const val API_BASE_URL = "https://api-android.remythibaut.fr/api/v1/"
+
+internal val apiJson = Json {
+    ignoreUnknownKeys = true
+    explicitNulls = false
+    namingStrategy = JsonNamingStrategy.SnakeCase
+}
+
+internal fun createRetrofit(baseUrl: String, tokens: TokenStore): Retrofit {
+    val base = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+    val refresher = retrofit(baseUrl, base).create<AuthApi>()
+    val client = base.newBuilder()
+        .addInterceptor(AuthInterceptor(tokens))
+        .authenticator(TokenAuthenticator(tokens, refresher))
+        .build()
+    return retrofit(baseUrl, client)
+}
+
+private fun retrofit(baseUrl: String, client: OkHttpClient): Retrofit = Retrofit.Builder()
+    .baseUrl(baseUrl)
+    .client(client)
+    .addConverterFactory(apiJson.asConverterFactory("application/json".toMediaType()))
+    .build()
