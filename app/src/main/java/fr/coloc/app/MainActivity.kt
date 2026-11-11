@@ -14,6 +14,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.auto(0, 0),
             navigationBarStyle = SystemBarStyle.auto(0, 0),
         )
-        setContent { ColocApp() }
+        val loggedIn = (application as ColocApplication).authRepository.isLoggedIn
+        setContent { ColocApp(loggedIn) }
     }
 }

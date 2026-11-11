@@ -25,7 +25,7 @@ import fr.coloc.app.ui.theme.colors
 internal fun ColocTextField(
     value: String,
     onValueChange: (String) -> Unit,
-    icon: Int,
+    icon: Int?,
     modifier: Modifier = Modifier,
     isError: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
@@ -43,7 +43,7 @@ internal fun ColocTextField(
         keyboardOptions = keyboardOptions,
         visualTransformation = visualTransformation,
         textStyle = TextStyle(fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
-        leadingIcon = { Glyph(icon, 20.dp, colors.muted) },
+        leadingIcon = icon?.let { { Glyph(it, 20.dp, colors.muted) } },
         trailingIcon = trailingIcon,
         shape = RoundedCornerShape(18.dp),
         colors = OutlinedTextFieldDefaults.colors(

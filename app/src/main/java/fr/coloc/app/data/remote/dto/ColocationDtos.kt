@@ -1,0 +1,30 @@
+package fr.coloc.app.data.remote.dto
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+internal data class NewColocationInput(
+    val name: String,
+    val addressLine: String,
+    val postalCode: String,
+    val city: String,
+    val countryCode: String,
+    val isPublic: Boolean,
+    val maxMembers: Int,
+    val roomLabel: String? = null,
+)
+
+@Serializable
+internal data class JoinInput(val roomLabel: String? = null)
+
+@Serializable
+internal data class RoomInput(val roomLabel: String)
+
+@Serializable
+internal data class ColocationDto(val id: String, val name: String, val city: String, val inviteCode: String)
+
+@Serializable
+internal data class CreatedColocation(val colocation: ColocationDto, val inviteCode: String)
+
+@Serializable
+internal data class JoinedColocation(val colocation: ColocationDto)

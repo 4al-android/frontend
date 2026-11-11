@@ -1,11 +1,15 @@
 package fr.coloc.app.ui.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,15 +32,21 @@ import fr.coloc.app.ui.theme.colors
 @Composable
 internal fun ColumnScope.HomeScreen(
     onFridge: () -> Unit,
+    onProfile: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(state, onFridge, viewModel::onThanks)
+    HomeContent(state, onFridge, onProfile, viewModel::onThanks)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ColumnScope.HomeContent(state: HomeUiState, onFridge: () -> Unit, onThanks: () -> Unit) {
+private fun ColumnScope.HomeContent(
+    state: HomeUiState,
+    onFridge: () -> Unit,
+    onProfile: () -> Unit,
+    onThanks: () -> Unit,
+) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
     Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
         RoundIcon(R.drawable.fig_message, "Messages non lus", badge = true)
@@ -44,7 +54,9 @@ private fun ColumnScope.HomeContent(state: HomeUiState, onFridge: () -> Unit, on
             if (colors.background == Color(0xFF0C1712)) R.drawable.fig_bell_dark else R.drawable.fig_bell,
             46.dp, description = "Notifications",
         )
-        Initials(state.user.initials, colors.accent, 46.dp, 17)
+        Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profil", onClick = onProfile)) {
+            Initials(state.user.initials, colors.accent, 46.dp, 17)
+        }
     }
     WeeklyTasks(state)
     FlowRow(
@@ -88,5 +100,5 @@ private fun ColumnScope.HomeContent(state: HomeUiState, onFridge: () -> Unit, on
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {})
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {})
 }
