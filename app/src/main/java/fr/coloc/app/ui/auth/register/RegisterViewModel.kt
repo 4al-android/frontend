@@ -24,7 +24,12 @@ internal class RegisterViewModel : ViewModel() {
     fun onUnknownColocCode() = _uiState.update { it.copy(join = it.join.copy(error = UNKNOWN_COLOC_CODE_ERROR)) }
 
     fun onCreate(form: CreateColocForm) = _uiState.update {
-        it.copy(create = form.copy(members = form.members.coerceIn(COLOC_MEMBERS_RANGE)))
+        it.copy(
+            create = form.copy(
+                postalCode = normalizePostalCode(form.postalCode),
+                members = form.members.coerceIn(COLOC_MEMBERS_RANGE),
+            ),
+        )
     }
 
     fun onProfile(form: ProfileForm) = _uiState.update { it.copy(profile = form) }

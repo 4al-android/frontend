@@ -1,5 +1,6 @@
 package fr.coloc.app.ui.auth.register
 
+import fr.coloc.app.data.model.Address
 import fr.coloc.app.ui.auth.login.isEmailValid
 
 internal enum class RegisterStep(val number: Int, val action: String, val onlyFor: ColocChoice? = null) {
@@ -84,14 +85,21 @@ internal fun normalizeColocCode(input: String): String =
 
 internal data class CreateColocForm(
     val name: String = "",
-    val address: String = "",
+    val street: String = "",
+    val postalCode: String = "",
+    val city: String = "",
     val members: Int = 4,
     val visibleOnMap: Boolean = true,
 ) {
-    val isValid: Boolean get() = name.isNotBlank() && address.isNotBlank()
+    val address: Address get() = Address(street.trim(), postalCode, city.trim())
+    val isValid: Boolean
+        get() = name.isNotBlank() && street.isNotBlank() && postalCode.length == POSTAL_CODE_LENGTH && city.isNotBlank()
 }
 
 internal val COLOC_MEMBERS_RANGE = 2..12
+internal const val POSTAL_CODE_LENGTH = 5
+
+internal fun normalizePostalCode(input: String): String = input.filter(Char::isDigit).take(POSTAL_CODE_LENGTH)
 
 // Step 3
 

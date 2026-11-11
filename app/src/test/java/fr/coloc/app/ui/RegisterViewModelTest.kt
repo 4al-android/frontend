@@ -22,7 +22,7 @@ class RegisterViewModelTest {
 
     private fun filledViewModel() = RegisterViewModel().apply {
         onAccount(account)
-        onCreate(CreateColocForm(name = "Coloc Voltaire", address = "12 rue Saint-Maur"))
+        onCreate(CreateColocForm(name = "Coloc Voltaire", street = "12 rue Saint-Maur", postalCode = "75011", city = "Paris"))
         onJoin(JoinColocForm(code = "VOLT42"))
     }
 
@@ -148,11 +148,20 @@ class RegisterViewModelTest {
 
     @Test
     fun `créer la coloc exige un nom et une adresse`() {
-        val ok = CreateColocForm(name = "Voltaire", address = "12 rue Saint-Maur")
+        val ok = CreateColocForm(name = "Voltaire", street = "12 rue Saint-Maur", postalCode = "75011", city = "Paris")
         assertTrue(ok.isValid)
         assertFalse(ok.copy(name = " ").isValid)
-        assertFalse(ok.copy(address = "").isValid)
+        assertFalse(ok.copy(street = "").isValid)
+        assertFalse(ok.copy(postalCode = "7501").isValid)
+        assertFalse(ok.copy(city = " ").isValid)
         assertTrue(RegisterUiState(step = RegisterStep.CREATE_COLOC, create = ok).canContinue)
+    }
+
+    @Test
+    fun `code postal limité à 5 chiffres`() {
+        val vm = RegisterViewModel()
+        vm.onCreate(CreateColocForm(postalCode = "75 0a11-9"))
+        assertEquals("75011", vm.uiState.value.create.postalCode)
     }
 
     // --- Profil ---
