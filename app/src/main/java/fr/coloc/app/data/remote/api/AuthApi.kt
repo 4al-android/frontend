@@ -2,6 +2,7 @@ package fr.coloc.app.data.remote.api
 
 import fr.coloc.app.data.remote.dto.AuthSession
 import fr.coloc.app.data.remote.dto.LoginRequest
+import fr.coloc.app.data.remote.dto.LogoutRequest
 import fr.coloc.app.data.remote.dto.RefreshRequest
 import fr.coloc.app.data.remote.dto.RegisterRequest
 import fr.coloc.app.data.remote.dto.TokenPair
@@ -18,4 +19,7 @@ internal interface AuthApi {
 
     @POST("auth/refresh")
     fun refresh(@Body body: RefreshRequest): Call<TokenPair>
+
+    @POST("auth/logout")
+    suspend fun logout(@Body body: LogoutRequest)
 }

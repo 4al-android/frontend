@@ -10,6 +10,7 @@ import fr.coloc.app.data.remote.dto.CreatedColocation
 import fr.coloc.app.data.remote.dto.JoinInput
 import fr.coloc.app.data.remote.dto.JoinedColocation
 import fr.coloc.app.data.remote.dto.LoginRequest
+import fr.coloc.app.data.remote.dto.LogoutRequest
 import fr.coloc.app.data.remote.dto.NewColocationInput
 import fr.coloc.app.data.remote.dto.RefreshRequest
 import fr.coloc.app.data.remote.dto.RegisterRequest
@@ -47,6 +48,14 @@ internal class FakeAuthApi : AuthApi {
     }
 
     override fun refresh(body: RefreshRequest): Call<TokenPair> = throw UnsupportedOperationException()
+
+    val logouts = mutableListOf<LogoutRequest>()
+    var logoutFailure: Exception? = null
+
+    override suspend fun logout(body: LogoutRequest) {
+        logouts += body
+        logoutFailure?.let { throw it }
+    }
 }
 
 internal class FakeMeApi : MeApi {

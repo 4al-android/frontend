@@ -19,6 +19,9 @@ internal data class RegisterRequest(
 internal data class RefreshRequest(val refreshToken: String)
 
 @Serializable
+internal data class LogoutRequest(val refreshToken: String)
+
+@Serializable
 internal data class TokenPair(val accessToken: String, val refreshToken: String)
 
 @Serializable

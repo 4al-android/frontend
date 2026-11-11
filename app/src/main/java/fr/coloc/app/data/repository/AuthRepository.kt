@@ -5,6 +5,7 @@ import fr.coloc.app.data.remote.api.AuthApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
 import fr.coloc.app.data.remote.dto.LoginRequest
+import fr.coloc.app.data.remote.dto.LogoutRequest
 import fr.coloc.app.data.remote.dto.RegisterRequest
 import fr.coloc.app.data.remote.dto.SettingsInput
 import fr.coloc.app.data.remote.dto.toTokens
@@ -24,6 +25,11 @@ internal class AuthRepository(
     suspend fun register(firstName: String, lastName: String, email: String, password: String): Result<Unit> =
         apiCall { api.register(RegisterRequest(email, password, firstName, lastName, deviceName)) }
             .map { tokens.save(it.toTokens(), persist = true) }
+
+    suspend fun logout() {
+        tokens.current?.let { apiCall { api.logout(LogoutRequest(it.refresh)) } }
+        tokens.clear()
+    }
 
     suspend fun updateNotifications(tasks: Boolean, messages: Boolean, fridge: Boolean): Result<Unit> =
         apiCall { me.updateSettings(SettingsInput(tasks, messages, fridge)) }
