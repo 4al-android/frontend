@@ -8,6 +8,8 @@ import fr.coloc.app.data.remote.dto.AuthSession
 import fr.coloc.app.data.remote.dto.ColocationDto
 import fr.coloc.app.data.remote.dto.CreatedColocation
 import fr.coloc.app.data.remote.dto.JoinInput
+import fr.coloc.app.data.remote.dto.MeResponse
+import fr.coloc.app.data.remote.dto.MemberDto
 import fr.coloc.app.data.remote.dto.JoinedColocation
 import fr.coloc.app.data.remote.dto.LoginRequest
 import fr.coloc.app.data.remote.dto.LogoutRequest
@@ -59,6 +61,8 @@ internal class FakeAuthApi : AuthApi {
 }
 
 internal class FakeMeApi : MeApi {
+    override suspend fun me(): MeResponse = MeResponse()
+
     val settings = mutableListOf<SettingsInput>()
     override suspend fun updateSettings(body: SettingsInput) {
         settings += body
@@ -83,6 +87,8 @@ internal class FakeColocationApi : ColocationApi {
         failure?.let { throw it }
         return JoinedColocation(colocation)
     }
+
+    override suspend fun members(colocationId: String): List<MemberDto> = emptyList()
 
     override suspend fun updateRoom(colocationId: String, body: RoomInput) {
         rooms += colocationId to body.roomLabel
