@@ -28,3 +28,6 @@ internal data class CreatedColocation(val colocation: ColocationDto, val inviteC
 
 @Serializable
 internal data class JoinedColocation(val colocation: ColocationDto)
+
+@Serializable
+internal data class MemberDto(val userId: String, val firstName: String)
