@@ -1,13 +1,19 @@
 package fr.coloc.app.ui.auth.register
 
+import fr.coloc.app.data.model.Address
 import fr.coloc.app.ui.auth.login.isEmailValid
 
-internal enum class RegisterStep(val number: Int, val action: String, val onlyFor: ColocChoice? = null) {
-    ACCOUNT(1, "Continuer"),
+internal enum class RegisterStep(
+    val number: Int,
+    val action: String,
+    val loadingLabel: String = "Un instant…",
+    val onlyFor: ColocChoice? = null,
+) {
+    ACCOUNT(1, "Continuer", "Création de ton compte…"),
     COLOC_CHOICE(2, "Continuer"),
-    JOIN_COLOC(2, "Rejoindre la coloc", ColocChoice.JOIN),
-    CREATE_COLOC(2, "Créer la coloc", ColocChoice.CREATE),
-    PROFILE(3, "C'est parti !"),
+    JOIN_COLOC(2, "Rejoindre la coloc", "On rejoint ta coloc…", ColocChoice.JOIN),
+    CREATE_COLOC(2, "Créer la coloc", "Création de ta coloc…", ColocChoice.CREATE),
+    PROFILE(3, "C'est parti !", "On prépare ton espace…"),
 }
 
 internal const val REGISTER_STEP_COUNT = 3
@@ -21,10 +27,21 @@ internal data class RegisterUiState(
     val join: JoinColocForm = JoinColocForm(),
     val create: CreateColocForm = CreateColocForm(),
     val profile: ProfileForm = ProfileForm(),
+    val loading: Boolean = false,
+    val error: String? = null,
+    val registered: Boolean = false,
+    val colocationId: String? = null,
     val finished: Boolean = false,
 ) {
     val steps: List<RegisterStep>
         get() = RegisterStep.entries.filter { it.onlyFor == null || it.onlyFor == colocChoice }
+
+    val canGoBack: Boolean
+        get() = !loading && when (step) {
+            RegisterStep.COLOC_CHOICE -> !registered
+            RegisterStep.PROFILE -> colocationId == null
+            else -> true
+        }
 
     val canContinue: Boolean
         get() = when (step) {
@@ -84,14 +101,21 @@ internal fun normalizeColocCode(input: String): String =
 
 internal data class CreateColocForm(
     val name: String = "",
-    val address: String = "",
+    val street: String = "",
+    val postalCode: String = "",
+    val city: String = "",
     val members: Int = 4,
     val visibleOnMap: Boolean = true,
 ) {
-    val isValid: Boolean get() = name.isNotBlank() && address.isNotBlank()
+    val address: Address get() = Address(street.trim(), postalCode, city.trim())
+    val isValid: Boolean
+        get() = name.isNotBlank() && street.isNotBlank() && postalCode.length == POSTAL_CODE_LENGTH && city.isNotBlank()
 }
 
 internal val COLOC_MEMBERS_RANGE = 2..12
+internal const val POSTAL_CODE_LENGTH = 5
+
+internal fun normalizePostalCode(input: String): String = input.filter(Char::isDigit).take(POSTAL_CODE_LENGTH)
 
 // Step 3
 

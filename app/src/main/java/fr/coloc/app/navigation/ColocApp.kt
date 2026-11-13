@@ -25,11 +25,12 @@ import fr.coloc.app.ui.fridge.AddProductDialog
 import fr.coloc.app.ui.fridge.FridgeScreen
 import fr.coloc.app.ui.fridge.FridgeViewModel
 import fr.coloc.app.ui.home.HomeScreen
+import fr.coloc.app.ui.profile.ProfileScreen
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
 @Composable
-internal fun ColocApp() {
+internal fun ColocApp(loggedIn: Boolean) {
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val fridgeViewModel: FridgeViewModel = viewModel(factory = FridgeViewModel.Factory)
@@ -57,7 +58,7 @@ internal fun ColocApp() {
             start = 24.dp, end = 24.dp, top = maxOf(56.dp, topInset + 16.dp), bottom = bottomInset + 24.dp,
         )
         Box(Modifier.fillMaxSize().background(colors.background)) {
-            NavHost(navController, startDestination = Destination.LOGIN) {
+            NavHost(navController, startDestination = if (loggedIn) Destination.HOME else Destination.LOGIN) {
                 composable(Destination.LOGIN) {
                     LoginScreen(
                         onLoggedIn = {
@@ -81,7 +82,25 @@ internal fun ColocApp() {
                         modifier = authPage,
                     )
                 }
-                composable(Destination.HOME) { page { HomeScreen(onFridge = { selectTab(HomeTab.FRIGO) }) } }
+                composable(Destination.HOME) {
+                    page {
+                        HomeScreen(
+                            onFridge = { selectTab(HomeTab.FRIGO) },
+                            onProfile = { navController.navigate(Destination.PROFILE) },
+                        )
+                    }
+                }
+                composable(Destination.PROFILE) {
+                    ProfileScreen(
+                        onBack = { navController.popBackStack() },
+                        onLoggedOut = {
+                            navController.navigate(Destination.LOGIN) {
+                                popUpTo(navController.graph.id) { inclusive = true }
+                            }
+                        },
+                        modifier = authPage,
+                    )
+                }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
                 composable(Destination.COURSE) {
                     val coursesViewModel: CoursesViewModel = viewModel(factory = CoursesViewModel.Factory)

@@ -29,7 +29,7 @@ internal class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
         }
         _uiState.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            val result = auth.login(state.email.trim(), state.password)
+            val result = auth.login(state.email.trim(), state.password, state.stayConnected)
             _uiState.update {
                 it.copy(
                     loading = false,

@@ -1,7 +1,12 @@
 package fr.coloc.app.data
 
 import com.sun.net.httpserver.HttpServer
-import fr.coloc.app.data.remote.ApiClient
+import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.local.Tokens
+import fr.coloc.app.data.remote.api.CoursesApi
+import fr.coloc.app.data.remote.api.MeApi
+import fr.coloc.app.data.remote.apiCall
+import fr.coloc.app.data.remote.createRetrofit
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.data.repository.CoursesRepository
 import java.io.IOException
@@ -12,6 +17,7 @@ import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
+import retrofit2.create
 
 class CoursesApiTest {
     private data class Reply(val status: Int, val body: String)
@@ -34,8 +40,11 @@ class CoursesApiTest {
         }
         start()
     }
-    private val api = ApiClient("http://127.0.0.1:${server.address.port}/")
-    private val repository = CoursesRepository(api)
+    private val tokens = TokenStore()
+    private val retrofit = createRetrofit("http://127.0.0.1:${server.address.port}/api/v1/", tokens)
+    private val api = retrofit.create<CoursesApi>()
+    private val me = retrofit.create<MeApi>()
+    private val repository = CoursesRepository(api, me)
 
     @After
     fun stopServer() = server.stop(0)
@@ -91,29 +100,24 @@ class CoursesApiTest {
         reply("""{"access_token":"renewed","refresh_token":"rotated"}""")
         reply("""{"colocation":null}""")
 
-        api.request("GET", "me")
+        apiCall { me.getMe() }.getOrThrow()
 
         val calls = requests.toList()
-        assertEquals("/api/v1/auth/refresh", calls[2].path)
-        assertEquals("refresh", JSONObject(calls[2].body).getString("refresh_token"))
+        assertEquals("/api/v1/auth/refresh", calls[1].path)
+        assertEquals("refresh", JSONObject(calls[1].body).getString("refresh_token"))
         assertEquals("Bearer renewed", calls.last().authorization)
-        assertEquals(4, calls.size)
+        assertEquals(3, calls.size)
     }
 
     @Test
-    fun rejectedRefreshExpiresSessionWithoutRepeatedRequests() = runBlocking {
+    fun rejectedRefreshExpiresSharedSession() = runBlocking {
         login()
         replies.add(Reply(401, "{}"))
         replies.add(Reply(400, "{}"))
-        repeat(2) {
-            try {
-                api.request("GET", "me")
-                fail("La session doit expirer")
-            } catch (error: ApiException) {
-                assertEquals(401, error.status)
-            }
-        }
-        assertEquals(3, requests.size)
+        val error = apiCall { me.getMe() }.exceptionOrNull() as ApiException
+        assertEquals(401, error.status)
+        assertNull(tokens.current)
+        assertEquals(2, requests.size)
     }
 
     @Test
@@ -127,7 +131,7 @@ class CoursesApiTest {
         } catch (error: IOException) {
             assertTrue(error.message.orEmpty().contains("Pagination"))
         }
-        assertEquals(4, requests.size)
+        assertEquals(3, requests.size)
     }
 
     @Test
@@ -140,7 +144,7 @@ class CoursesApiTest {
         } catch (error: IOException) {
             assertTrue(error.message.orEmpty().contains("Rejoignez"))
         }
-        assertEquals(2, requests.size)
+        assertEquals(1, requests.size)
     }
 
     @Test
@@ -153,13 +157,12 @@ class CoursesApiTest {
         } catch (error: ApiException) {
             assertEquals(409, error.status)
         }
-        assertEquals(4, requests.size)
+        assertEquals(3, requests.size)
         assertFalse(article.checked)
     }
 
-    private suspend fun login() {
-        reply("""{"access_token":"access","refresh_token":"refresh"}""")
-        api.login("test@example.com", "test-password")
+    private fun login() {
+        tokens.save(Tokens("access", "refresh"), persist = false)
     }
 
     private suspend fun loadOne(): fr.coloc.app.data.model.ShoppingArticle {

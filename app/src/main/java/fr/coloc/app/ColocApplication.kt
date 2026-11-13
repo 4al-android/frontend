@@ -1,16 +1,26 @@
 package fr.coloc.app
 
 import android.app.Application
+import android.os.Build
+import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.remote.API_BASE_URL
+import fr.coloc.app.data.remote.createRetrofit
 import fr.coloc.app.data.repository.AuthRepository
 import fr.coloc.app.data.repository.ColocRepository
-import fr.coloc.app.data.repository.FridgeRepository
+import fr.coloc.app.data.repository.ColocationRepository
 import fr.coloc.app.data.repository.CoursesRepository
-import fr.coloc.app.data.remote.ApiClient
+import fr.coloc.app.data.repository.FridgeRepository
+import retrofit2.create
 
 class ColocApplication : Application() {
+    private val tokenStore by lazy { TokenStore(getSharedPreferences("session", MODE_PRIVATE)) }
+    private val retrofit by lazy { createRetrofit(API_BASE_URL, tokenStore) }
+
     internal val fridgeRepository = FridgeRepository()
     internal val colocRepository = ColocRepository()
-    private val api = ApiClient()
-    internal val authRepository = AuthRepository(api)
-    internal val coursesRepository = CoursesRepository(api)
+    internal val authRepository by lazy {
+        AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL)
+    }
+    internal val colocationRepository by lazy { ColocationRepository(retrofit.create()) }
+    internal val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
 }

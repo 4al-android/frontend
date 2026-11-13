@@ -1,12 +1,15 @@
 package fr.coloc.app.ui.auth.register.step
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
@@ -42,11 +45,32 @@ internal fun CreateColocStep(
         Label("Adresse", 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
-            value = form.address,
-            onValueChange = { onChange(form.copy(address = it)) },
+            value = form.street,
+            onValueChange = { onChange(form.copy(street = it)) },
             icon = R.drawable.fig_pin,
-            placeholder = "12 rue Saint-Maur, Paris",
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            placeholder = "12 rue Saint-Maur",
         )
+
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ColocTextField(
+                value = form.postalCode,
+                onValueChange = { onChange(form.copy(postalCode = it)) },
+                icon = null,
+                modifier = Modifier.weight(0.42f),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                placeholder = "75011",
+            )
+            ColocTextField(
+                value = form.city,
+                onValueChange = { onChange(form.copy(city = it)) },
+                icon = null,
+                modifier = Modifier.weight(0.58f),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                placeholder = "Paris",
+            )
+        }
 
         Spacer(Modifier.height(18.dp))
         OptionCard(R.drawable.fig_members, "Nombre de colocs") {
@@ -62,7 +86,7 @@ internal fun CreateColocStep(
 @PagePreviews
 @Composable
 private fun CreateColocStepPreview() = PreviewPage {
-    CreateColocStep(CreateColocForm(name = "Coloc Voltaire", address = "12 rue Saint-Maur, Paris"), {})
+    CreateColocStep(CreateColocForm(name = "Coloc Voltaire", street = "12 rue Saint-Maur", postalCode = "75011", city = "Paris"), {})
 }
 
 @PagePreviews

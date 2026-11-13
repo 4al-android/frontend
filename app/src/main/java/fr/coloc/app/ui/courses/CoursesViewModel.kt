@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.json.JSONException
 
 internal data class CoursesUiState(
     val articles: List<ShoppingArticle> = emptyList(),
@@ -61,13 +60,13 @@ internal class CoursesViewModel(private val repository: CoursesRepository) : Vie
         viewModelScope.launch {
             try {
                 action()
-            } catch (error: IOException) {
+            } catch (error: ApiException) {
                 state.update { it.copy(
-                    error = error.message ?: "Connexion impossible. Réessayez.",
-                    sessionExpired = error is ApiException && error.status == 401,
+                    error = error.message,
+                    sessionExpired = error.status == 401,
                 ) }
-            } catch (_: JSONException) {
-                state.update { it.copy(error = "Réponse du serveur invalide. Réessayez.") }
+            } catch (error: IOException) {
+                state.update { it.copy(error = error.message ?: "Connexion impossible. Réessayez.") }
             } finally {
                 state.update { it.copy(busy = false) }
             }

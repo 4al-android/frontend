@@ -2,31 +2,29 @@ package fr.coloc.app.data.repository
 
 import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.data.model.shoppingArticle
-import fr.coloc.app.data.remote.ApiClient
+import fr.coloc.app.data.remote.api.CoursesApi
+import fr.coloc.app.data.remote.api.MeApi
+import fr.coloc.app.data.remote.apiCall
+import fr.coloc.app.data.remote.dto.ShoppingCreateInput
 import java.io.IOException
-import java.net.URLEncoder
-import org.json.JSONObject
 
-internal class CoursesRepository(private val api: ApiClient) {
+internal class CoursesRepository(private val api: CoursesApi, private val me: MeApi) {
     private var colocationId: String? = null
 
     suspend fun load(): List<ShoppingArticle> {
         colocationId = null
-        val colocation = api.request("GET", "me").optJSONObject("colocation")
+        val colocation = apiCall { me.getMe() }.getOrThrow().colocation
             ?: throw IOException("Rejoignez une colocation pour accéder aux courses.")
-        colocationId = colocation.getString("id")
+        colocationId = colocation.id
         val articles = mutableListOf<ShoppingArticle>()
         val cursors = mutableSetOf<String>()
         var cursor: String? = null
         do {
-            val query = cursor?.let { "&cursor=${URLEncoder.encode(it, "UTF-8")}" }.orEmpty()
-            val page = api.request("GET", "${itemsPath()}?limit=100$query")
-            val items = page.getJSONArray("items")
-            for (index in 0 until items.length()) {
-                val item = items.getJSONObject(index)
-                if (item.getString("status") != "cancelled") articles += shoppingArticle(item)
+            val page = apiCall { api.list(checkNotNull(colocationId), cursor = cursor) }.getOrThrow()
+            for (item in page.items) {
+                if (item.status != "cancelled") articles += shoppingArticle(item)
             }
-            cursor = if (page.isNull("next_cursor")) null else page.getString("next_cursor").takeIf { it.isNotBlank() }
+            cursor = page.nextCursor?.takeIf { it.isNotBlank() }
             if (cursor != null && !cursors.add(cursor)) throw IOException("Pagination du serveur invalide.")
         } while (cursor != null)
         return articles.distinctBy { it.id }
@@ -34,14 +32,13 @@ internal class CoursesRepository(private val api: ApiClient) {
 
     suspend fun add(name: String): ShoppingArticle {
         require(name.isNotBlank())
-        return shoppingArticle(api.request("POST", itemsPath(), JSONObject()
-            .put("name", name.trim()).put("quantity", "1").put("unit", "piece")))
+        return shoppingArticle(apiCall {
+            api.add(checkNotNull(colocationId), ShoppingCreateInput(name.trim(), "1", "piece"))
+        }.getOrThrow())
     }
 
-    suspend fun toggle(article: ShoppingArticle): ShoppingArticle = shoppingArticle(api.request(
-        "POST", "${itemsPath()}/${article.id}/${if (article.checked) "uncheck" else "check"}",
-        if (article.checked) null else JSONObject(),
-    ))
-
-    private fun itemsPath(): String = "colocations/${checkNotNull(colocationId)}/shopping/items"
+    suspend fun toggle(article: ShoppingArticle): ShoppingArticle = shoppingArticle(apiCall {
+        val id = checkNotNull(colocationId)
+        if (article.checked) api.uncheck(id, article.id) else api.check(id, article.id)
+    }.getOrThrow())
 }

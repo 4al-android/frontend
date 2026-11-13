@@ -1,6 +1,6 @@
 package fr.coloc.app.data.model
 
-import org.json.JSONObject
+import fr.coloc.app.data.remote.dto.ShoppingItemDto
 
 internal data class ShoppingArticle(
     val id: String,
@@ -11,18 +11,17 @@ internal data class ShoppingArticle(
     val checked: Boolean = false,
 )
 
-internal fun shoppingArticle(json: JSONObject): ShoppingArticle {
-    val product = json.getJSONObject("product")
-    val category = product.getString("category")
-    val unit = when (val value = json.getString("unit")) {
+internal fun shoppingArticle(item: ShoppingItemDto): ShoppingArticle {
+    val category = item.product.category
+    val unit = when (val value = item.unit) {
         "piece" -> "pièce(s)"
         "pack" -> "paquet(s)"
         else -> value
     }
     return ShoppingArticle(
-        id = json.getString("id"),
-        name = product.getString("name"),
-        detail = "${json.getString("quantity")} $unit",
+        id = item.id,
+        name = item.product.name,
+        detail = "${item.quantity} $unit",
         category = when (category) {
             "frais" -> "Frais"
             "epicerie" -> "Épicerie"
@@ -31,7 +30,7 @@ internal fun shoppingArticle(json: JSONObject): ShoppingArticle {
             "maison" -> "Maison"
             else -> category.replace('_', ' ').replaceFirstChar { it.uppercase() }
         },
-        addedBy = json.getJSONObject("added_by").getString("first_name"),
-        checked = json.getString("status") == "bought",
+        addedBy = item.addedBy.firstName,
+        checked = item.status == "bought",
     )
 }
