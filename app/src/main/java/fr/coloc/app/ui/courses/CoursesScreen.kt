@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -20,8 +21,9 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.coloc.app.R
-import fr.coloc.app.data.model.Owner
+import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Caption
@@ -32,33 +34,36 @@ import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.theme.colors
-import fr.coloc.app.ui.theme.memberColor
 
 private enum class ArticleFilter(val label: String) {
     ALL("Tout"), TO_BUY("À prendre"), IN_BASKET("Dans le panier"),
 }
 
-private data class ShoppingArticle(
-    val id: Int,
-    val name: String,
-    val detail: String,
-    val category: String,
-    val addedBy: Owner?,
-)
-
 private val demoArticles = listOf(
-    ShoppingArticle(1, "Bananes", "1 grappe", "Fruits et légumes", null),
-    ShoppingArticle(2, "Lait demi-écrémé", "2 × 1 L", "Frais", Owner.Remy),
-    ShoppingArticle(3, "Tomates", "500 g", "Fruits et légumes", Owner.Erwan),
-    ShoppingArticle(4, "Café moulu", "1 paquet", "Épicerie", Owner.Racim),
-    ShoppingArticle(5, "Riz basmati", "1 kg", "Épicerie", null),
-    ShoppingArticle(6, "Liquide vaisselle", "1 flacon", "Maison", Owner.Lea),
+    ShoppingArticle("1", "Bananes", "1 grappe", "Fruits et légumes", "Rémy"),
+    ShoppingArticle("2", "Lait demi-écrémé", "2 × 1 L", "Frais", "Rémy"),
+    ShoppingArticle("3", "Tomates", "500 g", "Fruits et légumes", "Erwan"),
+    ShoppingArticle("4", "Café moulu", "1 paquet", "Épicerie", "Racim"),
+    ShoppingArticle("5", "Riz basmati", "1 kg", "Épicerie", "Rémy"),
+    ShoppingArticle("6", "Liquide vaisselle", "1 flacon", "Maison", "Léa"),
 )
 
 @Composable
-internal fun ColumnScope.CoursesScreen() {
-    var articles by remember { mutableStateOf(demoArticles) }
-    var checked by rememberSaveable { mutableStateOf(emptySet<Int>()) }
+internal fun ColumnScope.CoursesScreen(viewModel: CoursesViewModel, onLogin: () -> Unit) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CoursesContent(state, viewModel::refresh, viewModel::add, viewModel::toggle, onLogin)
+}
+
+@Composable
+private fun ColumnScope.CoursesContent(
+    state: CoursesUiState,
+    onRefresh: () -> Unit,
+    onAdd: (String, () -> Unit) -> Unit,
+    onToggle: (ShoppingArticle) -> Unit,
+    onLogin: () -> Unit,
+) {
+    val articles = state.articles
+    val checked = articles.filter { it.checked }.map { it.id }.toSet()
     var filter by rememberSaveable { mutableStateOf(ArticleFilter.ALL) }
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var newArticle by rememberSaveable { mutableStateOf("") }
@@ -72,9 +77,23 @@ internal fun ColumnScope.CoursesScreen() {
     }
 
     Heading("Courses", "LISTE DE LA COLOC") {
-        RoundIcon(R.drawable.fig_basket_activity, "Liste partagée")
-        RoundIcon(R.drawable.fig_add, "Ajouter un article", onClick = { showAddDialog = true })
+        RoundIcon(R.drawable.fig_basket_activity, "Actualiser la liste", onClick = { if (!state.busy) onRefresh() })
+        RoundIcon(R.drawable.fig_add, "Ajouter un article", onClick = {
+            if (state.loaded && !state.busy) showAddDialog = true
+        })
     }
+    if (state.busy) Label("Synchronisation…", 14, 600, colors.muted)
+    state.error?.let { error ->
+        Panel(Modifier.fillMaxWidth(), 20.dp) {
+            Column(Modifier.padding(16.dp)) {
+                Label(error, 14, 600)
+                TextButton(enabled = !state.busy, onClick = if (state.sessionExpired) onLogin else onRefresh) {
+                    Text(if (state.sessionExpired) "Se reconnecter" else "Réessayer")
+                }
+            }
+        }
+    }
+    if (!state.loaded) return
     CourseSummary(articles.size, checked.size)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ArticleFilter.entries.forEach { option ->
@@ -106,7 +125,11 @@ internal fun ColumnScope.CoursesScreen() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Label(if (filter == ArticleFilter.IN_BASKET) "Le panier est vide" else "Tout est dans le panier", 16, 700)
+                Label(when {
+                    articles.isEmpty() -> "La liste de courses est vide"
+                    filter == ArticleFilter.IN_BASKET -> "Le panier est vide"
+                    else -> "Tout est dans le panier"
+                }, 16, 700)
                 Label("Les articles apparaîtront ici.", 13, 600, colors.muted)
             }
         }
@@ -119,9 +142,8 @@ internal fun ColumnScope.CoursesScreen() {
                         if (index > 0) Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
                         ShoppingArticleRow(
                             article, article.id in checked,
-                            onToggle = {
-                                checked = if (article.id in checked) checked - article.id else checked + article.id
-                            },
+                            enabled = !state.busy,
+                            onToggle = { onToggle(article) },
                         )
                     }
                 }
@@ -131,7 +153,8 @@ internal fun ColumnScope.CoursesScreen() {
 
     Panel(Modifier.fillMaxWidth(), 20.dp) {
         Row(
-            Modifier.fillMaxWidth().clickable { showAddDialog = true }.padding(horizontal = 17.dp, vertical = 15.dp),
+            Modifier.fillMaxWidth().clickable(enabled = !state.busy) { showAddDialog = true }
+                .padding(horizontal = 17.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -149,37 +172,37 @@ internal fun ColumnScope.CoursesScreen() {
     if (showAddDialog) {
         AlertDialog(
             onDismissRequest = {
-                showAddDialog = false
-                newArticle = ""
+                if (!state.busy) {
+                    showAddDialog = false
+                    newArticle = ""
+                }
             },
             title = { Label("Ajouter aux courses", 20, 800) },
             text = {
-                OutlinedTextField(
-                    value = newArticle,
-                    onValueChange = { newArticle = it },
-                    label = { Text("Nom de l’article") },
-                    singleLine = true,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    state.error?.let { Label(it, 13, 600) }
+                    OutlinedTextField(
+                        enabled = !state.busy,
+                        value = newArticle,
+                        onValueChange = { newArticle = it },
+                        label = { Text("Nom de l’article") },
+                        singleLine = true,
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
-                    enabled = newArticle.isNotBlank(),
+                    enabled = newArticle.isNotBlank() && !state.busy,
                     onClick = {
-                        val name = newArticle.trim()
-                        articles = articles + ShoppingArticle(
-                            (articles.maxOfOrNull { it.id } ?: 0) + 1,
-                            name,
-                            "À préciser",
-                            "Épicerie",
-                            Owner.Remy,
-                        )
-                        newArticle = ""
-                        showAddDialog = false
+                        onAdd(newArticle.trim()) {
+                            newArticle = ""
+                            showAddDialog = false
+                        }
                     },
                 ) { Label("Ajouter", 14, 700, colors.accentText) }
             },
             dismissButton = {
-                TextButton(onClick = { showAddDialog = false; newArticle = "" }) {
+                TextButton(enabled = !state.busy, onClick = { showAddDialog = false; newArticle = "" }) {
                     Label("Annuler", 14, 700, colors.muted)
                 }
             },
@@ -221,9 +244,16 @@ private fun CourseSummary(total: Int, checked: Int) {
 }
 
 @Composable
-private fun ShoppingArticleRow(article: ShoppingArticle, checked: Boolean, onToggle: () -> Unit) {
+private fun ShoppingArticleRow(
+    article: ShoppingArticle,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onToggle: () -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 68.dp).padding(vertical = 9.dp),
+        Modifier.fillMaxWidth().heightIn(min = 68.dp)
+            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
+            .padding(vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(11.dp),
     ) {
@@ -241,16 +271,13 @@ private fun ShoppingArticleRow(article: ShoppingArticle, checked: Boolean, onTog
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Label(article.detail, 12, 600, colors.muted)
                 Label("·", 12, 700, colors.muted)
-                article.addedBy?.let { owner ->
-                    Initials(owner.initials, memberColor(owner), 18.dp, 7)
-                    Label(owner.label, 11, 600, colors.muted)
-                } ?: Label("Commun", 11, 600, colors.muted)
+                Initials(article.addedBy.take(2).uppercase(), colors.accent, 18.dp, 7)
+                Label(article.addedBy, 11, 600, colors.muted)
             }
         }
         Box(
             Modifier.size(27.dp).background(if (checked) colors.accent else Color.Transparent, CircleShape)
-                .border(1.5.dp, if (checked) colors.accent else colors.border, CircleShape)
-                .clickable(role = Role.Checkbox, onClick = onToggle),
+                .border(1.5.dp, if (checked) colors.accent else colors.border, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (checked) Label("✓", 15, 800, Color.White, line = 18)
@@ -260,12 +287,14 @@ private fun ShoppingArticleRow(article: ShoppingArticle, checked: Boolean, onTog
 
 @PagePreviews
 @Composable
-private fun CoursesPreview() = PreviewPage { CoursesScreen() }
+private fun CoursesPreview() = PreviewPage {
+    CoursesContent(CoursesUiState(articles = demoArticles, loaded = true), {}, { _, _ -> }, {}, {})
+}
 
 @Preview(name = "Courses · panier commencé", widthDp = 393, heightDp = 1500)
 @Composable
 private fun CoursesStartedPreview() = PreviewPage {
-    var checked by remember { mutableStateOf(setOf(1, 3)) }
+    var checked by remember { mutableStateOf(setOf("1", "3")) }
     CourseSummary(demoArticles.size, checked.size)
     Section("Fruits et légumes", "2 articles")
     Panel(Modifier.fillMaxWidth(), 22.dp) {
