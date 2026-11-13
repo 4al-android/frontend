@@ -59,6 +59,8 @@ internal class FakeAuthApi : AuthApi {
 }
 
 internal class FakeMeApi : MeApi {
+    override suspend fun getMe() = fr.coloc.app.data.remote.dto.MeDto()
+
     val settings = mutableListOf<SettingsInput>()
     override suspend fun updateSettings(body: SettingsInput) {
         settings += body

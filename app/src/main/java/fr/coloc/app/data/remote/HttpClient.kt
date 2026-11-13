@@ -1,5 +1,6 @@
 package fr.coloc.app.data.remote
 
+import fr.coloc.app.BuildConfig
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.remote.api.AuthApi
 import kotlinx.serialization.json.Json
@@ -11,7 +12,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
 import java.util.concurrent.TimeUnit
 
-internal const val API_BASE_URL = "https://api-android.remythibaut.fr/api/v1/"
+internal const val API_BASE_URL = BuildConfig.API_BASE_URL + "api/v1/"
 
 internal val apiJson = Json {
     ignoreUnknownKeys = true
