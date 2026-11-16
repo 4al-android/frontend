@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
@@ -20,17 +21,41 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.colors
 import fr.coloc.app.ui.theme.memberColor
 
-/** Icône et couleur de fond selon le type de notification. */
-private data class NotifStyle(val icon: Int, val iconTint: @Composable () -> androidx.compose.ui.graphics.Color, val bg: @Composable () -> androidx.compose.ui.graphics.Color)
+private data class NotifStyle(
+    val icon: Int,
+    val iconTint: @Composable () -> Color,
+    val bg: @Composable () -> Color,
+)
 
 @Composable
-private fun notifStyle(type: NotificationType) = when (type) {
-    NotificationType.Groceries -> NotifStyle(R.drawable.fig_basket, { colors.accentText }, { colors.greenBg })
-    NotificationType.Expiry    -> NotifStyle(R.drawable.fig_warning, { colors.warning }, { colors.warningBg })
-    NotificationType.Task      -> NotifStyle(R.drawable.fig_tasks, { colors.accentText }, { colors.greenBg })
-    NotificationType.Message   -> NotifStyle(R.drawable.fig_message, { colors.accent }, { colors.greenBg })
-    NotificationType.LowStock  -> NotifStyle(R.drawable.fig_package, { colors.third }, { colors.greenBg })
-    NotificationType.Welcome   -> NotifStyle(R.drawable.fig_heart, { colors.accent }, { colors.greenBg })
+private fun notifStyle(type: NotificationType): NotifStyle = when (type) {
+    NotificationType.ShoppingDone ->
+        NotifStyle(R.drawable.fig_basket, { colors.accentText }, { colors.greenBg })
+    NotificationType.FridgeExpiring ->
+        NotifStyle(R.drawable.fig_warning, { colors.warning }, { colors.warningBg })
+    NotificationType.FridgeLowStock ->
+        NotifStyle(R.drawable.fig_package, { colors.third }, { colors.greenBg })
+    NotificationType.TaskAssigned,
+    NotificationType.TaskReminder,
+    NotificationType.TaskCompleted,
+    NotificationType.TaskSwapRequest ->
+        NotifStyle(R.drawable.fig_tasks, { colors.accentText }, { colors.greenBg })
+    NotificationType.NewMessage ->
+        NotifStyle(R.drawable.fig_message, { colors.accent }, { colors.greenBg })
+    NotificationType.ExpenseAdded,
+    NotificationType.SettlementReceived ->
+        NotifStyle(R.drawable.fig_euro, { colors.accentText }, { colors.greenBg })
+    NotificationType.JoinRequest,
+    NotificationType.JoinRequestAnswered,
+    NotificationType.MemberJoined,
+    NotificationType.MemberRemoved ->
+        NotifStyle(R.drawable.fig_members, { colors.second }, { colors.greenBg })
+    NotificationType.ActivityThanks,
+    NotificationType.Welcome ->
+        NotifStyle(R.drawable.fig_heart, { colors.accent }, { colors.greenBg })
+    NotificationType.InviteExpiring,
+    NotificationType.Other ->
+        NotifStyle(R.drawable.fig_clock, { colors.muted }, { colors.raised })
 }
 
 @Composable
@@ -51,7 +76,6 @@ internal fun NotificationItem(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        /* Avatar de l'auteur OU icône de la notif */
         if (notification.author != null) {
             Initials(notification.author.initials, memberColor(notification.author), 42.dp, 15)
         } else {
@@ -63,7 +87,6 @@ internal fun NotificationItem(
             }
         }
 
-        /* Texte */
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
@@ -82,7 +105,6 @@ internal fun NotificationItem(
             Label(notification.body, 13, 500, colors.muted, line = 18)
         }
 
-        /* Pastille non-lu */
         if (!notification.read) {
             Box(
                 Modifier.padding(top = 6.dp).size(8.dp).background(colors.accent, CircleShape),
