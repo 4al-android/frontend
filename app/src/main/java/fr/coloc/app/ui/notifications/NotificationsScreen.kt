@@ -3,6 +3,7 @@ package fr.coloc.app.ui.notifications
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -18,6 +19,7 @@ import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Caption
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.LoadingIndicator
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.theme.colors
@@ -28,15 +30,22 @@ internal fun ColumnScope.NotificationsScreen(
     viewModel: NotificationsViewModel = viewModel(factory = NotificationsViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    NotificationsContent(state, onBack, viewModel::onNotificationClick, viewModel::onMarkAllRead)
+    NotificationsContent(
+        state = state,
+        onBack = onBack,
+        onNotificationClick = viewModel::onNotificationClick,
+        onMarkAllRead = viewModel::onMarkAllRead,
+        onRetry = viewModel::refresh,
+    )
 }
 
 @Composable
 private fun ColumnScope.NotificationsContent(
     state: NotificationsUiState,
     onBack: () -> Unit,
-    onNotificationClick: (Int) -> Unit,
+    onNotificationClick: (String) -> Unit,
     onMarkAllRead: () -> Unit,
+    onRetry: () -> Unit,
 ) {
     /* Header */
     Row(
@@ -56,6 +65,28 @@ private fun ColumnScope.NotificationsContent(
                 Modifier.clickable(role = Role.Button, onClick = onMarkAllRead).padding(vertical = 5.dp),
             )
         }
+    }
+
+    /* Message d'erreur éventuel */
+    if (state.error != null) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Label(state.error, 13, 600, colors.warning, modifier = Modifier.weight(1f))
+            TextButton(onClick = onRetry) {
+                Label("Réessayer", 13, 700, colors.accentText)
+            }
+        }
+    }
+
+    /* Chargement initial */
+    if (state.loading && state.notifications.isEmpty()) {
+        Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
+            LoadingIndicator("Chargement des notifications…")
+        }
+        return
     }
 
     /* Nouvelles */
@@ -79,7 +110,7 @@ private fun ColumnScope.NotificationsContent(
     }
 
     /* Vide */
-    if (state.notifications.isEmpty()) {
+    if (state.notifications.isEmpty() && !state.loading) {
         Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Label("🔔", 40)
@@ -95,6 +126,6 @@ private fun ColumnScope.NotificationsContent(
 private fun NotificationsPreview() = PreviewPage {
     NotificationsContent(
         NotificationsUiState(demoNotifications, demoNotifications.count { !it.read }),
-        {}, {}, {},
+        {}, {}, {}, {},
     )
 }
