@@ -33,10 +33,11 @@ import fr.coloc.app.ui.theme.colors
 internal fun ColumnScope.HomeScreen(
     onFridge: () -> Unit,
     onProfile: () -> Unit,
+    onNotifications: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(state, onFridge, onProfile, viewModel::onThanks)
+    HomeContent(state, onFridge, onProfile, onNotifications, viewModel::onThanks)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -45,15 +46,18 @@ private fun ColumnScope.HomeContent(
     state: HomeUiState,
     onFridge: () -> Unit,
     onProfile: () -> Unit,
+    onNotifications: () -> Unit,
     onThanks: () -> Unit,
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
     Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
         RoundIcon(R.drawable.fig_message, "Messages non lus", badge = true)
-        Glyph(
-            if (colors.background == Color(0xFF0C1712)) R.drawable.fig_bell_dark else R.drawable.fig_bell,
-            46.dp, description = "Notifications",
-        )
+        Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Notifications", onClick = onNotifications)) {
+            Glyph(
+                if (colors.background == Color(0xFF0C1712)) R.drawable.fig_bell_dark else R.drawable.fig_bell,
+                46.dp, description = "Notifications",
+            )
+        }
         Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profil", onClick = onProfile)) {
             Initials(state.user.initials, colors.accent, 46.dp, 17)
         }
@@ -100,5 +104,5 @@ private fun ColumnScope.HomeContent(
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {})
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {})
 }
