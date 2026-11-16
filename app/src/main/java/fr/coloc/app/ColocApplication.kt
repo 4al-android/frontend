@@ -9,6 +9,7 @@ import fr.coloc.app.data.repository.AuthRepository
 import fr.coloc.app.data.repository.ColocRepository
 import fr.coloc.app.data.repository.ColocationRepository
 import fr.coloc.app.data.repository.CoursesRepository
+import fr.coloc.app.data.repository.ExpenseRepository
 import fr.coloc.app.data.repository.FridgeRepository
 import retrofit2.create
 
@@ -22,5 +23,6 @@ class ColocApplication : Application() {
         AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL)
     }
     internal val colocationRepository by lazy { ColocationRepository(retrofit.create()) }
+    internal val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create(), retrofit.create()) }
     internal val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
 }

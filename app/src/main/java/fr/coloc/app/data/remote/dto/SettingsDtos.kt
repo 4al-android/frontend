@@ -8,3 +8,9 @@ internal data class SettingsInput(
     val notifyMessages: Boolean? = null,
     val notifyFridge: Boolean? = null,
 )
+
+@Serializable
+internal data class MeResponse(val colocation: MyColocation? = null)
+
+@Serializable
+internal data class MyColocation(val id: String)

@@ -9,6 +9,7 @@ object Destination {
     const val PROFILE = "profile"
     const val COLOC_PROFILE = "coloc_profile"
     const val TASKS = "tasks"
+    const val EXPENSES = "expenses"
 }
 
 enum class HomeTab(val route: String, val label: String) {
