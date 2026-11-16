@@ -14,10 +14,13 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "API_BASE_URL", "\"https://api-android.remythibaut.fr/\"")
+        buildConfigField("String", "ONESIGNAL_APP_ID", "\"1055c0be-8674-42e4-be45-e6a0766f5ebc\"")
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
