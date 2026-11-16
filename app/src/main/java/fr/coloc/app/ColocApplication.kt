@@ -19,7 +19,9 @@ class ColocApplication : Application() {
 
     internal val fridgeRepository = FridgeRepository()
     internal val colocRepository = ColocRepository()
-    internal val notificationRepository = NotificationRepository()
+    internal val notificationRepository by lazy {
+        NotificationRepository(retrofit.create(), tokenStore)
+    }
     internal val authRepository by lazy {
         AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL)
     }
