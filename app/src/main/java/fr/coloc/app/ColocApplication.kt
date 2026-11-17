@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.Build
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.remote.API_BASE_URL
+import fr.coloc.app.data.remote.RealtimeClient
 import fr.coloc.app.data.remote.createHttpClient
 import fr.coloc.app.data.remote.createRetrofit
 import fr.coloc.app.data.repository.AuthRepository
@@ -19,6 +20,8 @@ class ColocApplication : Application() {
     private val tokenStore by lazy { TokenStore(getSharedPreferences("session", MODE_PRIVATE)) }
     private val httpClient by lazy { createHttpClient(API_BASE_URL, tokenStore) }
     private val retrofit by lazy { createRetrofit(API_BASE_URL, httpClient) }
+
+    internal val realtimeClient by lazy { RealtimeClient(httpClient, API_BASE_URL) }
 
     internal val fridgeRepository = FridgeRepository()
     internal val colocRepository = ColocRepository()
