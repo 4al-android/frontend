@@ -29,8 +29,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import java.io.IOException
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
-/** Messagerie de la coloc active : écritures en REST, lecture REST + temps réel. */
 internal class ChatRepository(
     private val api: ChatApi,
     private val me: MeApi,
@@ -42,7 +42,6 @@ internal class ChatRepository(
     val messages: StateFlow<List<Message>> = _messages.asStateFlow()
 
     private val _typingUsers = MutableStateFlow<Map<String, String>>(emptyMap())
-    /** Colocs en train d'écrire : id → prénom (sans l'utilisateur courant). */
     val typingUsers: StateFlow<Map<String, String>> = _typingUsers.asStateFlow()
 
     var userId: String? = null
@@ -76,7 +75,7 @@ internal class ChatRepository(
         }
     }
 
-    /** À appeler à chaque frappe : n'envoie `typing: true` qu'une fois toutes les 3 s. */
+    /* Toutes les 3 secondes */
     suspend fun onTyping() {
         val id = colocationId ?: return
         if (now() - typingSentAt < TYPING_THROTTLE_MS) return
@@ -84,10 +83,7 @@ internal class ChatRepository(
         apiCall { api.typing(id, TypingInput(true)) }
     }
 
-    /**
-     * Écoute le WebSocket de la coloc tant que l'appelant n'est pas annulé.
-     * Rend la main uniquement si l'utilisateur ne fait plus partie de la coloc.
-     */
+
     suspend fun listen() = coroutineScope {
         val id = checkNotNull(colocationId)
         val typingTimeouts = mutableMapOf<String, Job>()
@@ -100,7 +96,6 @@ internal class ChatRepository(
         }
     }
 
-    /** Rattrapage après (re)connexion : on fusionne la dernière page sans perdre l'historique chargé. */
     private suspend fun catchUp(colocationId: String) {
         val page = apiCall { api.list(colocationId) }.getOrNull() ?: return
         page.items.forEach { upsert(messageFromDto(it)) }
@@ -127,9 +122,8 @@ internal class ChatRepository(
                     stopTyping(typing.userId, typingTimeouts)
                     if (typing.typing) {
                         _typingUsers.update { it + (typing.userId to typing.firstName) }
-                        // Le serveur n'envoie pas toujours `typing: false` : on efface après 5 s.
                         typingTimeouts[typing.userId] = launch {
-                            delay(TYPING_TIMEOUT_MS)
+                            delay(TYPING_TIMEOUT_MS.milliseconds)
                             _typingUsers.update { it - typing.userId }
                         }
                     }
@@ -145,7 +139,6 @@ internal class ChatRepository(
         _typingUsers.update { it - userId }
     }
 
-    /** Remplace le message de même id (réponse REST et évènement portent le même) ou l'ajoute à la fin. */
     private fun upsert(message: Message) = _messages.update { list ->
         if (list.any { it.id == message.id }) list.map { if (it.id == message.id) message else it }
         else list + message

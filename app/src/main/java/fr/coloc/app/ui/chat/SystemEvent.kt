@@ -20,7 +20,6 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-/** Message système (sans expéditeur) : pastille centrée, ex. « Racim a validé « Aspirateur salon » ». */
 @Composable
 internal fun SystemEvent(text: String, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

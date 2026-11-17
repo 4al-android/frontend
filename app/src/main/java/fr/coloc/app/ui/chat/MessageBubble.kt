@@ -15,14 +15,12 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-/** Bulle d'un message : verte à droite pour soi, blanche pour les autres. */
 @Composable
 internal fun MessageBubble(
     text: String?,
     mine: Boolean,
     modifier: Modifier = Modifier,
     deleted: Boolean = false,
-    /** Dernière bulle du groupe : coin resserré côté expéditeur. */
     tail: Boolean = false,
     shared: (@Composable () -> Unit)? = null,
 ) {

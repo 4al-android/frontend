@@ -17,18 +17,11 @@ import okhttp3.WebSocketListener
 internal sealed interface RealtimeEvent {
     data class Received(val envelope: RealtimeEnvelope) : RealtimeEvent
 
-    /** Des évènements ont pu être perdus (connexion, `resync`, serveur redémarré) : recharger en REST. */
     data object Resync : RealtimeEvent
 
-    /** L'utilisateur n'est plus membre de la coloc : la connexion n'est pas relancée. */
     data object Kicked : RealtimeEvent
 }
 
-/**
- * WebSocket temps réel d'une colocation (voir `app/websocket.md`).
- * Le client OkHttp authentifié ajoute le token et le rafraîchit sur 401.
- * Collecter [events] ouvre la connexion, annuler la collecte la ferme.
- */
 internal class RealtimeClient(private val client: OkHttpClient, private val baseUrl: String) {
 
     fun events(colocId: String): Flow<RealtimeEvent> = flow {

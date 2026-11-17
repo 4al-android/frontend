@@ -37,7 +37,6 @@ import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.Manrope
 import fr.coloc.app.ui.theme.colors
 
-/** Champ « Message… » et bouton d'envoi, désactivé tant que le texte est vide. */
 @Composable
 internal fun MessageInputBar(
     value: String,

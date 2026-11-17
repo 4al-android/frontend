@@ -14,7 +14,6 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-/** Pastille centrée qui sépare les messages par jour (« AUJOURD'HUI »). */
 @Composable
 internal fun DayDivider(label: String, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {

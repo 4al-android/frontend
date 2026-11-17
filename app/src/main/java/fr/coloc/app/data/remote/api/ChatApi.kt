@@ -11,7 +11,7 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 internal interface ChatApi {
-    /** Messages en ordre chronologique ; `before` / `after` : id de message ou date RFC 3339. */
+
     @GET("colocations/{cid}/messages")
     suspend fun list(
         @Path("cid") colocationId: String,

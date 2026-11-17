@@ -17,10 +17,7 @@ import fr.coloc.app.ui.theme.ColocTheme
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/**
- * Fil de la conversation. La liste est inversée : elle démarre en bas
- * et y reste quand un nouveau message arrive.
- */
+
 @Composable
 internal fun ChatMessageList(
     items: List<ChatItem>,
@@ -34,8 +31,6 @@ internal fun ChatMessageList(
         is ChatItem.Group -> last.messages.last().id
         else -> last?.key
     }
-    // La liste reste ancrée sur l'élément visible : sans ça, un nouveau message s'insère sous l'écran.
-    // Mes envois ramènent toujours en bas ; ceux des autres seulement si j'étais déjà près du bas.
     LaunchedEffect(lastId, typing != null) {
         val mine = (last as? ChatItem.Group)?.mine == true
         if (mine || listState.firstVisibleItemIndex <= 2) listState.animateScrollToItem(0)

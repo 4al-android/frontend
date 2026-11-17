@@ -7,13 +7,11 @@ enum class MessageType { TEXT, IMAGE, AUDIO, SYSTEM, SHARED_ENTITY }
 data class Message(
     val id: String,
     val type: MessageType,
-    /** `null` pour un message système. */
     val senderId: String?,
     val senderName: String?,
     val content: String?,
     val createdAt: String,
     val attachmentUrl: String? = null,
-    /** Résumé d'une entité partagée (« 5 articles · ~13,64 € »). */
     val sharedSummary: String? = null,
     val replyExcerpt: String? = null,
     val edited: Boolean = false,

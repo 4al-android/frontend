@@ -26,7 +26,6 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-/** Sous le dernier message : avatar du coloc, bulle à trois points qui pulsent et « Racim écrit… ». */
 @Composable
 internal fun TypingIndicator(initials: String, label: String, modifier: Modifier = Modifier) {
     val pulse by rememberInfiniteTransition("typing").animateFloat(

@@ -25,7 +25,6 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-/** En-tête : retour, avatar de la coloc, nom et nombre de membres. */
 @Composable
 internal fun ChatHeader(
     title: String,

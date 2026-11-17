@@ -23,7 +23,6 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-/** Aperçu d'une entité partagée dans un message (ex. la liste de courses). */
 @Composable
 internal fun SharedEntityCard(
     title: String,

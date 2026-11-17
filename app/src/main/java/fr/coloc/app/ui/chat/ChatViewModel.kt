@@ -25,7 +25,6 @@ internal class ChatViewModel(
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val today: () -> LocalDate = { LocalDate.now(zone) },
 ) : ViewModel() {
-    /** Brouillon, chargement, envoi et erreur : la partie de l'état que le repository ne connaît pas. */
     private val local = MutableStateFlow(ChatUiState())
     private var loaded = false
     private var listening: Job? = null
@@ -37,7 +36,6 @@ internal class ChatViewModel(
         ).copy(draft = screen.draft, loading = screen.loading, sending = screen.sending, error = screen.error)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChatUiState(loading = true))
 
-    /** Écran au premier plan : charge si besoin puis écoute le WebSocket. Sert aussi de « Réessayer ». */
     fun onStart() {
         if (listening?.isActive == true) return
         listening = viewModelScope.launch {
@@ -61,7 +59,6 @@ internal class ChatViewModel(
         }
     }
 
-    /** Écran en arrière-plan : on ferme le WebSocket (les notifications push prennent le relais). */
     fun onStop() {
         listening?.cancel()
         listening = null

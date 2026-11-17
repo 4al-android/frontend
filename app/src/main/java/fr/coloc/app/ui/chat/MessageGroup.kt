@@ -20,10 +20,7 @@ import fr.coloc.app.ui.theme.colors
 
 private val AvatarSpace = 52.dp
 
-/**
- * Messages consécutifs d'une même personne : prénom au-dessus, avatar à côté de la dernière bulle,
- * heure en dessous (avec ✓ quand un coloc a lu ses propres messages).
- */
+
 @Composable
 internal fun MessageGroup(
     mine: Boolean,

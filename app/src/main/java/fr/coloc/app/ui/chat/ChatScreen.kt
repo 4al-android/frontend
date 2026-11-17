@@ -43,7 +43,6 @@ internal fun ChatScreen(
     viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    // WebSocket ouvert uniquement quand l'écran est visible.
     LifecycleStartEffect(viewModel) {
         viewModel.onStart()
         onStopOrDispose { viewModel.onStop() }
@@ -65,9 +64,7 @@ private fun ChatContent(
     Column(
         modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
-            // Clavier ouvert : sa hauteur ; fermé : la barre de navigation. Jamais les deux.
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
-            // Un tap hors du champ (non consommé par un enfant) ferme le clavier.
             .pointerInput(Unit) { detectTapGestures { focus.clearFocus() } },
     ) {
         ChatHeader(state.title, state.subtitle, onBack, Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 12.dp))

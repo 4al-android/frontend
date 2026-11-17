@@ -3,7 +3,6 @@ package fr.coloc.app.data.local
 import fr.coloc.app.data.model.Message
 import fr.coloc.app.data.model.MessageType
 
-/** Conversation de la maquette, pour les previews de la messagerie (utilisateur courant : « me »). */
 internal val demoMessages = listOf(
     Message("1", MessageType.TEXT, "lea", "Léa", "Quelqu'un a vu mes clés ?", "2026-11-17T09:11:00Z"),
     Message("2", MessageType.TEXT, "lea", "Léa", "Je crois que je les ai laissées dans la cuisine", "2026-11-17T09:12:00Z"),

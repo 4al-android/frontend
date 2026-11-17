@@ -9,7 +9,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.Locale
 
-/** Élément affiché dans le fil, du plus ancien au plus récent. */
 internal sealed interface ChatItem {
     val key: String
 
@@ -21,7 +20,6 @@ internal sealed interface ChatItem {
         override val key get() = id
     }
 
-    /** Messages consécutifs d'une même personne le même jour. */
     data class Group(
         val mine: Boolean,
         val senderName: String?,
@@ -37,7 +35,6 @@ internal sealed interface ChatItem {
 internal data class ChatUiState(
     val title: String = "Messagerie",
     val subtitle: String = "",
-    /** « Racim écrit… », `null` si personne n'écrit. */
     val typing: String? = null,
     val typingInitials: String? = null,
     val items: List<ChatItem> = emptyList(),
