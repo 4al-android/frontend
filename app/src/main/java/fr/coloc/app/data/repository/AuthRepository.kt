@@ -15,19 +15,21 @@ internal class AuthRepository(
     private val me: MeApi,
     private val tokens: TokenStore,
     private val deviceName: String,
+    /** Identifiant de l'abonnement push OneSignal, `null` tant qu'il n'existe pas. */
+    private val pushId: () -> String? = { null },
 ) {
     val isLoggedIn: Boolean get() = tokens.isLoggedIn
 
     suspend fun login(email: String, password: String, remember: Boolean): Result<Unit> =
-        apiCall { api.login(LoginRequest(email, password, deviceName)) }
+        apiCall { api.login(LoginRequest(email, password, deviceName, pushId())) }
             .map { tokens.save(it.toTokens(), persist = remember) }
 
     suspend fun register(firstName: String, lastName: String, email: String, password: String): Result<Unit> =
-        apiCall { api.register(RegisterRequest(email, password, firstName, lastName, deviceName)) }
+        apiCall { api.register(RegisterRequest(email, password, firstName, lastName, deviceName, pushId())) }
             .map { tokens.save(it.toTokens(), persist = true) }
 
     suspend fun logout() {
-        tokens.current?.let { apiCall { api.logout(LogoutRequest(it.refresh)) } }
+        tokens.current?.let { apiCall { api.logout(LogoutRequest(it.refresh, pushId())) } }
         tokens.clear()
     }
 
