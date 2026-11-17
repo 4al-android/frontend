@@ -1,14 +1,22 @@
 package fr.coloc.app.ui.chat
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -51,7 +59,17 @@ private fun ChatContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxSize().imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val focus = LocalFocusManager.current
+    Column(
+        modifier.fillMaxSize()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            // Clavier ouvert : sa hauteur ; fermé : la barre de navigation. Jamais les deux.
+            .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            // Un tap hors du champ (non consommé par un enfant) ferme le clavier.
+            .pointerInput(Unit) { detectTapGestures { focus.clearFocus() } },
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         ChatHeader(state.title, state.subtitle, state.typing, onBack)
         if (state.error != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -111,7 +111,7 @@ internal fun ColocApp(loggedIn: Boolean) {
                     ExpensesScreen(onBack = { navController.popBackStack() }, modifier = authPage)
                 }
                 composable(Destination.CHAT) {
-                    ChatScreen(onBack = { navController.popBackStack() }, modifier = authPage)
+                    ChatScreen(onBack = { navController.popBackStack() })
                 }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
                 composable(Destination.NOTIFICATIONS) {
