@@ -25,12 +25,11 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-/** En-tête : retour, avatar de la coloc, nom et sous-titre (membres · « Léa écrit… »). */
+/** En-tête : retour, avatar de la coloc, nom et nombre de membres. */
 @Composable
 internal fun ChatHeader(
     title: String,
     subtitle: String,
-    typing: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -45,10 +44,7 @@ internal fun ChatHeader(
         ) { Glyph(R.drawable.fig_home, 24.dp, Color.White) }
         Column(Modifier.padding(start = 14.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Label(title, 20, 800, line = 26, tracking = -0.3)
-            Row {
-                Label(subtitle, 14, 600, colors.muted)
-                if (typing != null) Label(if (subtitle.isEmpty()) typing else " · $typing", 14, 700, colors.accentText)
-            }
+            if (subtitle.isNotEmpty()) Label(subtitle, 14, 600, colors.muted)
         }
     }
 }
@@ -56,5 +52,5 @@ internal fun ChatHeader(
 @ComponentPreviews
 @Composable
 private fun ChatHeaderPreview() = ColocTheme {
-    ChatHeader("Coloc Voltaire", "4 membres", "Racim écrit…", {}, Modifier.padding(16.dp))
+    ChatHeader("Coloc Voltaire", "4 membres", {}, Modifier.padding(16.dp))
 }

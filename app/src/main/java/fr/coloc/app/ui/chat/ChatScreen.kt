@@ -70,7 +70,7 @@ private fun ChatContent(
             // Un tap hors du champ (non consommé par un enfant) ferme le clavier.
             .pointerInput(Unit) { detectTapGestures { focus.clearFocus() } },
     ) {
-        ChatHeader(state.title, state.subtitle, state.typing, onBack, Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 12.dp))
+        ChatHeader(state.title, state.subtitle, onBack, Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 12.dp))
         HorizontalDivider(color = colors.border)
         if (state.error != null) {
             Row(gutter.padding(top = 8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

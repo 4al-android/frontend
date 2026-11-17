@@ -18,23 +18,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.ui.ComponentPreviews
 import fr.coloc.app.ui.components.Initials
+import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-/** Avatar du coloc qui écrit et bulle à trois points qui pulsent. */
+/** Sous le dernier message : avatar du coloc, bulle à trois points qui pulsent et « Racim écrit… ». */
 @Composable
-internal fun TypingIndicator(initials: String, name: String, modifier: Modifier = Modifier) {
+internal fun TypingIndicator(initials: String, label: String, modifier: Modifier = Modifier) {
     val pulse by rememberInfiniteTransition("typing").animateFloat(
         initialValue = 0f, targetValue = 3f,
         animationSpec = infiniteRepeatable(tween(900), RepeatMode.Restart), label = "dots",
     )
     Row(
-        modifier.semantics { contentDescription = "$name écrit…" },
+        modifier.semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -48,11 +48,12 @@ internal fun TypingIndicator(initials: String, name: String, modifier: Modifier 
                 Box(Modifier.size(9.dp).alpha(if (active) 1f else 0.4f).background(colors.muted, CircleShape))
             }
         }
+        Label(label, 13, 700, colors.muted, Modifier.weight(1f, fill = false))
     }
 }
 
 @ComponentPreviews
 @Composable
 private fun TypingIndicatorPreview() = ColocTheme {
-    TypingIndicator("RA", "Racim", Modifier.padding(16.dp))
+    TypingIndicator("RA", "Racim écrit…", Modifier.padding(16.dp))
 }
