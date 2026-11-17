@@ -34,6 +34,6 @@ class ColocApplication : Application() {
     }
     internal val colocationRepository by lazy { ColocationRepository(retrofit.create()) }
     internal val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create(), retrofit.create()) }
-    internal val chatRepository by lazy { ChatRepository(retrofit.create(), retrofit.create(), realtimeClient::events) }
+    internal val chatRepository by lazy { ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events) }
     internal val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
 }

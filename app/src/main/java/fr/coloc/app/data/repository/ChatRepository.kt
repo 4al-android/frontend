@@ -4,6 +4,7 @@ import fr.coloc.app.data.model.Message
 import fr.coloc.app.data.model.messageFromDto
 import fr.coloc.app.data.remote.RealtimeEvent
 import fr.coloc.app.data.remote.api.ChatApi
+import fr.coloc.app.data.remote.api.ColocationApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
 import fr.coloc.app.data.remote.apiJson
@@ -33,6 +34,7 @@ import java.util.UUID
 internal class ChatRepository(
     private val api: ChatApi,
     private val me: MeApi,
+    private val colocations: ColocationApi,
     private val events: (colocationId: String) -> Flow<RealtimeEvent>,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
@@ -47,6 +49,8 @@ internal class ChatRepository(
         private set
     var colocationName: String = ""
         private set
+    var memberCount: Int = 0
+        private set
     private var colocationId: String? = null
     private var typingSentAt = 0L
 
@@ -57,6 +61,7 @@ internal class ChatRepository(
         colocationId = colocation.id
         colocationName = colocation.name
         userId = profile.user?.id
+        memberCount = apiCall { colocations.members(colocation.id) }.getOrNull()?.size ?: 0
         _messages.value = apiCall { api.list(colocation.id) }.getOrThrow().items.map(::messageFromDto)
     }
 

@@ -2,6 +2,11 @@ package fr.coloc.app.data
 
 import fr.coloc.app.data.remote.RealtimeEvent
 import fr.coloc.app.data.remote.api.ChatApi
+import fr.coloc.app.data.remote.api.ColocationApi
+import fr.coloc.app.data.remote.dto.JoinInput
+import fr.coloc.app.data.remote.dto.MemberDto
+import fr.coloc.app.data.remote.dto.NewColocationInput
+import fr.coloc.app.data.remote.dto.RoomInput
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiJson
 import fr.coloc.app.data.remote.dto.ActiveColocationDto
@@ -31,7 +36,7 @@ class ChatRepositoryTest {
     private val api = FakeChatApi()
     private val socket = Channel<RealtimeEvent>(Channel.UNLIMITED)
     private var clock = 0L
-    private val repository = ChatRepository(api, FakeMe(), { socket.receiveAsFlow() }, { clock })
+    private val repository = ChatRepository(api, FakeMe(), FakeColocations(), { socket.receiveAsFlow() }, { clock })
 
     private fun message(id: String, sender: String = "u2", content: String = "Salut") =
         MessageDto(id, "text", "2026-11-17T18:00:00Z", UserRefDto(sender, "Léa"), content)
@@ -47,6 +52,7 @@ class ChatRepositoryTest {
 
         assertEquals("Coloc Voltaire", repository.colocationName)
         assertEquals("u1", repository.userId)
+        assertEquals(2, repository.memberCount)
         assertEquals(listOf("m1"), repository.messages.value.map { it.id })
         assertEquals("Léa", repository.messages.value.single().senderName)
     }
@@ -126,6 +132,13 @@ class ChatRepositoryTest {
     private class FakeMe : MeApi {
         override suspend fun getMe() = MeDto(ActiveColocationDto("c1", "Coloc Voltaire"), UserRefDto("u1", "Rémy"))
         override suspend fun updateSettings(body: SettingsInput) = Unit
+    }
+
+    private class FakeColocations : ColocationApi {
+        override suspend fun members(colocationId: String) = listOf(MemberDto("u1", "Rémy"), MemberDto("u2", "Léa"))
+        override suspend fun create(body: NewColocationInput) = throw UnsupportedOperationException()
+        override suspend fun join(code: String, body: JoinInput) = throw UnsupportedOperationException()
+        override suspend fun updateRoom(colocationId: String, body: RoomInput) = Unit
     }
 
     private class FakeChatApi : ChatApi {
