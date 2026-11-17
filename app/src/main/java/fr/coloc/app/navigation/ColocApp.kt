@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import fr.coloc.app.ui.BottomBar
 import fr.coloc.app.ui.auth.login.LoginScreen
 import fr.coloc.app.ui.auth.register.RegisterScreen
+import fr.coloc.app.ui.chat.ChatScreen
 import fr.coloc.app.ui.courses.CoursesScreen
 import fr.coloc.app.ui.courses.CoursesViewModel
 import fr.coloc.app.ui.expenses.ExpensesScreen
@@ -91,6 +92,7 @@ internal fun ColocApp(loggedIn: Boolean) {
                             onExpenses = { navController.navigate(Destination.EXPENSES) },
                             onProfile = { navController.navigate(Destination.PROFILE) },
                             onNotifications = { navController.navigate(Destination.NOTIFICATIONS) },
+                            onChat = { navController.navigate(Destination.CHAT) },
                         )
                     }
                 }
@@ -107,6 +109,9 @@ internal fun ColocApp(loggedIn: Boolean) {
                 }
                 composable(Destination.EXPENSES) {
                     ExpensesScreen(onBack = { navController.popBackStack() }, modifier = authPage)
+                }
+                composable(Destination.CHAT) {
+                    ChatScreen(onBack = { navController.popBackStack() }, modifier = authPage)
                 }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
                 composable(Destination.NOTIFICATIONS) {

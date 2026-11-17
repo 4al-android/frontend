@@ -35,10 +35,11 @@ internal fun ColumnScope.HomeScreen(
     onExpenses: () -> Unit,
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
+    onChat: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, viewModel::onThanks)
+    HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, viewModel::onThanks)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -49,11 +50,12 @@ private fun ColumnScope.HomeContent(
     onExpenses: () -> Unit,
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
+    onChat: () -> Unit,
     onThanks: () -> Unit,
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
     Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
-        RoundIcon(R.drawable.fig_message, "Messages non lus", badge = true)
+        RoundIcon(R.drawable.fig_message, "Messages non lus", onChat, badge = true)
         Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Notifications", onClick = onNotifications)) {
             Glyph(
                 if (colors.background == Color(0xFF0C1712)) R.drawable.fig_bell_dark else R.drawable.fig_bell,
@@ -106,5 +108,5 @@ private fun ColumnScope.HomeContent(
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {})
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {})
 }
