@@ -16,7 +16,7 @@ internal class ExpenseRepository(
 ) {
     suspend fun debts(): Result<List<Debt>> = apiCall {
         // 1. Ma coloc (GET /me), 2. les soldes, 3. les prénoms des membres
-        val cid = me.me().colocation?.id ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
+        val cid = me.getMe().colocation?.id ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
         val transfers = api.balances(cid).suggestedSettlements
         val names = colocations.members(cid).associate { it.userId to it.firstName }
         transfers.map { Debt(names[it.fromUserId] ?: "?", names[it.toUserId] ?: "?", it.amountCents / 100.0) }

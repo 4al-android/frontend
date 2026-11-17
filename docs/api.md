@@ -13,6 +13,8 @@ La page Courses récupère la colocation active depuis `/me`, charge toutes les 
 
 Les modifications ne sont affichées qu’après confirmation du serveur. Une erreur d’ajout conserve le nom saisi. Une session expirée propose de se reconnecter.
 
-Le SDK OneSignal et l’enregistrement des appareils ne sont pas encore intégrés. L’accueil et le frigo conservent leur fonctionnement de démonstration. Le ticket groupé et le temps réel restent hors de cette intégration.
+Le SDK OneSignal et l’enregistrement des appareils ne sont pas encore intégrés. Le centre de notifications consomme les endpoints `/me/notifications`, `/me/notifications/unread-count`, `/me/notifications/{id}/read` et `/me/notifications/read-all` avec bascule automatique sur les données de démonstration hors connexion. L’accueil et le frigo conservent leur fonctionnement de démonstration. Le ticket groupé et le temps réel restent hors de cette intégration.
 
-Validation ciblée : `gradlew.bat :app:testDebugUnitTest --tests fr.coloc.app.data.CoursesApiTest`.
+Validation ciblée :
+- Courses : `gradlew.bat :app:testDebugUnitTest --tests fr.coloc.app.data.CoursesApiTest`.
+- Notifications : `gradlew.bat :app:testDebugUnitTest --tests fr.coloc.app.data.NotificationsApiTest`.

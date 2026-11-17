@@ -26,6 +26,7 @@ import fr.coloc.app.ui.fridge.AddProductDialog
 import fr.coloc.app.ui.fridge.FridgeScreen
 import fr.coloc.app.ui.fridge.FridgeViewModel
 import fr.coloc.app.ui.home.HomeScreen
+import fr.coloc.app.ui.notifications.NotificationsScreen
 import fr.coloc.app.ui.profile.ProfileScreen
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
@@ -89,6 +90,7 @@ internal fun ColocApp(loggedIn: Boolean) {
                             onFridge = { selectTab(HomeTab.FRIGO) },
                             onExpenses = { navController.navigate(Destination.EXPENSES) },
                             onProfile = { navController.navigate(Destination.PROFILE) },
+                            onNotifications = { navController.navigate(Destination.NOTIFICATIONS) },
                         )
                     }
                 }
@@ -107,6 +109,13 @@ internal fun ColocApp(loggedIn: Boolean) {
                     ExpensesScreen(onBack = { navController.popBackStack() }, modifier = authPage)
                 }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
+                composable(Destination.NOTIFICATIONS) {
+                    page {
+                        NotificationsScreen(
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                }
                 composable(Destination.COURSE) {
                     val coursesViewModel: CoursesViewModel = viewModel(factory = CoursesViewModel.Factory)
                     page {
