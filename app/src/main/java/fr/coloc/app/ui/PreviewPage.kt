@@ -19,6 +19,11 @@ import fr.coloc.app.ui.theme.colors
 @Preview(name = "Sombre", widthDp = 393, heightDp = 1600, uiMode = Configuration.UI_MODE_NIGHT_YES)
 internal annotation class PagePreviews
 
+/** Composant isolé en thème clair et sombre, sur le fond de l'app. */
+@Preview(name = "Clair", widthDp = 393, showBackground = true, backgroundColor = 0xFFF4F6F2)
+@Preview(name = "Sombre", widthDp = 393, showBackground = true, backgroundColor = 0xFF0C1712, uiMode = Configuration.UI_MODE_NIGHT_YES)
+internal annotation class ComponentPreviews
+
 /** Reproduit la mise en page de ColocApp autour d'un écran, pour les previews. */
 @Composable
 internal fun PreviewPage(content: @Composable ColumnScope.() -> Unit) {
