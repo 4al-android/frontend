@@ -22,9 +22,12 @@ internal fun MessageBubble(
     mine: Boolean,
     modifier: Modifier = Modifier,
     deleted: Boolean = false,
+    /** Dernière bulle du groupe : coin resserré côté expéditeur. */
+    tail: Boolean = false,
     shared: (@Composable () -> Unit)? = null,
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val small = if (tail) 6.dp else 24.dp
+    val shape = RoundedCornerShape(24.dp, 24.dp, if (mine) small else 24.dp, if (mine) 24.dp else small)
     Column(
         modifier.widthIn(max = 300.dp).background(if (mine) colors.accent else colors.card, shape)
             .padding(horizontal = if (shared != null) 12.dp else 18.dp, vertical = 12.dp),
@@ -46,7 +49,7 @@ internal fun MessageBubble(
 private fun MessageBubblePreview() = ColocTheme {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         MessageBubble("Quelqu'un a vu mes clés ?", mine = false)
-        MessageBubble("Je passe au Carrefour ce soir, il manque quoi ?", mine = true)
+        MessageBubble("Je passe au Carrefour ce soir, il manque quoi ?", mine = true, tail = true)
         MessageBubble(null, mine = false, deleted = true)
         MessageBubble("Tout est dans la liste", mine = false, shared = {
             SharedEntityCard("Liste de courses", "5 articles · ~13,64 €")

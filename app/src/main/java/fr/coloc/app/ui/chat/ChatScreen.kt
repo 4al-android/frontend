@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.Composable
@@ -60,19 +61,19 @@ private fun ChatContent(
     modifier: Modifier = Modifier,
 ) {
     val focus = LocalFocusManager.current
+    val gutter = Modifier.padding(horizontal = 16.dp)
     Column(
         modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.statusBars)
             // Clavier ouvert : sa hauteur ; fermé : la barre de navigation. Jamais les deux.
             .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
-            .padding(horizontal = 16.dp, vertical = 12.dp)
             // Un tap hors du champ (non consommé par un enfant) ferme le clavier.
             .pointerInput(Unit) { detectTapGestures { focus.clearFocus() } },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        ChatHeader(state.title, state.subtitle, state.typing, onBack)
+        ChatHeader(state.title, state.subtitle, state.typing, onBack, Modifier.padding(start = 8.dp, end = 16.dp, top = 8.dp, bottom = 12.dp))
+        HorizontalDivider(color = colors.border)
         if (state.error != null) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(gutter.padding(top = 8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Label(state.error, 14, 600, colors.warning, Modifier.weight(1f))
                 Label(
                     "Réessayer", 14, 700, colors.accentText,
@@ -80,7 +81,7 @@ private fun ChatContent(
                 )
             }
         }
-        val body = Modifier.weight(1f).fillMaxWidth()
+        val body = Modifier.weight(1f).fillMaxWidth().then(gutter)
         when {
             state.loading && state.items.isEmpty() -> LoadingIndicator("Chargement des messages…", body)
             state.items.isEmpty() && state.typing == null -> Box(body, contentAlignment = Alignment.Center) {
@@ -88,7 +89,7 @@ private fun ChatContent(
             }
             else -> ChatMessageList(state.items, state.typing, state.typingInitials, body)
         }
-        MessageInputBar(state.draft, onDraftChange, onSend, sending = state.sending)
+        MessageInputBar(state.draft, onDraftChange, onSend, gutter.padding(top = 4.dp, bottom = 12.dp), sending = state.sending)
     }
 }
 

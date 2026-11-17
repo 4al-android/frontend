@@ -46,11 +46,12 @@ internal fun ChatMessageList(
                     initials = item.initials,
                     read = item.read,
                 ) {
-                    item.messages.forEach { message ->
+                    item.messages.forEachIndexed { index, message ->
                         MessageBubble(
                             message.content,
                             item.mine,
                             deleted = message.deleted,
+                            tail = index == item.messages.lastIndex,
                             shared = if (message.type == MessageType.SHARED_ENTITY && !message.deleted) {
                                 { SharedEntityCard("Liste de courses", message.sharedSummary) }
                             } else null,
