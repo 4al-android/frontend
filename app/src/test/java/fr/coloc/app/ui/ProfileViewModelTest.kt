@@ -22,6 +22,7 @@ class ProfileViewModelTest {
     fun `déconnexion révoque le refresh token et vide la session`() {
         vm.onLogout()
         assertEquals("refresh", backend.auth.logouts.single().refreshToken)
+        assertEquals("push-1", backend.auth.logouts.single().onesignalId)
         assertFalse(backend.tokens.isLoggedIn)
         assertTrue(vm.uiState.value.loggedOut)
         assertFalse(vm.uiState.value.loggingOut)

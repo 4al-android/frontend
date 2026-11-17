@@ -27,6 +27,7 @@ class LoginViewModelTest {
         assertFalse(vm.uiState.value.loading)
         assertEquals("remy@coloc.fr", backend.auth.logins.single().email)
         assertEquals("Pixel", backend.auth.logins.single().deviceName)
+        assertEquals("push-1", backend.auth.logins.single().onesignalId)
         assertTrue(backend.tokens.isLoggedIn)
     }
 

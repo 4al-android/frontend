@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
+import com.onesignal.OneSignal
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -38,6 +40,14 @@ internal fun ColocApp(loggedIn: Boolean) {
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val fridgeViewModel: FridgeViewModel = viewModel(factory = FridgeViewModel.Factory)
     var addProduct by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    // Après connexion ou inscription : demande système des notifications (Android 13+).
+    // Une fois acceptée, OneSignal crée l'abonnement et ColocApplication l'enregistre côté serveur.
+    val askNotifications: () -> Unit = {
+        scope.launch {
+            if (OneSignal.Notifications.canRequestPermission) OneSignal.Notifications.requestPermission(false)
+        }
+    }
     val selectTab: (HomeTab) -> Unit = { tab ->
         navController.navigate(tab.route) {
             popUpTo(Destination.HOME) { saveState = true }
@@ -65,6 +75,7 @@ internal fun ColocApp(loggedIn: Boolean) {
                 composable(Destination.LOGIN) {
                     LoginScreen(
                         onLoggedIn = {
+                            askNotifications()
                             navController.navigate(Destination.HOME) {
                                 popUpTo(Destination.LOGIN) { inclusive = true }
                             }
@@ -78,6 +89,7 @@ internal fun ColocApp(loggedIn: Boolean) {
                     RegisterScreen(
                         onExit = { navController.popBackStack() },
                         onFinished = {
+                            askNotifications()
                             navController.navigate(Destination.HOME) {
                                 popUpTo(Destination.LOGIN) { inclusive = true }
                             }
