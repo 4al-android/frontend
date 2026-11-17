@@ -20,20 +20,23 @@ internal val apiJson = Json {
     namingStrategy = JsonNamingStrategy.SnakeCase
 }
 
-internal fun createRetrofit(baseUrl: String, tokens: TokenStore): Retrofit {
+internal fun createRetrofit(baseUrl: String, tokens: TokenStore): Retrofit =
+    createRetrofit(baseUrl, createHttpClient(baseUrl, tokens))
+
+/** Client authentifié (token + refresh sur 401), partagé par Retrofit et le WebSocket. */
+internal fun createHttpClient(baseUrl: String, tokens: TokenStore): OkHttpClient {
     val base = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
-    val refresher = retrofit(baseUrl, base).create<AuthApi>()
-    val client = base.newBuilder()
+    val refresher = createRetrofit(baseUrl, base).create<AuthApi>()
+    return base.newBuilder()
         .addInterceptor(AuthInterceptor(tokens))
         .authenticator(TokenAuthenticator(tokens, refresher))
         .build()
-    return retrofit(baseUrl, client)
 }
 
-private fun retrofit(baseUrl: String, client: OkHttpClient): Retrofit = Retrofit.Builder()
+internal fun createRetrofit(baseUrl: String, client: OkHttpClient): Retrofit = Retrofit.Builder()
     .baseUrl(baseUrl)
     .client(client)
     .addConverterFactory(apiJson.asConverterFactory("application/json".toMediaType()))
