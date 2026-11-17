@@ -1,42 +1,94 @@
 package fr.coloc.app.ui.chat
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import fr.coloc.app.R
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import fr.coloc.app.data.local.demoMessages
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Label
-import fr.coloc.app.ui.components.RoundIcon
+import fr.coloc.app.ui.components.LoadingIndicator
 import fr.coloc.app.ui.theme.colors
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 @Composable
-internal fun ChatScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    ChatContent(onBack, modifier)
+internal fun ChatScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // WebSocket ouvert uniquement quand l'écran est visible.
+    LifecycleStartEffect(viewModel) {
+        viewModel.onStart()
+        onStopOrDispose { viewModel.onStop() }
+    }
+    ChatContent(state, onBack, viewModel::onDraftChange, viewModel::onSend, viewModel::onStart, modifier)
 }
 
 @Composable
-private fun ChatContent(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
-            Label("Messagerie", 24, 800, modifier = Modifier.padding(start = 14.dp))
+private fun ChatContent(
+    state: ChatUiState,
+    onBack: () -> Unit,
+    onDraftChange: (String) -> Unit,
+    onSend: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxSize().imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ChatHeader(state.title, state.subtitle, state.typing, onBack)
+        if (state.error != null) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Label(state.error, 14, 600, colors.warning, Modifier.weight(1f))
+                Label(
+                    "Réessayer", 14, 700, colors.accentText,
+                    Modifier.clickable(role = Role.Button, onClick = onRetry).padding(8.dp),
+                )
+            }
         }
-        Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
-            Label("Aucun message pour le moment", 16, 600, colors.muted)
+        val body = Modifier.weight(1f).fillMaxWidth()
+        when {
+            state.loading && state.items.isEmpty() -> LoadingIndicator("Chargement des messages…", body)
+            state.items.isEmpty() && state.typing == null -> Box(body, contentAlignment = Alignment.Center) {
+                Label("Aucun message pour le moment", 16, 600, colors.muted)
+            }
+            else -> ChatMessageList(state.items, state.typing, state.typingInitials, body)
         }
+        MessageInputBar(state.draft, onDraftChange, onSend, sending = state.sending)
     }
 }
 
 @PagePreviews
 @Composable
 private fun ChatPreview() = PreviewPage {
-    ChatContent(onBack = {})
+    val state = chatUiState("Coloc Voltaire", 4, "me", demoMessages, listOf("Racim"), LocalDate.of(2026, 11, 17), ZoneOffset.UTC)
+    ChatContent(state, {}, {}, {}, {})
+}
+
+@PagePreviews
+@Composable
+private fun ChatEmptyPreview() = PreviewPage {
+    ChatContent(ChatUiState(title = "Coloc Voltaire", subtitle = "4 membres"), {}, {}, {}, {})
+}
+
+@PagePreviews
+@Composable
+private fun ChatErrorPreview() = PreviewPage {
+    ChatContent(ChatUiState(error = "Connexion impossible. Vérifiez votre réseau."), {}, {}, {}, {})
 }
