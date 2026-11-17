@@ -1,24 +1,14 @@
 package fr.coloc.app.data
 
 import fr.coloc.app.data.remote.RealtimeEvent
-import fr.coloc.app.data.remote.api.ChatApi
-import fr.coloc.app.data.remote.api.ColocationApi
-import fr.coloc.app.data.remote.dto.JoinInput
-import fr.coloc.app.data.remote.dto.MemberDto
-import fr.coloc.app.data.remote.dto.NewColocationInput
-import fr.coloc.app.data.remote.dto.RoomInput
-import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiJson
-import fr.coloc.app.data.remote.dto.ActiveColocationDto
-import fr.coloc.app.data.remote.dto.MeDto
 import fr.coloc.app.data.remote.dto.MessageDto
-import fr.coloc.app.data.remote.dto.MessageInput
-import fr.coloc.app.data.remote.dto.MessagePageDto
 import fr.coloc.app.data.remote.dto.RealtimeEnvelope
-import fr.coloc.app.data.remote.dto.SettingsInput
-import fr.coloc.app.data.remote.dto.TypingInput
 import fr.coloc.app.data.remote.dto.UserRefDto
 import fr.coloc.app.data.repository.ChatRepository
+import fr.coloc.app.testing.FakeChatApi
+import fr.coloc.app.testing.FakeChatColocations
+import fr.coloc.app.testing.FakeChatMe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -36,7 +26,7 @@ class ChatRepositoryTest {
     private val api = FakeChatApi()
     private val socket = Channel<RealtimeEvent>(Channel.UNLIMITED)
     private var clock = 0L
-    private val repository = ChatRepository(api, FakeMe(), FakeColocations(), { socket.receiveAsFlow() }, { clock })
+    private val repository = ChatRepository(api, FakeChatMe(), FakeChatColocations(), { socket.receiveAsFlow() }, { clock })
 
     private fun message(id: String, sender: String = "u2", content: String = "Salut") =
         MessageDto(id, "text", "2026-11-17T18:00:00Z", UserRefDto(sender, "Léa"), content)
@@ -127,35 +117,5 @@ class ChatRepositoryTest {
         repository.send("ok")
 
         assertEquals(listOf(true, false), api.typing)
-    }
-
-    private class FakeMe : MeApi {
-        override suspend fun getMe() = MeDto(ActiveColocationDto("c1", "Coloc Voltaire"), UserRefDto("u1", "Rémy"))
-        override suspend fun updateSettings(body: SettingsInput) = Unit
-    }
-
-    private class FakeColocations : ColocationApi {
-        override suspend fun members(colocationId: String) = listOf(MemberDto("u1", "Rémy"), MemberDto("u2", "Léa"))
-        override suspend fun create(body: NewColocationInput) = throw UnsupportedOperationException()
-        override suspend fun join(code: String, body: JoinInput) = throw UnsupportedOperationException()
-        override suspend fun updateRoom(colocationId: String, body: RoomInput) = Unit
-    }
-
-    private class FakeChatApi : ChatApi {
-        var page = emptyList<MessageDto>()
-        val sent = mutableListOf<MessageInput>()
-        val typing = mutableListOf<Boolean>()
-
-        override suspend fun list(colocationId: String, limit: Int, before: String?, after: String?) =
-            MessagePageDto(page)
-
-        override suspend fun send(colocationId: String, body: MessageInput): MessageDto {
-            sent += body
-            return MessageDto("sent", "text", "x", UserRefDto("u1", "Rémy"), body.content)
-        }
-
-        override suspend fun typing(colocationId: String, body: TypingInput) {
-            typing += body.typing
-        }
     }
 }
