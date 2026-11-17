@@ -25,7 +25,7 @@ internal data class ShoppingUserDto(val firstName: String)
 internal data class ShoppingCreateInput(val name: String, val quantity: String, val unit: String)
 
 @Serializable
-internal data class MeDto(val colocation: ActiveColocationDto? = null)
+internal data class MeDto(val colocation: ActiveColocationDto? = null, val user: UserRefDto? = null)
 
 @Serializable
-internal data class ActiveColocationDto(val id: String)
+internal data class ActiveColocationDto(val id: String, val name: String = "")
