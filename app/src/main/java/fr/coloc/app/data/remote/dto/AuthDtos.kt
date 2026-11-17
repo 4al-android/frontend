@@ -4,7 +4,13 @@ import fr.coloc.app.data.local.Tokens
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class LoginRequest(val email: String, val password: String, val deviceName: String)
+internal data class LoginRequest(
+    val email: String,
+    val password: String,
+    val deviceName: String,
+    /** Abonnement push OneSignal de l'appareil : le serveur l'enregistre. */
+    val onesignalId: String? = null,
+)
 
 @Serializable
 internal data class RegisterRequest(
@@ -13,13 +19,14 @@ internal data class RegisterRequest(
     val firstName: String,
     val lastName: String,
     val deviceName: String,
+    val onesignalId: String? = null,
 )
 
 @Serializable
 internal data class RefreshRequest(val refreshToken: String)
 
 @Serializable
-internal data class LogoutRequest(val refreshToken: String)
+internal data class LogoutRequest(val refreshToken: String, val onesignalId: String? = null)
 
 @Serializable
 internal data class TokenPair(val accessToken: String, val refreshToken: String)

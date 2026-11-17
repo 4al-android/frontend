@@ -100,6 +100,7 @@ internal class FakeBackend {
     val me = FakeMeApi()
     val colocations = FakeColocationApi()
     val tokens = TokenStore()
-    val authRepository = AuthRepository(auth, me, tokens, "Pixel")
+    var pushId: String? = "push-1"
+    val authRepository = AuthRepository(auth, me, tokens, "Pixel") { pushId }
     val colocationRepository = ColocationRepository(colocations)
 }
