@@ -5,6 +5,8 @@ import fr.coloc.app.data.model.shoppingArticle
 import fr.coloc.app.data.remote.api.CoursesApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
+import fr.coloc.app.data.remote.dto.ShoppingCheckoutInput
+import fr.coloc.app.data.remote.dto.ShoppingCheckoutResult
 import fr.coloc.app.data.remote.dto.ShoppingCreateInput
 import java.io.IOException
 
@@ -41,4 +43,15 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
         val id = checkNotNull(colocationId)
         if (article.checked) api.uncheck(id, article.id) else api.check(id, article.id)
     }.getOrThrow())
+
+    suspend fun delete(id: String) {
+        apiCall { api.delete(checkNotNull(colocationId), id) }.getOrThrow()
+    }
+
+    suspend fun toFridge(id: String) {
+        apiCall { api.toFridge(checkNotNull(colocationId), id) }.getOrThrow()
+    }
+
+    suspend fun checkout(store: String? = null, totalCents: Long = 0, itemIds: List<String> = emptyList()): ShoppingCheckoutResult =
+        apiCall { api.checkout(checkNotNull(colocationId), ShoppingCheckoutInput(store, totalCents, itemIds)) }.getOrThrow()
 }
