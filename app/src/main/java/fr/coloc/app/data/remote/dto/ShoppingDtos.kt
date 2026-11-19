@@ -25,6 +25,19 @@ internal data class ShoppingUserDto(val firstName: String)
 internal data class ShoppingCreateInput(val name: String, val quantity: String, val unit: String)
 
 @Serializable
+internal data class ShoppingCheckoutInput(
+    val store: String? = null,
+    val totalCents: Long = 0,
+    val itemIds: List<String> = emptyList(),
+)
+
+@Serializable
+internal data class ShoppingCheckoutResult(
+    val expenseId: String? = null,
+    val fridgeItemsCount: Int = 0,
+)
+
+@Serializable
 internal data class MeDto(val colocation: ActiveColocationDto? = null, val user: UserRefDto? = null)
 
 @Serializable
