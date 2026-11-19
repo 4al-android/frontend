@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 internal class FridgeViewModel(
     private val repository: FridgeRepository,
@@ -30,6 +31,18 @@ internal class FridgeViewModel(
         fridgeUiState(repository.products.value, controls.value, currentUser),
     )
 
+    init {
+        refresh()
+    }
+
+    fun refresh() {
+        viewModelScope.launch {
+            try {
+                repository.load()
+            } catch (_: Exception) {}
+        }
+    }
+
     fun onFilter(filter: Filter) = controls.update { it.copy(filter = filter) }
 
     fun onToggleSearch() = controls.update {
@@ -40,9 +53,17 @@ internal class FridgeViewModel(
 
     fun onToggleSort() = controls.update { it.copy(sorted = !it.sorted) }
 
-    fun onQuantity(product: Product, quantity: Int) = repository.setQuantity(product.id, quantity)
+    fun onQuantity(product: Product, quantity: Int) {
+        viewModelScope.launch {
+            repository.setQuantity(product.id, quantity)
+        }
+    }
 
-    fun onAdd(name: String) = repository.add(name)
+    fun onAdd(name: String) {
+        viewModelScope.launch {
+            repository.add(name)
+        }
+    }
 
     companion object {
         val Factory = viewModelFactory {
