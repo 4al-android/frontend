@@ -7,14 +7,19 @@ Les deux valeurs publiques sont centralisées dans `app/build.gradle.kts` et exp
 
 Contrat : [documentation OpenAPI](https://api-android.remythibaut.fr/docs/).
 
-La connexion, l’inscription et les courses utilisent le même client Retrofit et le même `TokenStore`. Les jetons sont renouvelés via `/auth/refresh` après un refus 401. L’option « Rester connecté » permet de conserver la session après fermeture du processus ; la déconnexion la supprime et révoque le refresh token.
+La connexion, l’inscription, les courses, le frigo et l’accueil utilisent le même client Retrofit et le même `TokenStore`. Les jetons sont renouvelés via `/auth/refresh` après un refus 401. L’option « Rester connecté » permet de conserver la session après fermeture du processus ; la déconnexion la supprime et révoque le refresh token.
 
-La page Courses récupère la colocation active depuis `/me`, charge toutes les pages de `/colocations/{cid}/shopping/items`, et utilise les opérations d’ajout, `check` et `uncheck`. L’ajout crée une pièce ; les quantités et unités existantes sont affichées telles que renvoyées par l’API. Le bouton panier actualise la liste partagée.
+### Courses
+La page Courses récupère la colocation active depuis `/me`, charge toutes les pages de `/colocations/{cid}/shopping/items`, et utilise les opérations d’ajout, `check`, `uncheck`, suppression, transfert vers frigo et checkout. L’ajout crée une pièce ; les quantités et unités existantes sont affichées telles que renvoyées par l’API. Le bouton panier actualise la liste partagée.
 
-Les modifications ne sont affichées qu’après confirmation du serveur. Une erreur d’ajout conserve le nom saisi. Une session expirée propose de se reconnecter.
+### Frigo
+Le frigo consomme `/colocations/{cid}/fridge/items` (paginé), `/fridge/summary`, `/fridge/expiring`, ainsi que l'ajout (`POST /fridge/items`), l'ajustement de quantité (`POST /fridge/items/{id}/adjust`), la consommation (`POST /fridge/items/{id}/consume`), la suppression (`DELETE /fridge/items/{id}`) et le restockage vers la liste de courses (`POST /fridge/items/{id}/restock`). Une bascule transparente sur les données de démonstration est assurée si l'utilisateur n'est pas connecté.
 
-Le SDK OneSignal et l’enregistrement des appareils ne sont pas encore intégrés. Le centre de notifications consomme les endpoints `/me/notifications`, `/me/notifications/unread-count`, `/me/notifications/{id}/read` et `/me/notifications/read-all` avec bascule automatique sur les données de démonstration hors connexion. L’accueil et le frigo conservent leur fonctionnement de démonstration. Le ticket groupé et le temps réel restent hors de cette intégration.
+### Accueil
+L'écran d'accueil consomme l'agrégat `/colocations/{cid}/home` (salutation, badges, tâches hebdomadaires par membre, alertes du frigo, fil d'activité) ainsi que les réactions du fil `/colocations/{cid}/feed/{id}/reactions` (dire merci / retirer son merci).
 
 Validation ciblée :
 - Courses : `gradlew.bat :app:testDebugUnitTest --tests fr.coloc.app.data.CoursesApiTest`.
+- Frigo : `gradlew.bat :app:testDebugUnitTest --tests fr.coloc.app.data.FridgeApiTest`.
+- Accueil : `gradlew.bat :app:testDebugUnitTest --tests fr.coloc.app.data.HomeApiTest`.
 - Notifications : `gradlew.bat :app:testDebugUnitTest --tests fr.coloc.app.data.NotificationsApiTest`.

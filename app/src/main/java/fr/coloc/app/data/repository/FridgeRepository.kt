@@ -1,24 +1,153 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Category
+import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Product
+import fr.coloc.app.data.remote.api.FridgeApi
+import fr.coloc.app.data.remote.api.MeApi
+import fr.coloc.app.data.remote.apiCall
+import fr.coloc.app.data.remote.dto.AdjustInputDto
+import fr.coloc.app.data.remote.dto.FridgeCreateInputDto
+import fr.coloc.app.data.remote.dto.FridgeItemDto
+import fr.coloc.app.data.remote.dto.NewProductInputDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-/** Source unique du contenu du frigo. Les sources Retrofit/Room se brancheront ici. */
-internal class FridgeRepository(initial: List<Product> = demoProducts) {
+internal class FridgeRepository(
+    private val api: FridgeApi? = null,
+    private val me: MeApi? = null,
+    private val tokens: TokenStore? = null,
+    initial: List<Product> = demoProducts,
+) {
     private val _products = MutableStateFlow(initial)
     val products: StateFlow<List<Product>> = _products.asStateFlow()
+    private var colocationId: String? = null
 
-    fun setQuantity(id: Int, quantity: Int) = _products.update { products ->
-        products.map { if (it.id == id) it.copy(quantity = quantity.coerceAtLeast(0)) else it }
+    suspend fun load(): List<Product> {
+        if (tokens?.isLoggedIn == true && api != null && me != null) {
+            val colocation = apiCall { me.getMe() }.getOrNull()?.colocation
+            if (colocation != null) {
+                colocationId = colocation.id
+                val items = mutableListOf<FridgeItemDto>()
+                var cursor: String? = null
+                do {
+                    val page = apiCall { api.items(colocation.id, cursor = cursor) }.getOrThrow()
+                    items.addAll(page.items.filter { it.consumedAt == null })
+                    cursor = page.nextCursor?.takeIf { it.isNotBlank() }
+                } while (cursor != null)
+                val mapped = items.map(::productFromDto)
+                _products.value = mapped
+                return mapped
+            }
+        }
+        return _products.value
     }
 
-    fun add(name: String) = _products.update { products ->
-        val nextId = (products.maxOfOrNull { it.id } ?: 0) + 1
-        listOf(Product(nextId, name, Category.Pantry)) + products
+    suspend fun setQuantity(id: String, quantity: Int) {
+        val current = _products.value.find { it.id == id }
+        val oldQty = current?.quantity ?: 0
+        val targetQty = quantity.coerceAtLeast(0)
+        val delta = targetQty - oldQty
+        _products.update { products ->
+            products.map { if (it.id == id) it.copy(quantity = targetQty) else it }
+        }
+        val cid = colocationId
+        if (tokens?.isLoggedIn == true && api != null && cid != null) {
+            try {
+                if (targetQty <= 0) {
+                    apiCall { api.consume(cid, id) }
+                } else if (delta != 0) {
+                    apiCall { api.adjust(cid, id, AdjustInputDto(delta)) }
+                }
+            } catch (_: Exception) {}
+        }
     }
+
+    suspend fun setQuantity(id: Int, quantity: Int) = setQuantity(id.toString(), quantity)
+
+    suspend fun add(name: String, category: Category = Category.Pantry) {
+        require(name.isNotBlank())
+        val cid = colocationId
+        if (tokens?.isLoggedIn == true && api != null && cid != null) {
+            val catStr = when (category) {
+                Category.Fresh -> "frais"
+                Category.Pantry -> "epicerie"
+                Category.Frozen -> "surgeles"
+            }
+            val res = apiCall {
+                api.add(
+                    cid,
+                    FridgeCreateInputDto(
+                        product = NewProductInputDto(name = name.trim(), category = catStr),
+                        quantity = "1",
+                        unit = "piece",
+                    ),
+                )
+            }.getOrNull()
+            if (res != null) {
+                val newProd = productFromDto(res)
+                _products.update { listOf(newProd) + it.filterNot { p -> p.id == newProd.id } }
+                return
+            }
+        }
+        _products.update { products ->
+            val nextId = (products.mapNotNull { it.id.toIntOrNull() }.maxOrNull() ?: 0) + 1
+            listOf(Product(nextId.toString(), name, category)) + products
+        }
+    }
+
+    suspend fun consume(id: String) {
+        _products.update { products -> products.map { if (it.id == id) it.copy(quantity = 0) else it } }
+        val cid = colocationId
+        if (tokens?.isLoggedIn == true && api != null && cid != null) {
+            apiCall { api.consume(cid, id) }
+        }
+    }
+
+    suspend fun delete(id: String) {
+        _products.update { products -> products.filterNot { it.id == id } }
+        val cid = colocationId
+        if (tokens?.isLoggedIn == true && api != null && cid != null) {
+            apiCall { api.delete(cid, id) }
+        }
+    }
+
+    suspend fun restock(id: String) {
+        val cid = colocationId
+        if (tokens?.isLoggedIn == true && api != null && cid != null) {
+            apiCall { api.restock(cid, id) }
+        }
+    }
+}
+
+internal fun productFromDto(item: FridgeItemDto): Product {
+    val category = when (item.product.category.lowercase()) {
+        "frais" -> Category.Fresh
+        "epicerie", "épicerie" -> Category.Pantry
+        "surgeles", "surgelés" -> Category.Frozen
+        else -> Category.Pantry
+    }
+    val owner = item.owner?.let { ownerDto ->
+        Owner.entries.find { it.label.equals(ownerDto.firstName, ignoreCase = true) }
+    }
+    val qty = item.quantity.toDoubleOrNull()?.toInt() ?: 1
+    val unit = when (item.unit) {
+        "piece" -> null
+        "pack" -> "paquet"
+        else -> item.unit
+    }
+    return Product(
+        id = item.id,
+        name = item.product.name,
+        category = category,
+        quantity = qty,
+        owner = owner,
+        expiresIn = item.daysLeft,
+        unit = unit,
+        lowStockThreshold = if (item.lowStock) qty else 0,
+    )
 }

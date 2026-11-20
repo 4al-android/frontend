@@ -31,8 +31,12 @@ class ColocApplication : Application() {
 
     internal val realtimeClient by lazy { RealtimeClient(httpClient, API_BASE_URL) }
 
-    internal val fridgeRepository = FridgeRepository()
-    internal val colocRepository = ColocRepository()
+    internal val fridgeRepository by lazy {
+        FridgeRepository(retrofit.create(), retrofit.create(), tokenStore)
+    }
+    internal val colocRepository by lazy {
+        ColocRepository(retrofit.create(), retrofit.create(), retrofit.create(), tokenStore)
+    }
     internal val notificationRepository by lazy {
         NotificationRepository(retrofit.create(), tokenStore)
     }
