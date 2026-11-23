@@ -19,6 +19,7 @@ import fr.coloc.app.data.local.demoActivity
 import fr.coloc.app.data.local.demoContributions
 import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Owner
+import fr.coloc.app.data.repository.DashboardWidgets
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Glyph
@@ -39,13 +40,15 @@ internal fun ColumnScope.HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, viewModel::onThanks)
+    val widgets by viewModel.dashboardWidgets.collectAsStateWithLifecycle()
+    HomeContent(state, widgets, onFridge, onExpenses, onProfile, onNotifications, onChat, viewModel::onThanks)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColumnScope.HomeContent(
     state: HomeUiState,
+    widgets: DashboardWidgets?,
     onFridge: () -> Unit,
     onExpenses: () -> Unit,
     onProfile: () -> Unit,
@@ -76,6 +79,7 @@ private fun ColumnScope.HomeContent(
         Shortcut("Ma coloc", R.drawable.fig_members)
         Shortcut("Dépenses", R.drawable.fig_euro, onClick = onExpenses)
     }
+    if (widgets != null) DashboardWidgets(widgets, onFridge, onExpenses, onChat)
     Section("À surveiller", "Frigo", onFridge)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         state.expiring?.let { product ->
@@ -108,5 +112,5 @@ private fun ColumnScope.HomeContent(
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {})
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), null, {}, {}, {}, {}, {}, {})
 }
