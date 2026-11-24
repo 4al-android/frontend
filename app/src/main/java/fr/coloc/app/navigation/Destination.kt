@@ -9,6 +9,8 @@ object Destination {
     const val PROFILE = "profile"
     const val COLOC_PROFILE = "coloc_profile"
     const val TASKS = "tasks"
+    const val NEXT_TASK = "next_task"
+    const val NEARBY = "nearby"
     const val NOTIFICATIONS = "notifications"
     const val EXPENSES = "expenses"
     const val CHAT = "chat"

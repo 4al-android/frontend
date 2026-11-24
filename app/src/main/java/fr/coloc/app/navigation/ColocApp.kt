@@ -35,7 +35,7 @@ import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
 @Composable
-internal fun ColocApp(loggedIn: Boolean) {
+internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onPageOpened: () -> Unit = {}) {
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val fridgeViewModel: FridgeViewModel = viewModel(factory = FridgeViewModel.Factory)
@@ -54,6 +54,14 @@ internal fun ColocApp(loggedIn: Boolean) {
             launchSingleTop = true
             restoreState = true
         }
+    }
+
+    LaunchedEffect(requestedPage, currentRoute) {
+        if (requestedPage == null || currentRoute == null || currentRoute in listOf(Destination.LOGIN, Destination.REGISTER)) return@LaunchedEffect
+        if (requestedPage in setOf(Destination.TASKS, Destination.NEXT_TASK, Destination.COLOC_PROFILE, Destination.NEARBY, Destination.COURSE, Destination.FRIGO, Destination.CHAT, Destination.EXPENSES)) {
+            navController.navigate(requestedPage) { launchSingleTop = true }
+        }
+        onPageOpened()
     }
 
     ColocTheme {
@@ -107,6 +115,9 @@ internal fun ColocApp(loggedIn: Boolean) {
                             onChat = { navController.navigate(Destination.CHAT) },
                         )
                     }
+                }
+                listOf(Destination.TASKS, Destination.NEXT_TASK, Destination.COLOC_PROFILE, Destination.NEARBY).forEach { route ->
+                    composable(route) { page { WidgetPage(route) } }
                 }
                 composable(Destination.PROFILE) {
                     ProfileScreen(
