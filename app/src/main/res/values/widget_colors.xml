@@ -1,0 +1,7 @@
+<resources>
+    <color name="card_surface">#FFFFFF</color>
+    <color name="card_title">#12201A</color>
+    <color name="card_detail">#5E6E66</color>
+    <color name="card_accent">#1F5C42</color>
+    <color name="card_sage">#6E9A7F</color>
+</resources>
