@@ -1,0 +1,32 @@
+package fr.coloc.app.widget
+
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import fr.coloc.app.ColocApplication
+import fr.coloc.app.data.model.WidgetKind
+
+internal abstract class CollectionWidget(private val kind: WidgetKind) : GlanceAppWidgetReceiver() {
+    final override val glanceAppWidget = ColocGlanceWidget(kind)
+
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        WidgetRefreshService.schedule(context, javaClass)
+    }
+
+    internal suspend fun refresh(context: Context) {
+        val app = context.applicationContext as ColocApplication
+        val ids = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, javaClass))
+        if (ids.isEmpty()) return
+        app.widgetsRepository.refresh(kind)
+        val manager = GlanceAppWidgetManager(context)
+        for (widgetId in ids) {
+            val id = manager.getGlanceIdBy(widgetId)
+            glanceAppWidget.update(context, id)
+        }
+    }
+}
+
+internal class NearbyWidget : CollectionWidget(WidgetKind.NEARBY)
