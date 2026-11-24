@@ -12,6 +12,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.launch
+import com.onesignal.OneSignal
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -19,11 +21,15 @@ import androidx.navigation.compose.rememberNavController
 import fr.coloc.app.ui.BottomBar
 import fr.coloc.app.ui.auth.login.LoginScreen
 import fr.coloc.app.ui.auth.register.RegisterScreen
+import fr.coloc.app.ui.chat.ChatScreen
+import fr.coloc.app.ui.courses.CoursesScreen
+import fr.coloc.app.ui.courses.CoursesViewModel
 import fr.coloc.app.ui.expenses.ExpensesScreen
 import fr.coloc.app.ui.fridge.AddProductDialog
 import fr.coloc.app.ui.fridge.FridgeScreen
 import fr.coloc.app.ui.fridge.FridgeViewModel
 import fr.coloc.app.ui.home.HomeScreen
+import fr.coloc.app.ui.notifications.NotificationsScreen
 import fr.coloc.app.ui.profile.ProfileScreen
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
@@ -34,6 +40,14 @@ internal fun ColocApp(loggedIn: Boolean) {
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val fridgeViewModel: FridgeViewModel = viewModel(factory = FridgeViewModel.Factory)
     var addProduct by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    // Après connexion ou inscription : demande système des notifications (Android 13+).
+    // Une fois acceptée, OneSignal crée l'abonnement et ColocApplication l'enregistre côté serveur.
+    val askNotifications: () -> Unit = {
+        scope.launch {
+            if (OneSignal.Notifications.canRequestPermission) OneSignal.Notifications.requestPermission(false)
+        }
+    }
     val selectTab: (HomeTab) -> Unit = { tab ->
         navController.navigate(tab.route) {
             popUpTo(Destination.HOME) { saveState = true }
@@ -61,6 +75,7 @@ internal fun ColocApp(loggedIn: Boolean) {
                 composable(Destination.LOGIN) {
                     LoginScreen(
                         onLoggedIn = {
+                            askNotifications()
                             navController.navigate(Destination.HOME) {
                                 popUpTo(Destination.LOGIN) { inclusive = true }
                             }
@@ -74,6 +89,7 @@ internal fun ColocApp(loggedIn: Boolean) {
                     RegisterScreen(
                         onExit = { navController.popBackStack() },
                         onFinished = {
+                            askNotifications()
                             navController.navigate(Destination.HOME) {
                                 popUpTo(Destination.LOGIN) { inclusive = true }
                             }
@@ -87,6 +103,8 @@ internal fun ColocApp(loggedIn: Boolean) {
                             onFridge = { selectTab(HomeTab.FRIGO) },
                             onExpenses = { navController.navigate(Destination.EXPENSES) },
                             onProfile = { navController.navigate(Destination.PROFILE) },
+                            onNotifications = { navController.navigate(Destination.NOTIFICATIONS) },
+                            onChat = { navController.navigate(Destination.CHAT) },
                         )
                     }
                 }
@@ -104,7 +122,28 @@ internal fun ColocApp(loggedIn: Boolean) {
                 composable(Destination.EXPENSES) {
                     ExpensesScreen(onBack = { navController.popBackStack() }, modifier = authPage)
                 }
+                composable(Destination.CHAT) {
+                    ChatScreen(onBack = { navController.popBackStack() })
+                }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
+                composable(Destination.NOTIFICATIONS) {
+                    page {
+                        NotificationsScreen(
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                }
+                composable(Destination.COURSE) {
+                    val coursesViewModel: CoursesViewModel = viewModel(factory = CoursesViewModel.Factory)
+                    page {
+                        CoursesScreen(coursesViewModel) {
+                            navController.navigate(Destination.LOGIN) {
+                                popUpTo(Destination.HOME) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                }
             }
             if (HomeTab.entries.any { it.route == currentRoute }) {
                 Box(

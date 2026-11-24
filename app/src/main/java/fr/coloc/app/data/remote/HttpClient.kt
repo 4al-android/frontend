@@ -1,5 +1,6 @@
 package fr.coloc.app.data.remote
 
+import fr.coloc.app.BuildConfig
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.remote.api.AuthApi
 import kotlinx.serialization.json.Json
@@ -11,7 +12,7 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
 import java.util.concurrent.TimeUnit
 
-internal const val API_BASE_URL = "https://api-android.remythibaut.fr/api/v1/"
+internal const val API_BASE_URL = BuildConfig.API_BASE_URL + "api/v1/"
 
 internal val apiJson = Json {
     ignoreUnknownKeys = true
@@ -19,20 +20,23 @@ internal val apiJson = Json {
     namingStrategy = JsonNamingStrategy.SnakeCase
 }
 
-internal fun createRetrofit(baseUrl: String, tokens: TokenStore): Retrofit {
+internal fun createRetrofit(baseUrl: String, tokens: TokenStore): Retrofit =
+    createRetrofit(baseUrl, createHttpClient(baseUrl, tokens))
+
+/** Client authentifié (token + refresh sur 401), partagé par Retrofit et le WebSocket. */
+internal fun createHttpClient(baseUrl: String, tokens: TokenStore): OkHttpClient {
     val base = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
-    val refresher = retrofit(baseUrl, base).create<AuthApi>()
-    val client = base.newBuilder()
+    val refresher = createRetrofit(baseUrl, base).create<AuthApi>()
+    return base.newBuilder()
         .addInterceptor(AuthInterceptor(tokens))
         .authenticator(TokenAuthenticator(tokens, refresher))
         .build()
-    return retrofit(baseUrl, client)
 }
 
-private fun retrofit(baseUrl: String, client: OkHttpClient): Retrofit = Retrofit.Builder()
+internal fun createRetrofit(baseUrl: String, client: OkHttpClient): Retrofit = Retrofit.Builder()
     .baseUrl(baseUrl)
     .client(client)
     .addConverterFactory(apiJson.asConverterFactory("application/json".toMediaType()))

@@ -1,0 +1,57 @@
+package fr.coloc.app.data.repository
+
+import fr.coloc.app.data.model.ShoppingArticle
+import fr.coloc.app.data.model.shoppingArticle
+import fr.coloc.app.data.remote.api.CoursesApi
+import fr.coloc.app.data.remote.api.MeApi
+import fr.coloc.app.data.remote.apiCall
+import fr.coloc.app.data.remote.dto.ShoppingCheckoutInput
+import fr.coloc.app.data.remote.dto.ShoppingCheckoutResult
+import fr.coloc.app.data.remote.dto.ShoppingCreateInput
+import java.io.IOException
+
+internal class CoursesRepository(private val api: CoursesApi, private val me: MeApi) {
+    private var colocationId: String? = null
+
+    suspend fun load(): List<ShoppingArticle> {
+        colocationId = null
+        val colocation = apiCall { me.getMe() }.getOrThrow().colocation
+            ?: throw IOException("Rejoignez une colocation pour accéder aux courses.")
+        colocationId = colocation.id
+        val articles = mutableListOf<ShoppingArticle>()
+        val cursors = mutableSetOf<String>()
+        var cursor: String? = null
+        do {
+            val page = apiCall { api.list(checkNotNull(colocationId), cursor = cursor) }.getOrThrow()
+            for (item in page.items) {
+                if (item.status != "cancelled") articles += shoppingArticle(item)
+            }
+            cursor = page.nextCursor?.takeIf { it.isNotBlank() }
+            if (cursor != null && !cursors.add(cursor)) throw IOException("Pagination du serveur invalide.")
+        } while (cursor != null)
+        return articles.distinctBy { it.id }
+    }
+
+    suspend fun add(name: String): ShoppingArticle {
+        require(name.isNotBlank())
+        return shoppingArticle(apiCall {
+            api.add(checkNotNull(colocationId), ShoppingCreateInput(name.trim(), "1", "piece"))
+        }.getOrThrow())
+    }
+
+    suspend fun toggle(article: ShoppingArticle): ShoppingArticle = shoppingArticle(apiCall {
+        val id = checkNotNull(colocationId)
+        if (article.checked) api.uncheck(id, article.id) else api.check(id, article.id)
+    }.getOrThrow())
+
+    suspend fun delete(id: String) {
+        apiCall { api.delete(checkNotNull(colocationId), id) }.getOrThrow()
+    }
+
+    suspend fun toFridge(id: String) {
+        apiCall { api.toFridge(checkNotNull(colocationId), id) }.getOrThrow()
+    }
+
+    suspend fun checkout(store: String? = null, totalCents: Long = 0, itemIds: List<String> = emptyList()): ShoppingCheckoutResult =
+        apiCall { api.checkout(checkNotNull(colocationId), ShoppingCheckoutInput(store, totalCents, itemIds)) }.getOrThrow()
+}

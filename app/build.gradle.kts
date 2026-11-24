@@ -14,10 +14,13 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "API_BASE_URL", "\"https://api-android.remythibaut.fr/\"")
+        buildConfigField("String", "ONESIGNAL_APP_ID", "\"1055c0be-8674-42e4-be45-e6a0766f5ebc\"")
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -34,6 +37,7 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
+    implementation("com.onesignal:OneSignal:5.10.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20251224")
     testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")

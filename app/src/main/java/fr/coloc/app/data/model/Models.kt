@@ -9,7 +9,7 @@ internal enum class Owner(val label: String, val initials: String) {
 }
 
 internal data class Product(
-    val id: Int,
+    val id: String,
     val name: String,
     val category: Category,
     val quantity: Int = 1,
@@ -20,6 +20,19 @@ internal data class Product(
     val lowStockThreshold: Int = 0,
     val initial: String = name.take(name.offsetByCodePoints(0, 1)).uppercase(),
 ) {
+    constructor(
+        id: Int,
+        name: String,
+        category: Category,
+        quantity: Int = 1,
+        owner: Owner? = null,
+        expiresIn: Int? = null,
+        unit: String? = null,
+        amountPerUnit: Int = 1,
+        lowStockThreshold: Int = 0,
+        initial: String = name.take(name.offsetByCodePoints(0, 1)).uppercase(),
+    ) : this(id.toString(), name, category, quantity, owner, expiresIn, unit, amountPerUnit, lowStockThreshold, initial)
+
     val active get() = quantity > 0
     val lowStock get() = active && quantity <= lowStockThreshold
     val amount get() = when {
