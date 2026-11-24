@@ -18,6 +18,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import fr.coloc.app.ui.widgets.WidgetPageScreen
 import fr.coloc.app.ui.BottomBar
 import fr.coloc.app.ui.auth.login.LoginScreen
 import fr.coloc.app.ui.auth.register.RegisterScreen
@@ -35,7 +36,7 @@ import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
 @Composable
-internal fun ColocApp(loggedIn: Boolean) {
+internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidgets: () -> Unit = {}, onPageOpened: () -> Unit = {}) {
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val fridgeViewModel: FridgeViewModel = viewModel(factory = FridgeViewModel.Factory)
@@ -54,6 +55,14 @@ internal fun ColocApp(loggedIn: Boolean) {
             launchSingleTop = true
             restoreState = true
         }
+    }
+
+    LaunchedEffect(requestedPage, currentRoute) {
+        if (requestedPage == null || currentRoute == null || currentRoute in listOf(Destination.LOGIN, Destination.REGISTER)) return@LaunchedEffect
+        if (requestedPage == Destination.NEARBY) {
+            navController.navigate(requestedPage) { launchSingleTop = true }
+        }
+        onPageOpened()
     }
 
     ColocTheme {
@@ -108,8 +117,10 @@ internal fun ColocApp(loggedIn: Boolean) {
                         )
                     }
                 }
+                composable(Destination.NEARBY) { page { WidgetPageScreen() } }
                 composable(Destination.PROFILE) {
                     ProfileScreen(
+                        onWidgets = onWidgets,
                         onBack = { navController.popBackStack() },
                         onLoggedOut = {
                             navController.navigate(Destination.LOGIN) {
