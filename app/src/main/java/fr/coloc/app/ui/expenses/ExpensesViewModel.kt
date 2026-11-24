@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.data.repository.Debt
 import fr.coloc.app.data.repository.ExpenseRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,17 +15,37 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class ExpensesViewModel(private val expenses: ExpenseRepository) : ViewModel() {
+
     private val _uiState = MutableStateFlow(ExpensesUiState())
+
     val uiState: StateFlow<ExpensesUiState> = _uiState.asStateFlow()
 
     init { load() }
 
     fun load() {
         _uiState.update { it.copy(loading = true, error = null) }
+
         viewModelScope.launch {
-            expenses.debts().fold(
-                onSuccess = { debts -> _uiState.update { it.copy(loading = false, debts = debts) } },
-                onFailure = { e -> _uiState.update { it.copy(loading = false, error = e.message ?: "Une erreur est survenue.") } },
+            expenses.load().fold(
+                onSuccess = { data -> _uiState.update { it.copy(loading = false, settling = false, data = data) } },
+                onFailure = { e ->
+                    _uiState.update {
+                        it.copy(loading = false, settling = false, error = e.message ?: "Une erreur est survenue.")
+                    }
+                },
+            )
+        }
+    }
+
+    fun settle(debt: Debt) {
+        if (_uiState.value.settling) return
+        _uiState.update { it.copy(settling = true, error = null) }
+        viewModelScope.launch {
+            expenses.settle(debt).fold(
+                onSuccess = { load() },
+                onFailure = { e ->
+                    _uiState.update { it.copy(settling = false, error = e.message ?: "Une erreur est survenue.") }
+                },
             )
         }
     }

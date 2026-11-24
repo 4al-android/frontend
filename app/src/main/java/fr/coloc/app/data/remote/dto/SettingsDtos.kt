@@ -10,7 +10,7 @@ internal data class SettingsInput(
 )
 
 @Serializable
-internal data class MeResponse(val colocation: MyColocation? = null)
+internal data class MeResponse(val id: String? = null, val colocation: MyColocation? = null)
 
 @Serializable
-internal data class MyColocation(val id: String)
+internal data class MyColocation(val id: String, val name: String? = null)
