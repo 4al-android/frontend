@@ -32,14 +32,14 @@ internal class ColocColors(
     val selected: Color,
 )
 
-private val Light = ColocColors(
+internal val Light = ColocColors(
     Color(0xFFF4F6F2), Color.White, Color(0xFFE9EEE8), Color(0xFFD7DFD6),
     Color(0xFF12201A), Color(0xFF5C6E65), Color(0xFF1F5C42), Color(0xFF1F5C42),
     Color(0xFF6E9A7F), Color(0xFF3F7F6B), Color(0xFFC4643F), Color(0xFFF5E6E0),
     Color(0xFFE0EBE7), Color(0xFFB5C8BD),
 )
 
-private val Dark = ColocColors(
+internal val Dark = ColocColors(
     Color(0xFF0C1712), Color(0xFF13221B), Color(0xFF1B2E25), Color(0xFF263D32),
     Color(0xFFEAF1ED), Color(0xFF93A99E), Color(0xFF2E7D57), Color(0xFF78C6A5),
     Color(0xFF6F9580), Color(0xFF4F9479), Color(0xFFD9784F), Color(0xFF333024),
