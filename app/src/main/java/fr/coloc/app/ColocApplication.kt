@@ -48,7 +48,7 @@ class ColocApplication : Application() {
     internal val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create(), retrofit.create()) }
     internal val chatRepository by lazy { ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events) }
     internal val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
-    internal val widgetsRepository by lazy { WidgetsRepository(retrofit.create(), retrofit.create()) }
+    internal val widgetsRepository by lazy { WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore) }
     private val deviceRepository by lazy { DeviceRepository(retrofit.create(), tokenStore, BuildConfig.VERSION_NAME) }
 
     override fun onCreate() {
