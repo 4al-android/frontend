@@ -1,14 +1,10 @@
 package fr.coloc.app.data.repository
 
-import fr.coloc.app.data.local.SavedWidgetCard
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.Tokens
-import fr.coloc.app.data.local.WidgetCardDao
 import fr.coloc.app.data.model.WidgetKind
 import fr.coloc.app.data.remote.createRetrofit
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -22,13 +18,7 @@ class WidgetsRepositoryTest {
     private val server = MockWebServer().apply { start() }
     private val tokens = TokenStore()
     private val retrofit = createRetrofit(server.url("/api/v1/").toString(), tokens)
-    private val cache = object : WidgetCardDao {
-        private val values = MutableStateFlow(emptyMap<String, SavedWidgetCard>())
-        override fun observe(kind: String) = values.map { it[kind] }
-        override suspend fun put(card: SavedWidgetCard) { values.value += card.kind to card }
-        override suspend fun remove(kind: String) { values.value -= kind }
-    }
-    private val repository = WidgetsRepository(retrofit.create(), retrofit.create(), tokens, cache)
+    private val repository = WidgetsRepository(retrofit.create(), retrofit.create(), tokens)
 
     @After fun close() = server.close()
 
