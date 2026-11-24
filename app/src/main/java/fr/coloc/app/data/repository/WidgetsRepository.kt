@@ -6,9 +6,11 @@ import fr.coloc.app.data.model.WidgetKind
 import fr.coloc.app.data.remote.dto.ActiveColocationDto
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.api.WidgetsApi
+import fr.coloc.app.data.local.WidgetCardDao
+import fr.coloc.app.data.local.SavedWidgetCard
 import fr.coloc.app.data.model.WidgetContent
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filterNotNull
 import java.io.IOException
@@ -22,10 +24,8 @@ internal class WidgetsRepository(
     private val api: WidgetsApi,
     private val me: MeApi,
     private val tokens: TokenStore,
+    private val cards: WidgetCardDao,
 ) {
-    private data class SessionCard(val session: String, val content: WidgetContent)
-
-    private val cards = WidgetKind.entries.associateWith { MutableStateFlow<SessionCard?>(null) }
     private val lookup = Mutex()
     private var cachedSession: String? = null
     private var cachedColocation: ActiveColocationDto? = null
@@ -54,10 +54,10 @@ internal class WidgetsRepository(
         emitAll(cachedCard(kind).filterNotNull())
     }
 
-    fun cachedCard(kind: WidgetKind) = combine(cards.getValue(kind), tokens.session) { card, session ->
+    fun cachedCard(kind: WidgetKind) = combine(cards.observe(kind.name), tokens.session) { row, session ->
         when {
             session == null -> WidgetContent(note = "Connecte-toi dans Coloc.")
-            card?.session == session -> card.content
+            row?.session == session -> Json.decodeFromString<WidgetContent>(row.content)
             else -> null
         }
     }
@@ -77,7 +77,8 @@ internal class WidgetsRepository(
             WidgetContent(note = reason)
         }
         if (session != tokens.session.value) return cachedCard(kind).first() ?: WidgetContent()
-        cards.getValue(kind).value = session?.let { SessionCard(it, content) }
+        if (session != null) cards.put(SavedWidgetCard(kind.name, session, Json.encodeToString(content)))
+        else cards.remove(kind.name)
         return content
     }
 }
