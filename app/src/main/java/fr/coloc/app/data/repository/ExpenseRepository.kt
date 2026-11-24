@@ -35,7 +35,7 @@ internal class ExpenseRepository(
     private var cid: String? = null
 
     suspend fun load(): Result<ExpensesData> = apiCall {
-        val profile = me.me()
+        val profile = me.getMe()
         val id = profile.colocation?.id ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
         cid = id
 
@@ -45,7 +45,7 @@ internal class ExpenseRepository(
             val summary = summaryCall.await()
             val balances = balancesCall.await()
 
-            val myId = profile.id
+            val myId = profile.user?.id
                 ?: summary.byMember.firstOrNull { it.balanceCents == summary.myBalanceCents }?.userId
             val myPaidCents = summary.byMember.firstOrNull { it.userId == myId }?.paidCents ?: 0
             val myShareCents = (myPaidCents - summary.myBalanceCents).coerceAtLeast(0)
@@ -53,7 +53,7 @@ internal class ExpenseRepository(
             val names = summary.byMember.associate { it.userId to it.firstName }
 
             ExpensesData(
-                colocName = profile.colocation.name ?: "",
+                colocName = profile.colocation.name,
                 month = summary.month,
                 membersCount = summary.membersCount,
                 total = summary.totalCents / 100.0,
