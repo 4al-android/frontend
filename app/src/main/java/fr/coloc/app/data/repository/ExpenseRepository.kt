@@ -1,24 +1,84 @@
 package fr.coloc.app.data.repository
 
 import fr.coloc.app.data.remote.ApiException
-import fr.coloc.app.data.remote.api.ColocationApi
 import fr.coloc.app.data.remote.api.ExpenseApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
+import fr.coloc.app.data.remote.dto.SettleInput
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
-/** "from doit amount à to" : le modèle utilisé par l'écran (prénoms, montant en euros). */
-internal data class Debt(val from: String, val to: String, val amount: Double)
+internal data class Debt(
+    val from: String, val to: String, val amount: Double,
+    val fromId: String = "", val toId: String = "",
+    val involvesMe: Boolean = false,
+)
+
+internal data class MemberBalance(val id: String, val name: String, val balance: Double, val isMe: Boolean)
+
+internal data class ExpensesData(
+    val colocName: String,
+    val month: String,
+    val membersCount: Int,
+    val total: Double,
+    val myPaid: Double,
+    val myShare: Double,
+    val myBalance: Double,
+    val members: List<MemberBalance>,
+    val debts: List<Debt>,
+)
 
 internal class ExpenseRepository(
     private val api: ExpenseApi,
     private val me: MeApi,
-    private val colocations: ColocationApi,
 ) {
-    suspend fun debts(): Result<List<Debt>> = apiCall {
-        // 1. Ma coloc (GET /me), 2. les soldes, 3. les prénoms des membres
-        val cid = me.me().colocation?.id ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
-        val transfers = api.balances(cid).suggestedSettlements
-        val names = colocations.members(cid).associate { it.userId to it.firstName }
-        transfers.map { Debt(names[it.fromUserId] ?: "?", names[it.toUserId] ?: "?", it.amountCents / 100.0) }
+    private var cid: String? = null
+
+    suspend fun load(): Result<ExpensesData> = apiCall {
+        val profile = me.me()
+        val id = profile.colocation?.id ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
+        cid = id
+
+        coroutineScope {
+            val summaryCall = async { api.summary(id) }
+            val balancesCall = async { api.balances(id) }
+            val summary = summaryCall.await()
+            val balances = balancesCall.await()
+
+            val myId = profile.id
+                ?: summary.byMember.firstOrNull { it.balanceCents == summary.myBalanceCents }?.userId
+            val myPaidCents = summary.byMember.firstOrNull { it.userId == myId }?.paidCents ?: 0
+            val myShareCents = (myPaidCents - summary.myBalanceCents).coerceAtLeast(0)
+
+            val names = summary.byMember.associate { it.userId to it.firstName }
+
+            ExpensesData(
+                colocName = profile.colocation.name ?: "",
+                month = summary.month,
+                membersCount = summary.membersCount,
+                total = summary.totalCents / 100.0,
+                myPaid = myPaidCents / 100.0,
+                myShare = myShareCents / 100.0,
+                myBalance = summary.myBalanceCents / 100.0,
+                members = summary.byMember
+                    .map { MemberBalance(it.userId, it.firstName, it.balanceCents / 100.0, it.userId == myId) }
+                    .sortedByDescending { it.balance },
+                debts = balances.suggestedSettlements.map {
+                    Debt(
+                        from = names[it.fromUserId] ?: "?",
+                        to = names[it.toUserId] ?: "?",
+                        amount = it.amountCents / 100.0,
+                        fromId = it.fromUserId,
+                        toId = it.toUserId,
+                        involvesMe = it.fromUserId == myId || it.toUserId == myId,
+                    )
+                },
+            )
+        }
+    }
+
+    suspend fun settle(debt: Debt): Result<Unit> = apiCall {
+        val id = cid ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
+        api.settle(id, SettleInput(Math.round(debt.amount * 100), false, debt.fromId, debt.toId))
     }
 }
