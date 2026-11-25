@@ -51,8 +51,11 @@ class ColocApplication : Application() {
     internal val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create(), retrofit.create()) }
     internal val chatRepository by lazy { ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events) }
     internal val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
+    private val widgetDatabase by lazy {
+        androidx.room.Room.databaseBuilder(this, fr.coloc.app.data.local.WidgetDatabase::class.java, "widgets.db").build()
+    }
     internal val widgetsRepository by lazy {
-        WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore)
+        WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore, widgetDatabase.cards())
     }
     private val deviceRepository by lazy { DeviceRepository(retrofit.create(), tokenStore, BuildConfig.VERSION_NAME) }
 
