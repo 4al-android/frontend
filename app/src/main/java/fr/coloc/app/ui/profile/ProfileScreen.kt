@@ -30,12 +30,13 @@ import fr.coloc.app.ui.theme.colors
 internal fun ProfileScreen(
     onBack: () -> Unit,
     onLoggedOut: () -> Unit,
+    onWidgets: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.loggedOut) { if (state.loggedOut) onLoggedOut() }
-    ProfileContent(state, onBack, viewModel::onLogout, modifier)
+    ProfileContent(state, onBack, viewModel::onLogout, modifier, onWidgets)
 }
 
 @Composable
@@ -44,12 +45,14 @@ private fun ProfileContent(
     onBack: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
+    onWidgets: () -> Unit = {},
 ) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
             Label("Profil", 24, 800, modifier = Modifier.padding(start = 14.dp))
         }
+        Button(onClick = onWidgets) { Label("Widgets", 16, 700) }
         Spacer(Modifier.weight(1f))
         Button(
             onClick = onLogout,

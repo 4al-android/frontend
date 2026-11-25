@@ -19,6 +19,10 @@ import fr.coloc.app.data.repository.DeviceRepository
 import fr.coloc.app.data.repository.ExpenseRepository
 import fr.coloc.app.data.repository.FridgeRepository
 import fr.coloc.app.data.repository.NotificationRepository
+import fr.coloc.app.data.repository.WidgetsRepository
+import fr.coloc.app.widget.WidgetRefreshService
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import retrofit2.create
@@ -47,10 +51,16 @@ class ColocApplication : Application() {
     internal val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create()) }
     internal val chatRepository by lazy { ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events) }
     internal val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
+    internal val widgetsRepository by lazy {
+        WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore)
+    }
     private val deviceRepository by lazy { DeviceRepository(retrofit.create(), tokenStore, BuildConfig.VERSION_NAME) }
 
     override fun onCreate() {
         super.onCreate()
+        appScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            tokenStore.session.drop(1).collect { WidgetRefreshService.refreshInstalled(this@ColocApplication) }
+        }
         OneSignal.initWithContext(this, BuildConfig.ONESIGNAL_APP_ID)
         // L'identifiant d'abonnement arrive (ou change) de façon asynchrone : on le renvoie au serveur
         // à chaque fois, ainsi qu'au démarrage pour une session déjà ouverte.
