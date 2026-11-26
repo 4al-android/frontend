@@ -36,3 +36,14 @@ internal class ShoppingWidget : CollectionWidget(WidgetKind.SHOPPING)
 internal class MessagesWidget : CollectionWidget(WidgetKind.CHAT)
 internal class FridgeWidget : CollectionWidget(WidgetKind.FRIDGE)
 internal class ExpensesWidget : CollectionWidget(WidgetKind.EXPENSES)
+
+internal fun widgetKindForReceiver(className: String): WidgetKind? = when (className) {
+    TasksWidget::class.java.name -> WidgetKind.TASKS
+    NextTaskWidget::class.java.name -> WidgetKind.NEXT
+    PresenceWidget::class.java.name -> WidgetKind.PRESENCE
+    ShoppingWidget::class.java.name -> WidgetKind.SHOPPING
+    MessagesWidget::class.java.name -> WidgetKind.CHAT
+    FridgeWidget::class.java.name -> WidgetKind.FRIDGE
+    ExpensesWidget::class.java.name -> WidgetKind.EXPENSES
+    else -> null
+}

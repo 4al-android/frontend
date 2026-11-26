@@ -22,6 +22,7 @@ import fr.coloc.app.data.repository.NotificationRepository
 import fr.coloc.app.data.repository.WidgetsRepository
 import fr.coloc.app.widget.WidgetRefreshService
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -60,6 +61,9 @@ class ColocApplication : Application() {
         super.onCreate()
         appScope.launch(start = CoroutineStart.UNDISPATCHED) {
             tokenStore.session.drop(1).collect { WidgetRefreshService.refreshInstalled(this@ColocApplication) }
+        }
+        appScope.launch(Dispatchers.IO) {
+            WidgetRefreshService.registerPreviews(this@ColocApplication)
         }
         OneSignal.initWithContext(this, BuildConfig.ONESIGNAL_APP_ID)
         // L'identifiant d'abonnement arrive (ou change) de façon asynchrone : on le renvoie au serveur

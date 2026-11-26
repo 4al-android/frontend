@@ -6,7 +6,10 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.util.Log
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import fr.coloc.app.BuildConfig
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -126,6 +129,22 @@ internal class WidgetRefreshService : JobService() {
                 builder.setExpedited(false)
             }
             scheduler.schedule(builder.build())
+        }
+
+        /** Enregistre les aperçus des widgets dans le sélecteur système (Android 15+). */
+        suspend fun registerPreviews(context: Context) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
+            val prefs = context.getSharedPreferences("widget_refresh", Context.MODE_PRIVATE)
+            if (prefs.getInt("previews_version", -1) == BuildConfig.VERSION_CODE) return
+            val manager = GlanceAppWidgetManager(context)
+            val allSucceeded = widgets.all { widget ->
+                runCatching {
+                    manager.setWidgetPreviews(widget::class) == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS
+                }.getOrDefault(false)
+            }
+            if (allSucceeded) {
+                prefs.edit().putInt("previews_version", BuildConfig.VERSION_CODE).apply()
+            }
         }
     }
 }
