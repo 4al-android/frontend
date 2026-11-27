@@ -1,5 +1,9 @@
 package fr.coloc.app.ui
 
+import fr.coloc.app.domain.usecase.CreateColocationUseCase
+import fr.coloc.app.domain.usecase.JoinColocationUseCase
+import fr.coloc.app.domain.usecase.RegisterAccountUseCase
+import fr.coloc.app.domain.usecase.SaveProfileUseCase
 import fr.coloc.app.testing.FakeBackend
 import fr.coloc.app.testing.MainDispatcherRule
 import fr.coloc.app.testing.httpError
@@ -27,7 +31,12 @@ class RegisterViewModelTest {
 
     private val backend = FakeBackend()
 
-    private fun newViewModel() = RegisterViewModel(backend.authRepository, backend.colocationRepository)
+    private fun newViewModel() = RegisterViewModel(
+        RegisterAccountUseCase(backend.authRepository),
+        JoinColocationUseCase(backend.colocationRepository),
+        CreateColocationUseCase(backend.colocationRepository),
+        SaveProfileUseCase(backend.colocationRepository, backend.authRepository),
+    )
 
     private val account = AccountForm("Rémy", "Thibaut", "remy@coloc.fr", "secret12!", acceptTerms = true)
 

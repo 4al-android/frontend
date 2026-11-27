@@ -7,14 +7,18 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.data.repository.Debt
-import fr.coloc.app.data.repository.ExpenseRepository
+import fr.coloc.app.domain.usecase.LoadExpensesUseCase
+import fr.coloc.app.domain.usecase.SettleDebtUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal class ExpensesViewModel(private val expenses: ExpenseRepository) : ViewModel() {
+internal class ExpensesViewModel(
+    private val loadExpenses: LoadExpensesUseCase,
+    private val settleDebt: SettleDebtUseCase,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ExpensesUiState())
 
@@ -26,7 +30,7 @@ internal class ExpensesViewModel(private val expenses: ExpenseRepository) : View
         _uiState.update { it.copy(loading = true, error = null) }
 
         viewModelScope.launch {
-            expenses.load().fold(
+            loadExpenses().fold(
                 onSuccess = { data -> _uiState.update { it.copy(loading = false, settling = false, data = data) } },
                 onFailure = { e ->
                     _uiState.update {
@@ -41,7 +45,7 @@ internal class ExpensesViewModel(private val expenses: ExpenseRepository) : View
         if (_uiState.value.settling) return
         _uiState.update { it.copy(settling = true, error = null) }
         viewModelScope.launch {
-            expenses.settle(debt).fold(
+            settleDebt(debt).fold(
                 onSuccess = { load() },
                 onFailure = { e ->
                     _uiState.update { it.copy(settling = false, error = e.message ?: "Une erreur est survenue.") }
@@ -52,7 +56,10 @@ internal class ExpensesViewModel(private val expenses: ExpenseRepository) : View
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { ExpensesViewModel((this[APPLICATION_KEY] as ColocApplication).expenseRepository) }
+            initializer {
+                val app = this[APPLICATION_KEY] as ColocApplication
+                ExpensesViewModel(app.loadExpensesUseCase, app.settleDebtUseCase)
+            }
         }
     }
 }

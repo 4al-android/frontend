@@ -1,5 +1,6 @@
 package fr.coloc.app.ui
 
+import fr.coloc.app.domain.usecase.LoginUseCase
 import fr.coloc.app.testing.FakeBackend
 import fr.coloc.app.testing.MainDispatcherRule
 import fr.coloc.app.testing.httpError
@@ -15,7 +16,7 @@ class LoginViewModelTest {
     val main = MainDispatcherRule()
 
     private val backend = FakeBackend()
-    private val vm = LoginViewModel(backend.authRepository).apply {
+    private val vm = LoginViewModel(LoginUseCase(backend.authRepository)).apply {
         onEmail(" remy@coloc.fr ")
         onPassword("secret")
     }

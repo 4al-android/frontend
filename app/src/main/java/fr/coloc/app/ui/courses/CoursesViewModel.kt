@@ -7,8 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.data.model.ShoppingArticle
-import fr.coloc.app.data.repository.CoursesRepository
 import fr.coloc.app.data.remote.ApiException
+import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
+import fr.coloc.app.domain.usecase.LoadCoursesUseCase
+import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,7 +25,11 @@ internal data class CoursesUiState(
     val sessionExpired: Boolean = false,
 )
 
-internal class CoursesViewModel(private val repository: CoursesRepository) : ViewModel() {
+internal class CoursesViewModel(
+    private val loadCourses: LoadCoursesUseCase,
+    private val addArticle: AddCourseArticleUseCase,
+    private val toggleArticle: ToggleCourseArticleUseCase,
+) : ViewModel() {
     private val state = MutableStateFlow(CoursesUiState())
     val uiState = state.asStateFlow()
 
@@ -35,7 +41,7 @@ internal class CoursesViewModel(private val repository: CoursesRepository) : Vie
         if (state.value.busy) return
         state.update { it.copy(articles = emptyList(), loaded = false) }
         perform {
-            val articles = repository.load()
+            val articles = loadCourses()
             state.update { it.copy(articles = articles, loaded = true) }
         }
     }
@@ -43,14 +49,14 @@ internal class CoursesViewModel(private val repository: CoursesRepository) : Vie
     fun add(name: String, onAdded: () -> Unit) {
         if (name.isBlank() || !state.value.loaded) return
         perform {
-            val article = repository.add(name)
+            val article = addArticle(name)
             state.update { it.copy(articles = it.articles.filterNot { item -> item.id == article.id } + article) }
             onAdded()
         }
     }
 
     fun toggle(article: ShoppingArticle) = perform {
-        val updated = repository.toggle(article)
+        val updated = toggleArticle(article)
         state.update { it.copy(articles = it.articles.map { item -> if (item.id == updated.id) updated else item }) }
     }
 
@@ -61,10 +67,12 @@ internal class CoursesViewModel(private val repository: CoursesRepository) : Vie
             try {
                 action()
             } catch (error: ApiException) {
-                state.update { it.copy(
-                    error = error.message,
-                    sessionExpired = error.status == 401,
-                ) }
+                state.update {
+                    it.copy(
+                        error = error.message,
+                        sessionExpired = error.status == 401,
+                    )
+                }
             } catch (error: IOException) {
                 state.update { it.copy(error = error.message ?: "Connexion impossible. Réessayez.") }
             } finally {
@@ -75,7 +83,14 @@ internal class CoursesViewModel(private val repository: CoursesRepository) : Vie
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { CoursesViewModel((this[APPLICATION_KEY] as ColocApplication).coursesRepository) }
+            initializer {
+                val app = this[APPLICATION_KEY] as ColocApplication
+                CoursesViewModel(
+                    app.loadCoursesUseCase,
+                    app.addCourseArticleUseCase,
+                    app.toggleCourseArticleUseCase,
+                )
+            }
         }
     }
 }

@@ -7,7 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.data.remote.ApiException
-import fr.coloc.app.data.repository.NotificationRepository
+import fr.coloc.app.domain.usecase.MarkAllNotificationsReadUseCase
+import fr.coloc.app.domain.usecase.MarkNotificationReadUseCase
+import fr.coloc.app.domain.usecase.ObserveNotificationsUseCase
+import fr.coloc.app.domain.usecase.RefreshNotificationsUseCase
 import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,7 +20,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 internal class NotificationsViewModel(
-    private val repository: NotificationRepository,
+    observeNotifications: ObserveNotificationsUseCase,
+    private val refreshNotifications: RefreshNotificationsUseCase,
+    private val markRead: MarkNotificationReadUseCase,
+    private val markAllRead: MarkAllNotificationsReadUseCase,
 ) : ViewModel() {
 
     private val _loading = MutableStateFlow(false)
@@ -26,8 +32,8 @@ internal class NotificationsViewModel(
 
     val uiState: StateFlow<NotificationsUiState> =
         combine(
-            repository.notifications,
-            repository.unreadCount,
+            observeNotifications.notifications,
+            observeNotifications.unreadCount,
             _loading,
             _error,
             _sessionExpired,
@@ -43,8 +49,8 @@ internal class NotificationsViewModel(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
             NotificationsUiState(
-                notifications = repository.notifications.value,
-                unreadCount = repository.unreadCount.value,
+                notifications = observeNotifications.notifications.value,
+                unreadCount = observeNotifications.unreadCount.value,
             ),
         )
 
@@ -59,7 +65,7 @@ internal class NotificationsViewModel(
         _sessionExpired.value = false
         viewModelScope.launch {
             try {
-                repository.load()
+                refreshNotifications()
             } catch (e: ApiException) {
                 _error.value = e.message
                 _sessionExpired.value = e.status == 401
@@ -74,7 +80,7 @@ internal class NotificationsViewModel(
     fun onNotificationClick(id: String) {
         viewModelScope.launch {
             try {
-                repository.markAsRead(id)
+                markRead(id)
             } catch (_: Exception) {
                 // Sync error ignored
             }
@@ -84,7 +90,7 @@ internal class NotificationsViewModel(
     fun onMarkAllRead() {
         viewModelScope.launch {
             try {
-                repository.markAllAsRead()
+                markAllRead()
             } catch (_: Exception) {
                 // Sync error ignored
             }
@@ -95,7 +101,12 @@ internal class NotificationsViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as ColocApplication
-                NotificationsViewModel(app.notificationRepository)
+                NotificationsViewModel(
+                    app.observeNotificationsUseCase,
+                    app.refreshNotificationsUseCase,
+                    app.markNotificationReadUseCase,
+                    app.markAllNotificationsReadUseCase,
+                )
             }
         }
     }

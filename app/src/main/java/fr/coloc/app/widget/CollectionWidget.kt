@@ -20,7 +20,7 @@ internal abstract class CollectionWidget(private val kind: WidgetKind) : GlanceA
         val app = context.applicationContext as ColocApplication
         val ids = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, javaClass))
         if (ids.isEmpty()) return
-        app.widgetsRepository.refresh(kind)
+        app.refreshWidgetCardUseCase(kind)
         val manager = GlanceAppWidgetManager(context)
         for (widgetId in ids) {
             val id = manager.getGlanceIdBy(widgetId)

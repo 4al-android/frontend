@@ -20,11 +20,42 @@ import fr.coloc.app.data.repository.ExpenseRepository
 import fr.coloc.app.data.repository.FridgeRepository
 import fr.coloc.app.data.repository.NotificationRepository
 import fr.coloc.app.data.repository.WidgetsRepository
+import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
+import fr.coloc.app.domain.usecase.AddFridgeProductUseCase
+import fr.coloc.app.domain.usecase.CreateColocationUseCase
+import fr.coloc.app.domain.usecase.IsLoggedInUseCase
+import fr.coloc.app.domain.usecase.JoinColocationUseCase
+import fr.coloc.app.domain.usecase.ListenChatUseCase
+import fr.coloc.app.domain.usecase.LoadChatUseCase
+import fr.coloc.app.domain.usecase.LoadCoursesUseCase
+import fr.coloc.app.domain.usecase.LoadExpensesUseCase
+import fr.coloc.app.domain.usecase.LoginUseCase
+import fr.coloc.app.domain.usecase.LogoutUseCase
+import fr.coloc.app.domain.usecase.MarkAllNotificationsReadUseCase
+import fr.coloc.app.domain.usecase.MarkNotificationReadUseCase
+import fr.coloc.app.domain.usecase.ObserveCachedWidgetCardUseCase
+import fr.coloc.app.domain.usecase.ObserveChatUseCase
+import fr.coloc.app.domain.usecase.ObserveFridgeUseCase
+import fr.coloc.app.domain.usecase.ObserveHomeUseCase
+import fr.coloc.app.domain.usecase.ObserveNotificationsUseCase
+import fr.coloc.app.domain.usecase.ObserveWidgetCardUseCase
+import fr.coloc.app.domain.usecase.RefreshFridgeUseCase
+import fr.coloc.app.domain.usecase.RefreshHomeUseCase
+import fr.coloc.app.domain.usecase.RefreshNotificationsUseCase
+import fr.coloc.app.domain.usecase.RefreshWidgetCardUseCase
+import fr.coloc.app.domain.usecase.RegisterAccountUseCase
+import fr.coloc.app.domain.usecase.SaveProfileUseCase
+import fr.coloc.app.domain.usecase.SendChatMessageUseCase
+import fr.coloc.app.domain.usecase.SendTypingUseCase
+import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
+import fr.coloc.app.domain.usecase.SettleDebtUseCase
+import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
+import fr.coloc.app.domain.usecase.ToggleThanksUseCase
 import fr.coloc.app.widget.WidgetRefreshService
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import retrofit2.create
 
@@ -34,28 +65,77 @@ class ColocApplication : Application() {
     private val httpClient by lazy { createHttpClient(API_BASE_URL, tokenStore) }
     private val retrofit by lazy { createRetrofit(API_BASE_URL, httpClient) }
 
-    internal val realtimeClient by lazy { RealtimeClient(httpClient, API_BASE_URL) }
+    private val realtimeClient by lazy { RealtimeClient(httpClient, API_BASE_URL) }
 
-    internal val fridgeRepository by lazy {
+    private val fridgeRepository by lazy {
         FridgeRepository(retrofit.create(), retrofit.create(), tokenStore)
     }
-    internal val colocRepository by lazy {
+    private val colocRepository by lazy {
         ColocRepository(retrofit.create(), retrofit.create(), retrofit.create(), tokenStore)
     }
-    internal val notificationRepository by lazy {
+    private val notificationRepository by lazy {
         NotificationRepository(retrofit.create(), tokenStore)
     }
-    internal val authRepository by lazy {
+    private val authRepository by lazy {
         AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL, ::pushSubscriptionId)
     }
-    internal val colocationRepository by lazy { ColocationRepository(retrofit.create()) }
-    internal val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create()) }
-    internal val chatRepository by lazy { ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events) }
-    internal val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
-    internal val widgetsRepository by lazy {
+    private val colocationRepository by lazy { ColocationRepository(retrofit.create()) }
+    private val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create()) }
+    private val chatRepository by lazy {
+        ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events)
+    }
+    private val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
+    private val widgetsRepository by lazy {
         WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore)
     }
     private val deviceRepository by lazy { DeviceRepository(retrofit.create(), tokenStore, BuildConfig.VERSION_NAME) }
+
+    // Connexion, inscription et profil
+    internal val isLoggedInUseCase by lazy { IsLoggedInUseCase(authRepository) }
+    internal val loginUseCase by lazy { LoginUseCase(authRepository) }
+    internal val registerAccountUseCase by lazy { RegisterAccountUseCase(authRepository) }
+    internal val joinColocationUseCase by lazy { JoinColocationUseCase(colocationRepository) }
+    internal val createColocationUseCase by lazy { CreateColocationUseCase(colocationRepository) }
+    internal val saveProfileUseCase by lazy { SaveProfileUseCase(colocationRepository, authRepository) }
+    internal val logoutUseCase by lazy { LogoutUseCase(authRepository) }
+
+    // Accueil
+    internal val observeHomeUseCase by lazy { ObserveHomeUseCase(colocRepository, fridgeRepository) }
+    internal val refreshHomeUseCase by lazy { RefreshHomeUseCase(colocRepository, fridgeRepository) }
+    internal val toggleThanksUseCase by lazy { ToggleThanksUseCase(colocRepository) }
+
+    // Frigo
+    internal val observeFridgeUseCase by lazy { ObserveFridgeUseCase(fridgeRepository) { colocRepository.currentUser } }
+    internal val refreshFridgeUseCase by lazy { RefreshFridgeUseCase(fridgeRepository) }
+    internal val setProductQuantityUseCase by lazy { SetProductQuantityUseCase(fridgeRepository) }
+    internal val addFridgeProductUseCase by lazy { AddFridgeProductUseCase(fridgeRepository) }
+
+    // Dépenses
+    internal val loadExpensesUseCase by lazy { LoadExpensesUseCase(expenseRepository) }
+    internal val settleDebtUseCase by lazy { SettleDebtUseCase(expenseRepository) }
+
+    // Courses
+    internal val loadCoursesUseCase by lazy { LoadCoursesUseCase(coursesRepository) }
+    internal val addCourseArticleUseCase by lazy { AddCourseArticleUseCase(coursesRepository) }
+    internal val toggleCourseArticleUseCase by lazy { ToggleCourseArticleUseCase(coursesRepository) }
+
+    // Messagerie
+    internal val observeChatUseCase by lazy { ObserveChatUseCase(chatRepository) }
+    internal val loadChatUseCase by lazy { LoadChatUseCase(chatRepository) }
+    internal val listenChatUseCase by lazy { ListenChatUseCase(chatRepository) }
+    internal val sendChatMessageUseCase by lazy { SendChatMessageUseCase(chatRepository) }
+    internal val sendTypingUseCase by lazy { SendTypingUseCase(chatRepository) }
+
+    // Notifications
+    internal val observeNotificationsUseCase by lazy { ObserveNotificationsUseCase(notificationRepository) }
+    internal val refreshNotificationsUseCase by lazy { RefreshNotificationsUseCase(notificationRepository) }
+    internal val markNotificationReadUseCase by lazy { MarkNotificationReadUseCase(notificationRepository) }
+    internal val markAllNotificationsReadUseCase by lazy { MarkAllNotificationsReadUseCase(notificationRepository) }
+
+    // Widgets
+    internal val observeWidgetCardUseCase by lazy { ObserveWidgetCardUseCase(widgetsRepository) }
+    internal val observeCachedWidgetCardUseCase by lazy { ObserveCachedWidgetCardUseCase(widgetsRepository) }
+    internal val refreshWidgetCardUseCase by lazy { RefreshWidgetCardUseCase(widgetsRepository) }
 
     override fun onCreate() {
         super.onCreate()
