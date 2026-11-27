@@ -7,8 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.data.remote.ApiException
-import fr.coloc.app.data.repository.AuthRepository
-import fr.coloc.app.data.repository.ColocationRepository
+import fr.coloc.app.domain.usecase.CreateColocationUseCase
+import fr.coloc.app.domain.usecase.JoinColocationUseCase
+import fr.coloc.app.domain.usecase.RegisterAccountUseCase
+import fr.coloc.app.domain.usecase.SaveProfileUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,8 +18,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class RegisterViewModel(
-    private val auth: AuthRepository,
-    private val colocs: ColocationRepository,
+    private val registerAccount: RegisterAccountUseCase,
+    private val joinColocation: JoinColocationUseCase,
+    private val createColocation: CreateColocationUseCase,
+    private val saveProfile: SaveProfileUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
@@ -54,7 +58,7 @@ internal class RegisterViewModel(
             RegisterStep.COLOC_CHOICE -> advance()
             RegisterStep.JOIN_COLOC, RegisterStep.CREATE_COLOC ->
                 if (state.colocationId != null) advance() else call { settleColoc(state) }
-            RegisterStep.PROFILE -> call { saveProfile(state) }
+            RegisterStep.PROFILE -> call { completeProfile(state) }
         }
     }
 
@@ -80,21 +84,18 @@ internal class RegisterViewModel(
     }
 
     private suspend fun createAccount(account: AccountForm): Result<Unit> =
-        auth.register(account.firstName.trim(), account.lastName.trim(), account.email.trim(), account.password)
+        registerAccount(account.firstName, account.lastName, account.email, account.password)
             .onSuccess { _uiState.update { it.copy(registered = true) } }
 
     private suspend fun settleColoc(state: RegisterUiState): Result<Unit> = when (state.colocChoice) {
-        ColocChoice.JOIN -> colocs.join(state.join.code)
+        ColocChoice.JOIN -> joinColocation(state.join.code)
         ColocChoice.CREATE -> with(state.create) {
-            colocs.create(name.trim(), address, members, visibleOnMap)
+            createColocation(name, address, members, visibleOnMap)
         }
     }.map { id -> _uiState.update { it.copy(colocationId = id) } }
 
-    private suspend fun saveProfile(state: RegisterUiState): Result<Unit> {
-        val room = state.profile.roomName.trim()
-        val colocationId = checkNotNull(state.colocationId)
-        if (room.isNotEmpty()) colocs.updateRoom(colocationId, room).onFailure { return Result.failure(it) }
-        return with(state.profile) { auth.updateNotifications(taskAlerts, messageAlerts, fridgeAlerts) }
+    private suspend fun completeProfile(state: RegisterUiState): Result<Unit> = with(state.profile) {
+        saveProfile(checkNotNull(state.colocationId), roomName, taskAlerts, messageAlerts, fridgeAlerts)
     }
 
     private fun fail(error: Throwable) {
@@ -109,7 +110,12 @@ internal class RegisterViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as ColocApplication
-                RegisterViewModel(app.authRepository, app.colocationRepository)
+                RegisterViewModel(
+                    app.registerAccountUseCase,
+                    app.joinColocationUseCase,
+                    app.createColocationUseCase,
+                    app.saveProfileUseCase,
+                )
             }
         }
     }
