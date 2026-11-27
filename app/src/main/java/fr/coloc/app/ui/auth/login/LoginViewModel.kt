@@ -6,14 +6,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
-import fr.coloc.app.data.repository.AuthRepository
+import fr.coloc.app.domain.usecase.LoginUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
+internal class LoginViewModel(private val login: LoginUseCase) : ViewModel() {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
     fun onEmail(value: String) = _uiState.update { it.copy(email = value, error = null) }
@@ -29,7 +29,7 @@ internal class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
         }
         _uiState.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
-            val result = auth.login(state.email.trim(), state.password, state.stayConnected)
+            val result = login(state.email, state.password, state.stayConnected)
             _uiState.update {
                 it.copy(
                     loading = false,
@@ -42,7 +42,7 @@ internal class LoginViewModel(private val auth: AuthRepository) : ViewModel() {
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { LoginViewModel((this[APPLICATION_KEY] as ColocApplication).authRepository) }
+            initializer { LoginViewModel((this[APPLICATION_KEY] as ColocApplication).loginUseCase) }
         }
     }
 }
