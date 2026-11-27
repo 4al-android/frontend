@@ -6,14 +6,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
-import fr.coloc.app.data.repository.AuthRepository
+import fr.coloc.app.domain.usecase.LogoutUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal class ProfileViewModel(private val auth: AuthRepository) : ViewModel() {
+internal class ProfileViewModel(private val logout: LogoutUseCase) : ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
@@ -21,14 +21,14 @@ internal class ProfileViewModel(private val auth: AuthRepository) : ViewModel() 
         if (_uiState.value.loggingOut) return
         _uiState.update { it.copy(loggingOut = true) }
         viewModelScope.launch {
-            auth.logout()
+            logout()
             _uiState.update { it.copy(loggingOut = false, loggedOut = true) }
         }
     }
 
     companion object {
         val Factory = viewModelFactory {
-            initializer { ProfileViewModel((this[APPLICATION_KEY] as ColocApplication).authRepository) }
+            initializer { ProfileViewModel((this[APPLICATION_KEY] as ColocApplication).logoutUseCase) }
         }
     }
 }

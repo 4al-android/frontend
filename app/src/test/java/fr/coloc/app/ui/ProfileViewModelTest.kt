@@ -1,6 +1,7 @@
 package fr.coloc.app.ui
 
 import fr.coloc.app.data.local.Tokens
+import fr.coloc.app.domain.usecase.LogoutUseCase
 import fr.coloc.app.testing.FakeBackend
 import fr.coloc.app.testing.MainDispatcherRule
 import fr.coloc.app.testing.httpError
@@ -16,7 +17,7 @@ class ProfileViewModelTest {
     val main = MainDispatcherRule()
 
     private val backend = FakeBackend().apply { tokens.save(Tokens("access", "refresh"), persist = true) }
-    private val vm = ProfileViewModel(backend.authRepository)
+    private val vm = ProfileViewModel(LogoutUseCase(backend.authRepository))
 
     @Test
     fun `déconnexion révoque le refresh token et vide la session`() {
