@@ -27,7 +27,7 @@ internal class ColocGlanceWidget(private val kind: WidgetKind) : GlanceAppWidget
         val intent = Intent(context, MainActivity::class.java)
             .setData(Uri.parse("coloc://widget/${kind.route}")).putExtra("open_page", kind.route)
         val app = context.applicationContext as ColocApplication
-        val cached = app.widgetsRepository.cachedCard(kind)
+        val cached = app.observeCachedWidgetCardUseCase(kind)
         val samples = WidgetRefreshService.observeSamples(context)
         val initial = cached.first()
         provideContent {
