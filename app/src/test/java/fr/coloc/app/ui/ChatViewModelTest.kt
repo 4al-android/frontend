@@ -4,6 +4,11 @@ import fr.coloc.app.data.remote.RealtimeEvent
 import fr.coloc.app.data.remote.dto.MessageDto
 import fr.coloc.app.data.remote.dto.UserRefDto
 import fr.coloc.app.data.repository.ChatRepository
+import fr.coloc.app.domain.usecase.ListenChatUseCase
+import fr.coloc.app.domain.usecase.LoadChatUseCase
+import fr.coloc.app.domain.usecase.ObserveChatUseCase
+import fr.coloc.app.domain.usecase.SendChatMessageUseCase
+import fr.coloc.app.domain.usecase.SendTypingUseCase
 import fr.coloc.app.testing.FakeChatApi
 import fr.coloc.app.testing.FakeChatColocations
 import fr.coloc.app.testing.FakeChatMe
@@ -36,8 +41,13 @@ class ChatViewModelTest {
     private val socket = Channel<RealtimeEvent>(Channel.UNLIMITED)
     // Créé après MainDispatcherRule.starting : uiState capture Dispatchers.Main dès la construction.
     private val vm by lazy {
+        val repo = ChatRepository(api, me, FakeChatColocations(), { socket.receiveAsFlow() })
         ChatViewModel(
-            ChatRepository(api, me, FakeChatColocations(), { socket.receiveAsFlow() }),
+            ObserveChatUseCase(repo),
+            LoadChatUseCase(repo),
+            ListenChatUseCase(repo),
+            SendChatMessageUseCase(repo),
+            SendTypingUseCase(repo),
             ZoneOffset.UTC,
         ) { LocalDate.of(2026, 11, 17) }
     }

@@ -7,7 +7,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.data.remote.ApiException
-import fr.coloc.app.data.repository.ChatRepository
+import fr.coloc.app.domain.usecase.ListenChatUseCase
+import fr.coloc.app.domain.usecase.LoadChatUseCase
+import fr.coloc.app.domain.usecase.ObserveChatUseCase
+import fr.coloc.app.domain.usecase.SendChatMessageUseCase
+import fr.coloc.app.domain.usecase.SendTypingUseCase
+import java.io.IOException
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,12 +23,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.io.IOException
-import java.time.LocalDate
-import java.time.ZoneId
 
 internal class ChatViewModel(
-    private val repository: ChatRepository,
+    private val observeChat: ObserveChatUseCase,
+    private val loadChat: LoadChatUseCase,
+    private val listenChat: ListenChatUseCase,
+    private val sendMessage: SendChatMessageUseCase,
+    private val sendTyping: SendTypingUseCase,
     private val zone: ZoneId = ZoneId.systemDefault(),
     private val today: () -> LocalDate = { LocalDate.now(zone) },
 ) : ViewModel() {
@@ -29,12 +37,13 @@ internal class ChatViewModel(
     private var loaded = false
     private var listening: Job? = null
 
-    val uiState: StateFlow<ChatUiState> = combine(repository.messages, repository.typingUsers, local) { messages, typing, screen ->
-        chatUiState(
-            repository.colocationName, repository.memberCount, repository.userId,
-            messages, typing.values.toList(), today(), zone,
-        ).copy(draft = screen.draft, loading = screen.loading, sending = screen.sending, error = screen.error)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChatUiState(loading = true))
+    val uiState: StateFlow<ChatUiState> =
+        combine(observeChat.messages, observeChat.typingUsers, local) { messages, typing, screen ->
+            chatUiState(
+                observeChat.colocationName, observeChat.memberCount, observeChat.userId,
+                messages, typing.values.toList(), today(), zone,
+            ).copy(draft = screen.draft, loading = screen.loading, sending = screen.sending, error = screen.error)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChatUiState(loading = true))
 
     fun onStart() {
         if (listening?.isActive == true) return
@@ -42,7 +51,7 @@ internal class ChatViewModel(
             if (!loaded) {
                 local.update { it.copy(loading = true, error = null) }
                 try {
-                    repository.load()
+                    loadChat()
                     loaded = true
                 } catch (e: ApiException) {
                     local.update { it.copy(error = e.message) }
@@ -54,7 +63,7 @@ internal class ChatViewModel(
                     local.update { it.copy(loading = false) }
                 }
             }
-            repository.listen()
+            listenChat()
             local.update { it.copy(error = "Tu ne fais plus partie de cette colocation.") }
         }
     }
@@ -66,7 +75,7 @@ internal class ChatViewModel(
 
     fun onDraftChange(text: String) {
         local.update { it.copy(draft = text) }
-        if (loaded && text.isNotBlank()) viewModelScope.launch { repository.onTyping() }
+        if (loaded && text.isNotBlank()) viewModelScope.launch { sendTyping() }
     }
 
     fun onSend() {
@@ -75,7 +84,7 @@ internal class ChatViewModel(
         local.update { it.copy(sending = true, error = null) }
         viewModelScope.launch {
             try {
-                repository.send(text)
+                sendMessage(text)
                 local.update { it.copy(draft = "") }
             } catch (e: ApiException) {
                 local.update { it.copy(error = e.message) }
@@ -89,7 +98,13 @@ internal class ChatViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as ColocApplication
-                ChatViewModel(app.chatRepository)
+                ChatViewModel(
+                    app.observeChatUseCase,
+                    app.loadChatUseCase,
+                    app.listenChatUseCase,
+                    app.sendChatMessageUseCase,
+                    app.sendTypingUseCase,
+                )
             }
         }
     }
