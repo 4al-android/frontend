@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.auto(0, 0),
             navigationBarStyle = SystemBarStyle.auto(0, 0),
         )
-        val loggedIn = (application as ColocApplication).authRepository.isLoggedIn
+        val loggedIn = (application as ColocApplication).isLoggedInUseCase()
         handleIntent(intent)
         setContent {
             ColocApp(loggedIn, requestedPage, onWidgets = { showPicker = true }) { requestedPage = null }
