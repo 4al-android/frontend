@@ -4,14 +4,13 @@ import fr.coloc.app.data.model.ColocDetail
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MapUiStateTest {
     private val lilas = ColocDetail(
         id = "c1", name = "Coloc des Lilas", city = "Paris 20e", neighborhood = "Belleville", description = " ",
         distanceMeters = 1234.0, membersCount = 5, roomsAvailable = 1, rentCents = 61950,
-        memberNames = listOf("Clara", "Malik", "Jade", "Sami", "Kim"), isFavorite = false, joinStatus = "pending",
+        memberNames = listOf("Clara", "Malik", "Jade", "Sami", "Kim"),
     )
 
     @Test
@@ -24,17 +23,15 @@ class MapUiStateTest {
         assertEquals(listOf("CL", "MA", "JA", "SA"), sheet.initials)
         assertEquals("Clara, Malik, Jade et 2 autres", sheet.namesLabel)
         assertNull(sheet.description)
-        assertTrue(sheet.joinPending)
     }
 
     @Test
     fun `la fiche sans quartier, distance ni loyer reste lisible`() {
-        val sheet = colocSheetState(lilas.copy(neighborhood = null, distanceMeters = null, rentCents = null, roomsAvailable = 0, joinStatus = null))
+        val sheet = colocSheetState(lilas.copy(neighborhood = null, distanceMeters = null, rentCents = null, roomsAvailable = 0))
         assertEquals("Paris 20e", sheet.subtitle)
         assertNull(sheet.rentLabel)
         assertEquals("Complet", sheet.roomsLabel)
         assertFalse(sheet.hasRooms)
-        assertFalse(sheet.joinPending)
     }
 
     @Test

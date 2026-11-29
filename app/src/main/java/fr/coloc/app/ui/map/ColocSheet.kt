@@ -40,8 +40,6 @@ import fr.coloc.app.ui.theme.colors
 @Composable
 internal fun ColocSheet(
     sheet: ColocSheetState?,
-    onFavorite: () -> Unit,
-    onJoin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
@@ -65,12 +63,6 @@ internal fun ColocSheet(
                 Label(sheet.title, 24, 800, line = 30, tracking = -0.5)
                 Label(sheet.subtitle, 15, 500, colors.muted)
             }
-            MapRoundButton(
-                R.drawable.fig_heart, if (sheet.isFavorite) "Retirer des favoris" else "Ajouter aux favoris", onFavorite,
-                size = 48.dp, elevated = false,
-                background = if (sheet.isFavorite) colors.warningBg else colors.raised,
-                tint = if (sheet.isFavorite) colors.warning else colors.text,
-            )
         }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -97,19 +89,12 @@ internal fun ColocSheet(
 
         if (profileOpen) Label(sheet.description ?: "Cette coloc n'a pas encore de description.", 15, 500)
 
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(
-                onClick = { profileOpen = !profileOpen },
-                modifier = Modifier.weight(1f).height(56.dp),
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = Color.White),
-            ) { Label(if (profileOpen) "Masquer le profil" else "Voir le profil", 17, 700, Color.White) }
-            MapRoundButton(
-                R.drawable.fig_message, if (sheet.joinPending) "Demande envoyée" else "Demander à rejoindre", onJoin,
-                size = 56.dp, elevated = false, background = colors.raised, enabled = !sheet.joinPending,
-            )
-        }
-        if (sheet.joinPending) Label("Demande envoyée : l'admin de la coloc va te répondre.", 13, 600, colors.accentText)
+        Button(
+            onClick = { profileOpen = !profileOpen },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = Color.White),
+        ) { Label(if (profileOpen) "Masquer le profil" else "Voir le profil", 17, 700, Color.White) }
     }
 }
 
@@ -152,20 +137,18 @@ internal val demoSheet = ColocSheetState(
     initials = listOf("CL", "MA", "JA", "SK"),
     namesLabel = "Clara, Malik, Jade et 2 autres",
     description = "Grand appart lumineux avec balcon, à deux pas du parc de Belleville.",
-    isFavorite = false,
-    joinPending = false,
 )
 
 @ComponentPreviews
 @Composable
-private fun ColocSheetPreview() = ColocTheme { ColocSheet(demoSheet, {}, {}) }
+private fun ColocSheetPreview() = ColocTheme { ColocSheet(demoSheet) }
 
 @ComponentPreviews
 @Composable
-private fun ColocSheetPendingPreview() = ColocTheme {
-    ColocSheet(demoSheet.copy(isFavorite = true, joinPending = true, rentLabel = null, roomsLabel = "Complet", hasRooms = false), {}, {})
+private fun ColocSheetFullPreview() = ColocTheme {
+    ColocSheet(demoSheet.copy(rentLabel = null, roomsLabel = "Complet", hasRooms = false))
 }
 
 @ComponentPreviews
 @Composable
-private fun ColocSheetLoadingPreview() = ColocTheme { ColocSheet(null, {}, {}) }
+private fun ColocSheetLoadingPreview() = ColocTheme { ColocSheet(null) }

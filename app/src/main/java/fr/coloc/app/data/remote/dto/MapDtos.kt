@@ -41,8 +41,6 @@ internal data class MapDetailDto(
     val distanceM: Double? = null,
     val publicLocation: GeoPointDto,
     val members: List<PublicMemberDto> = emptyList(),
-    val isFavorite: Boolean = false,
-    val myJoinRequestStatus: String? = null,
 )
 
 @Serializable
@@ -55,9 +53,6 @@ internal data class NeighborhoodHitDto(
     val city: String,
     val centroid: GeoPointDto,
 )
-
-@Serializable
-internal data class JoinRequestInput(val message: String)
 
 @Serializable
 internal data class ColocationLocationDto(

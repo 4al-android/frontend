@@ -62,8 +62,6 @@ internal fun MapScreen(onBack: () -> Unit, viewModel: MapViewModel = viewModel(f
         onNeighborhoodSelected = viewModel::onNeighborhoodSelected,
         onColocSelected = viewModel::onColocSelected,
         onSheetDismissed = viewModel::onSheetDismissed,
-        onFavoriteToggled = viewModel::onFavoriteToggled,
-        onJoinRequested = viewModel::onJoinRequested,
         onErrorDismissed = viewModel::onErrorDismissed,
     )
 }
@@ -80,8 +78,6 @@ private fun MapContent(
     onNeighborhoodSelected: (Neighborhood) -> Unit,
     onColocSelected: (String) -> Unit,
     onSheetDismissed: () -> Unit,
-    onFavoriteToggled: () -> Unit,
-    onJoinRequested: (String) -> Unit,
     onErrorDismissed: () -> Unit,
 ) {
     val viewport = rememberMapViewportState {
@@ -91,7 +87,6 @@ private fun MapContent(
         }
     }
     val focus = LocalFocusManager.current
-    var writing by rememberSaveable { mutableStateOf(false) }
     val flyTo: (GeoPoint) -> Unit = { target ->
         viewport.flyTo(cameraOptions {
             center(target.toPoint())
@@ -150,20 +145,8 @@ private fun MapContent(
                 Modifier.align(Alignment.End).padding(end = 16.dp, bottom = 16.dp)
                     .then(if (state.selectedId == null) Modifier.navigationBarsPadding() else Modifier),
             )
-            if (state.selectedId != null) ColocSheet(state.sheet, onFavoriteToggled, onJoin = { writing = true })
+            if (state.selectedId != null) ColocSheet(state.sheet)
         }
-    }
-
-    val sheet = state.sheet
-    if (writing && sheet != null) {
-        JoinRequestDialog(
-            sheet.title,
-            onDismiss = { writing = false },
-            onSend = { message ->
-                writing = false
-                onJoinRequested(message)
-            },
-        )
     }
 }
 
@@ -180,7 +163,7 @@ private val demoResults = MapResults(
 private fun MapPreview() = ColocTheme {
     MapContent(
         MapUiState(results = demoResults, selectedId = "lilas", sheet = demoSheet),
-        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
+        0, {}, {}, {}, {}, {}, {}, {}, {}, {},
     )
 }
 
@@ -189,7 +172,7 @@ private fun MapPreview() = ColocTheme {
 private fun MapSearchPreview() = ColocTheme {
     MapContent(
         MapUiState(query = "Bell", suggestions = listOf(Neighborhood("Belleville", "Paris 20e", GeoPoint(48.87, 2.38)))),
-        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
+        0, {}, {}, {}, {}, {}, {}, {}, {}, {},
     )
 }
 
@@ -198,6 +181,6 @@ private fun MapSearchPreview() = ColocTheme {
 private fun MapErrorPreview() = ColocTheme {
     MapContent(
         MapUiState(error = "Connexion impossible. Vérifiez votre réseau."),
-        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
+        0, {}, {}, {}, {}, {}, {}, {}, {}, {},
     )
 }

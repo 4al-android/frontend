@@ -15,14 +15,6 @@ internal class LoadColocDetailUseCase(private val map: MapRepository) {
     suspend operator fun invoke(colocationId: String, from: GeoPoint?): Result<ColocDetail> = map.detail(colocationId, from)
 }
 
-internal class SetFavoriteUseCase(private val map: MapRepository) {
-    suspend operator fun invoke(colocationId: String, favorite: Boolean): Result<Unit> = map.setFavorite(colocationId, favorite)
-}
-
-internal class RequestJoinUseCase(private val map: MapRepository) {
-    suspend operator fun invoke(colocationId: String, message: String): Result<Unit> = map.requestJoin(colocationId, message)
-}
-
 internal class SearchNeighborhoodsUseCase(private val map: MapRepository) {
     suspend operator fun invoke(query: String): Result<List<Neighborhood>> = map.neighborhoods(query)
 }

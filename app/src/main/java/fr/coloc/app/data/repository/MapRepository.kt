@@ -11,7 +11,6 @@ import fr.coloc.app.data.remote.api.MapApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
 import fr.coloc.app.data.remote.dto.GeoPointDto
-import fr.coloc.app.data.remote.dto.JoinRequestInput
 
 internal class MapRepository(private val api: MapApi, private val me: MeApi) {
 
@@ -41,18 +40,7 @@ internal class MapRepository(private val api: MapApi, private val me: MeApi) {
             roomsAvailable = dto.roomsAvailable,
             rentCents = dto.rentEstimateCents,
             memberNames = dto.members.map { it.firstName },
-            isFavorite = dto.isFavorite,
-            joinStatus = dto.myJoinRequestStatus,
         )
-    }
-
-    suspend fun setFavorite(colocationId: String, favorite: Boolean): Result<Unit> = apiCall {
-        if (favorite) api.addFavorite(colocationId) else api.removeFavorite(colocationId)
-    }
-
-    suspend fun requestJoin(colocationId: String, message: String): Result<Unit> = apiCall {
-        api.requestJoin(colocationId, JoinRequestInput(message))
-        Unit
     }
 
     suspend fun neighborhoods(query: String): Result<List<Neighborhood>> = apiCall {

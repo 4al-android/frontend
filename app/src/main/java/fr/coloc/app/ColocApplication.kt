@@ -47,13 +47,11 @@ import fr.coloc.app.domain.usecase.RefreshHomeUseCase
 import fr.coloc.app.domain.usecase.RefreshNotificationsUseCase
 import fr.coloc.app.domain.usecase.RefreshWidgetCardUseCase
 import fr.coloc.app.domain.usecase.RegisterAccountUseCase
-import fr.coloc.app.domain.usecase.RequestJoinUseCase
 import fr.coloc.app.domain.usecase.SaveProfileUseCase
 import fr.coloc.app.domain.usecase.SearchMapUseCase
 import fr.coloc.app.domain.usecase.SearchNeighborhoodsUseCase
 import fr.coloc.app.domain.usecase.SendChatMessageUseCase
 import fr.coloc.app.domain.usecase.SendTypingUseCase
-import fr.coloc.app.domain.usecase.SetFavoriteUseCase
 import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
 import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
@@ -147,8 +145,6 @@ class ColocApplication : Application() {
 
     internal val searchMapUseCase by lazy { SearchMapUseCase(mapRepository) }
     internal val loadColocDetailUseCase by lazy { LoadColocDetailUseCase(mapRepository) }
-    internal val setFavoriteUseCase by lazy { SetFavoriteUseCase(mapRepository) }
-    internal val requestJoinUseCase by lazy { RequestJoinUseCase(mapRepository) }
     internal val searchNeighborhoodsUseCase by lazy { SearchNeighborhoodsUseCase(mapRepository) }
     internal val loadMyHomeUseCase by lazy { LoadMyHomeUseCase(mapRepository) }
 

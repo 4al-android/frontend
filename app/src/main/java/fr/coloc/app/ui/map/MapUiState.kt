@@ -28,8 +28,6 @@ internal data class ColocSheetState(
     val initials: List<String>,
     val namesLabel: String,
     val description: String?,
-    val isFavorite: Boolean,
-    val joinPending: Boolean,
 )
 
 internal fun colocSheetState(detail: ColocDetail) = ColocSheetState(
@@ -43,8 +41,6 @@ internal fun colocSheetState(detail: ColocDetail) = ColocSheetState(
     initials = detail.memberNames.take(4).map { it.take(2).uppercase(Locale.FRANCE) },
     namesLabel = namesLabel(detail.memberNames, detail.membersCount),
     description = detail.description?.takeIf { it.isNotBlank() },
-    isFavorite = detail.isFavorite,
-    joinPending = detail.joinStatus == "pending",
 )
 
 internal fun distanceLabel(meters: Double): String =

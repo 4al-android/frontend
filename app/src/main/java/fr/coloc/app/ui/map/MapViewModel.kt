@@ -12,10 +12,8 @@ import fr.coloc.app.data.model.MapArea
 import fr.coloc.app.data.model.Neighborhood
 import fr.coloc.app.domain.usecase.LoadColocDetailUseCase
 import fr.coloc.app.domain.usecase.LoadMyHomeUseCase
-import fr.coloc.app.domain.usecase.RequestJoinUseCase
 import fr.coloc.app.domain.usecase.SearchMapUseCase
 import fr.coloc.app.domain.usecase.SearchNeighborhoodsUseCase
-import fr.coloc.app.domain.usecase.SetFavoriteUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,8 +25,6 @@ import kotlinx.coroutines.launch
 internal class MapViewModel(
     private val searchMap: SearchMapUseCase,
     private val loadDetail: LoadColocDetailUseCase,
-    private val setFavorite: SetFavoriteUseCase,
-    private val requestJoin: RequestJoinUseCase,
     private val searchNeighborhoods: SearchNeighborhoodsUseCase,
     loadMyHome: LoadMyHomeUseCase,
 ) : ViewModel() {
@@ -93,27 +89,6 @@ internal class MapViewModel(
         _uiState.update { it.copy(selectedId = null, sheet = null) }
     }
 
-    fun onFavoriteToggled() {
-        val current = detail ?: return
-        show(current.copy(isFavorite = !current.isFavorite))
-        viewModelScope.launch {
-            setFavorite(current.id, !current.isFavorite).onFailure { e ->
-                show(current)
-                _uiState.update { it.copy(error = e.message) }
-            }
-        }
-    }
-
-    fun onJoinRequested(message: String) {
-        val current = detail ?: return
-        viewModelScope.launch {
-            requestJoin(current.id, message.trim()).fold(
-                onSuccess = { show(current.copy(joinStatus = "pending")) },
-                onFailure = { e -> _uiState.update { it.copy(error = e.message) } },
-            )
-        }
-    }
-
     fun onErrorDismissed() {
         _uiState.update { it.copy(error = null) }
     }
@@ -145,8 +120,6 @@ internal class MapViewModel(
                 MapViewModel(
                     app.searchMapUseCase,
                     app.loadColocDetailUseCase,
-                    app.setFavoriteUseCase,
-                    app.requestJoinUseCase,
                     app.searchNeighborhoodsUseCase,
                     app.loadMyHomeUseCase,
                 )

@@ -8,7 +8,6 @@ import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.dto.ActiveColocationDto
 import fr.coloc.app.data.remote.dto.ColocationLocationDto
 import fr.coloc.app.data.remote.dto.GeoPointDto
-import fr.coloc.app.data.remote.dto.JoinRequestInput
 import fr.coloc.app.data.remote.dto.MapDetailDto
 import fr.coloc.app.data.remote.dto.MapItemDto
 import fr.coloc.app.data.remote.dto.MapResultDto
@@ -18,13 +17,10 @@ import fr.coloc.app.data.remote.dto.SettingsInput
 import fr.coloc.app.data.repository.MapRepository
 import fr.coloc.app.domain.usecase.LoadColocDetailUseCase
 import fr.coloc.app.domain.usecase.LoadMyHomeUseCase
-import fr.coloc.app.domain.usecase.RequestJoinUseCase
 import fr.coloc.app.domain.usecase.SearchMapUseCase
 import fr.coloc.app.domain.usecase.SearchNeighborhoodsUseCase
-import fr.coloc.app.domain.usecase.SetFavoriteUseCase
 import fr.coloc.app.testing.MainDispatcherRule
 import fr.coloc.app.testing.httpError
-import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -44,8 +40,6 @@ class MapViewModelTest {
         MapViewModel(
             SearchMapUseCase(repository),
             LoadColocDetailUseCase(repository),
-            SetFavoriteUseCase(repository),
-            RequestJoinUseCase(repository),
             SearchNeighborhoodsUseCase(repository),
             LoadMyHomeUseCase(repository),
         )
@@ -97,27 +91,6 @@ class MapViewModelTest {
     }
 
     @Test
-    fun `favori mis à jour tout de suite puis annulé si le serveur refuse`() {
-        vm.onColocSelected("c1")
-        vm.onFavoriteToggled()
-        assertTrue(vm.uiState.value.sheet!!.isFavorite)
-        assertEquals(listOf("+c1"), api.favorites)
-
-        api.failure = httpError(403, message = "Refusé")
-        vm.onFavoriteToggled()
-        assertTrue(vm.uiState.value.sheet!!.isFavorite)
-        assertEquals("Refusé", vm.uiState.value.error)
-    }
-
-    @Test
-    fun `la demande d'adhésion passe la fiche en attente`() {
-        vm.onColocSelected("c1")
-        vm.onJoinRequested("  Bonjour !  ")
-        assertEquals("Bonjour !", api.joins.single().message)
-        assertTrue(vm.uiState.value.sheet!!.joinPending)
-    }
-
-    @Test
     fun `une recherche trop courte vide les suggestions, un choix les ferme`() {
         vm.onQueryChanged("B")
         assertEquals("B", vm.uiState.value.query)
@@ -134,8 +107,6 @@ private class FakeMapApi : MapApi {
 
     var failure: Exception? = null
     val searches = mutableListOf<Search>()
-    val favorites = mutableListOf<String>()
-    val joins = mutableListOf<JoinRequestInput>()
     private val here = GeoPointDto(48.872, 2.387)
 
     private fun check() = failure?.let { throw it }
@@ -154,22 +125,6 @@ private class FakeMapApi : MapApi {
     }
 
     override suspend fun neighborhoods(query: String, limit: Int) = listOf(NeighborhoodHitDto("n1", "Belleville", "Paris", here))
-
-    override suspend fun addFavorite(colocationId: String, body: JsonObject) {
-        check()
-        favorites += "+$colocationId"
-    }
-
-    override suspend fun removeFavorite(colocationId: String) {
-        check()
-        favorites += "-$colocationId"
-    }
-
-    override suspend fun requestJoin(colocationId: String, body: JoinRequestInput): JsonObject {
-        check()
-        joins += body
-        return JsonObject(emptyMap())
-    }
 
     override suspend fun colocation(colocationId: String) = ColocationLocationDto(location = GeoPointDto(48.1, 2.1))
 }

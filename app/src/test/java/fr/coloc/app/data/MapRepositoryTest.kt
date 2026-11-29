@@ -13,7 +13,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import retrofit2.create
 
@@ -67,13 +66,13 @@ class MapRepositoryTest {
     }
 
     @Test
-    fun `la fiche convertit les membres et le statut de demande`() = runBlocking {
+    fun `la fiche convertit les membres et le loyer`() = runBlocking {
         replies.add(
             200 to """
             {"id":"c1","name":"Coloc des Lilas","city":"Paris 20e","neighborhood":"Belleville","members_count":5,
              "max_members":6,"rooms_available":1,"rent_estimate_cents":62000,"distance_m":1200.0,
-             "public_location":{"latitude":48.872,"longitude":2.387},"is_favorite":true,
-             "my_join_request_status":"pending","members":[{"first_name":"Clara"},{"first_name":"Malik"}]}
+             "public_location":{"latitude":48.872,"longitude":2.387},
+             "members":[{"first_name":"Clara"},{"first_name":"Malik"}]}
             """,
         )
 
@@ -82,25 +81,6 @@ class MapRepositoryTest {
         assertEquals("/api/v1/map/colocations/c1?lat=48.86&lng=2.35", requests.take().target)
         assertEquals(listOf("Clara", "Malik"), detail.memberNames)
         assertEquals(62000, detail.rentCents)
-        assertEquals("pending", detail.joinStatus)
-        assertTrue(detail.isFavorite)
-    }
-
-    @Test
-    fun `favori et demande d'adhésion appellent les bons endpoints`() = runBlocking {
-        replies.add(204 to "")
-        replies.add(204 to "")
-        replies.add(201 to """{"id":"r1","status":"pending"}""")
-
-        repository.setFavorite("c1", true).getOrThrow()
-        repository.setFavorite("c1", false).getOrThrow()
-        repository.requestJoin("c1", "Bonjour !").getOrThrow()
-
-        assertEquals("PUT /api/v1/me/favorites/c1", requests.take().let { "${it.method} ${it.target}" })
-        assertEquals("DELETE /api/v1/me/favorites/c1", requests.take().let { "${it.method} ${it.target}" })
-        val join = requests.take()
-        assertEquals("POST /api/v1/map/colocations/c1/join-requests", "${join.method} ${join.target}")
-        assertEquals("""{"message":"Bonjour !"}""", join.body)
     }
 
     @Test

@@ -27,8 +27,6 @@ data class ColocDetail(
     val roomsAvailable: Int,
     val rentCents: Int?,
     val memberNames: List<String>,
-    val isFavorite: Boolean,
-    val joinStatus: String?,
 )
 
 data class Neighborhood(val name: String, val city: String, val center: GeoPoint)
