@@ -19,9 +19,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
-import fr.coloc.app.ui.ComponentPreviews
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
@@ -84,7 +84,7 @@ internal fun HomeMarker() {
     ) { Glyph(R.drawable.fig_home, 22.dp, colors.accentText, "Ma coloc") }
 }
 
-@ComponentPreviews
+@Preview
 @Composable
 private fun MarkersPreview() = ColocTheme {
     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

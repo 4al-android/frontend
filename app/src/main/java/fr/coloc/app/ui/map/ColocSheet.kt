@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,15 +27,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
-import fr.coloc.app.ui.ComponentPreviews
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ColocSheet(
     sheet: ColocSheetState?,
@@ -139,16 +137,16 @@ internal val demoSheet = ColocSheetState(
     description = "Grand appart lumineux avec balcon, à deux pas du parc de Belleville.",
 )
 
-@ComponentPreviews
+@Preview
 @Composable
 private fun ColocSheetPreview() = ColocTheme { ColocSheet(demoSheet) }
 
-@ComponentPreviews
+@Preview
 @Composable
 private fun ColocSheetFullPreview() = ColocTheme {
     ColocSheet(demoSheet.copy(rentLabel = null, roomsLabel = "Complet", hasRooms = false))
 }
 
-@ComponentPreviews
+@Preview
 @Composable
 private fun ColocSheetLoadingPreview() = ColocTheme { ColocSheet(null) }

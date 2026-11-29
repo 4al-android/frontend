@@ -24,12 +24,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.coloc.app.R
 import fr.coloc.app.data.model.GeoPoint
 import fr.coloc.app.data.model.Neighborhood
-import fr.coloc.app.ui.ComponentPreviews
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
@@ -92,7 +92,7 @@ internal fun MapSearchBar(
     }
 }
 
-@ComponentPreviews
+@Preview
 @Composable
 private fun MapSearchBarPreview() = ColocTheme {
     MapSearchBar(
