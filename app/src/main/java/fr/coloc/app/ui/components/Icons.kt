@@ -26,9 +26,8 @@ internal fun Glyph(asset: Int, size: Dp, tint: Color? = null, description: Strin
     )
 }
 
-/** Bouton rond ; [badge] affiche une pastille avec ce nombre quand il est positif (« 9+ » au-delà). */
 @Composable
-internal fun RoundIcon(asset: Int, name: String, onClick: (() -> Unit)? = null, badge: Int = 0) {
+internal fun RoundIcon(asset: Int, name: String, onClick: (() -> Unit)? = null) {
     Box(
         Modifier.size(46.dp).clip(CircleShape).background(colors.raised)
             .border(1.dp, colors.border, CircleShape)
@@ -36,13 +35,6 @@ internal fun RoundIcon(asset: Int, name: String, onClick: (() -> Unit)? = null, 
         contentAlignment = Alignment.Center,
     ) {
         Glyph(asset, 20.dp, colors.text, name)
-        if (badge > 0) {
-            Box(
-                Modifier.align(Alignment.TopEnd).offset(x = (-1).dp, y = (-1).dp)
-                    .size(18.dp).background(colors.warning, CircleShape).border(1.dp, colors.card, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Label(if (badge > 9) "9+" else badge.toString(), 10, 700, Color.White) }
-        }
     }
 }
 

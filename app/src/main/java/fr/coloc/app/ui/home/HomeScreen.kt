@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.coloc.app.R
@@ -39,10 +38,6 @@ internal fun ColumnScope.HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(viewModel) {
-        viewModel.refresh()
-        onPauseOrDispose {}
-    }
     HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, onMap, viewModel::onThanks)
 }
 
@@ -60,8 +55,8 @@ private fun ColumnScope.HomeContent(
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
     Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
-        RoundIcon(R.drawable.fig_message, "Messages", onChat, badge = state.badges.unreadMessages)
-        RoundIcon(R.drawable.fig_bell, "Notifications", onNotifications, badge = state.badges.unreadNotifications)
+        RoundIcon(R.drawable.fig_message, "Messages", onChat)
+        RoundIcon(R.drawable.fig_bell, "Notifications", onNotifications)
         Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profil", onClick = onProfile)) {
             Initials(state.user.initials, colors.accent, 46.dp, 17)
         }

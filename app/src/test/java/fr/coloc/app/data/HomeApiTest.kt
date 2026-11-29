@@ -3,7 +3,6 @@ package fr.coloc.app.data
 import com.sun.net.httpserver.HttpServer
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.Tokens
-import fr.coloc.app.data.model.Badges
 import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.remote.api.ColocationApi
 import fr.coloc.app.data.remote.api.HomeApi
@@ -101,7 +100,6 @@ class HomeApiTest {
         val loaded = repository.load()
         assertTrue(loaded)
         assertEquals(Owner.Lea, repository.currentUser)
-        assertEquals(Badges(unreadMessages = 2, unreadNotifications = 1), repository.badges.value)
 
         val activity = repository.activity.value
         assertEquals("Monoprix Voltaire", activity.place)

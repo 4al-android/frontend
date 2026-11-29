@@ -1,7 +1,6 @@
 package fr.coloc.app.domain.usecase
 
 import fr.coloc.app.data.model.Activity
-import fr.coloc.app.data.model.Badges
 import fr.coloc.app.data.model.Contribution
 import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Product
@@ -16,7 +15,6 @@ internal class ObserveHomeUseCase(
     val currentUser: Owner get() = coloc.currentUser
     val contributions: StateFlow<List<Contribution>> get() = coloc.contributions
     val activity: StateFlow<Activity> get() = coloc.activity
-    val badges: StateFlow<Badges> get() = coloc.badges
     val products: StateFlow<List<Product>> get() = fridge.products
 }
 
