@@ -43,6 +43,12 @@ internal data class MessageInput(
 @Serializable
 internal data class TypingInput(val typing: Boolean)
 
+@Serializable
+internal data class ReadInput(val lastReadMessageId: String)
+
+@Serializable
+internal data class UnreadMessagesDto(val unreadCount: Long = 0)
+
 /** `data` de `message.created` / `message.updated`. */
 @Serializable
 internal data class MessageEventDto(val message: MessageDto)
