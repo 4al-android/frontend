@@ -1,0 +1,102 @@
+package fr.coloc.app.data
+
+import com.sun.net.httpserver.HttpServer
+import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.model.GeoPoint
+import fr.coloc.app.data.model.MapArea
+import fr.coloc.app.data.remote.createRetrofit
+import fr.coloc.app.data.repository.MapRepository
+import java.net.InetSocketAddress
+import java.net.URLDecoder
+import java.util.concurrent.LinkedBlockingQueue
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import retrofit2.create
+
+class MapRepositoryTest {
+    private data class Request(val method: String, val target: String, val body: String)
+
+    private val replies = LinkedBlockingQueue<Pair<Int, String>>()
+    private val requests = LinkedBlockingQueue<Request>()
+    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/") { exchange ->
+            requests.add(
+                Request(
+                    exchange.requestMethod,
+                    URLDecoder.decode(exchange.requestURI.toString(), Charsets.UTF_8),
+                    exchange.requestBody.bufferedReader().use { it.readText() },
+                ),
+            )
+            val (status, body) = replies.poll() ?: (500 to "{}")
+            val bytes = body.toByteArray()
+            exchange.sendResponseHeaders(status, if (status == 204) -1 else bytes.size.toLong())
+            if (status != 204) exchange.responseBody.use { it.write(bytes) }
+            exchange.close()
+        }
+        start()
+    }
+    private val retrofit = createRetrofit("http://127.0.0.1:${server.address.port}/api/v1/", TokenStore())
+    private val repository = MapRepository(retrofit.create(), retrofit.create())
+
+    @After
+    fun stop() = server.stop(0)
+
+    @Test
+    fun `la recherche envoie la zone et ma position`() = runBlocking {
+        replies.add(
+            200 to """
+            {"clusters":[{"lat":48.87,"lng":2.38,"count":7}],
+             "items":[{"id":"c1","name":"Coloc des Lilas","city":"Paris","members_count":5,"rooms_available":1,
+                       "public_location":{"latitude":48.872,"longitude":2.387}}]}
+            """,
+        )
+
+        val result = repository.search(
+            MapArea(2.3, 48.8, 2.4, 48.9, 14),
+            GeoPoint(48.86, 2.35),
+        ).getOrThrow()
+
+        assertEquals("/api/v1/map/colocations?bbox=2.3,48.8,2.4,48.9&zoom=14&lat=48.86&lng=2.35", requests.take().target)
+        assertEquals("Coloc des Lilas", result.colocs.single().name)
+        assertEquals(GeoPoint(48.872, 2.387), result.colocs.single().position)
+        assertEquals(7, result.clusters.single().count)
+    }
+
+    @Test
+    fun `la fiche convertit les membres et le loyer`() = runBlocking {
+        replies.add(
+            200 to """
+            {"id":"c1","name":"Coloc des Lilas","city":"Paris 20e","neighborhood":"Belleville","members_count":5,
+             "max_members":6,"rooms_available":1,"rent_estimate_cents":62000,"distance_m":1200.0,
+             "public_location":{"latitude":48.872,"longitude":2.387},
+             "members":[{"first_name":"Clara"},{"first_name":"Malik"}]}
+            """,
+        )
+
+        val detail = repository.detail("c1", GeoPoint(48.86, 2.35)).getOrThrow()
+
+        assertEquals("/api/v1/map/colocations/c1?lat=48.86&lng=2.35", requests.take().target)
+        assertEquals(listOf("Clara", "Malik"), detail.memberNames)
+        assertEquals(62000, detail.rentCents)
+    }
+
+    @Test
+    fun `ma maison préfère la position précise`() = runBlocking {
+        replies.add(200 to """{"colocation":{"id":"mine"}}""")
+        replies.add(
+            200 to """{"location":{"latitude":48.1,"longitude":2.1},"public_location":{"latitude":48.2,"longitude":2.2}}""",
+        )
+        assertEquals(GeoPoint(48.1, 2.1), repository.myHome().getOrThrow())
+        requests.take()
+        assertEquals("/api/v1/colocations/mine", requests.take().target)
+    }
+
+    @Test
+    fun `sans coloc il n'y a pas de maison`() = runBlocking {
+        replies.add(200 to """{}""")
+        assertNull(repository.myHome().getOrThrow())
+    }
+}

@@ -10,7 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -21,7 +20,6 @@ import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Owner
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
-import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Heading
 import fr.coloc.app.ui.components.Initials
 import fr.coloc.app.ui.components.Label
@@ -36,10 +34,11 @@ internal fun ColumnScope.HomeScreen(
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
     onChat: () -> Unit,
+    onMap: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, viewModel::onThanks)
+    HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, onMap, viewModel::onThanks)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -51,17 +50,13 @@ private fun ColumnScope.HomeContent(
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
     onChat: () -> Unit,
+    onMap: () -> Unit,
     onThanks: () -> Unit,
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
     Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
-        RoundIcon(R.drawable.fig_message, "Messages non lus", onChat, badge = true)
-        Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Notifications", onClick = onNotifications)) {
-            Glyph(
-                if (colors.background == Color(0xFF0C1712)) R.drawable.fig_bell_dark else R.drawable.fig_bell,
-                46.dp, description = "Notifications",
-            )
-        }
+        RoundIcon(R.drawable.fig_message, "Messages", onChat)
+        RoundIcon(R.drawable.fig_bell, "Notifications", onNotifications)
         Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profil", onClick = onProfile)) {
             Initials(state.user.initials, colors.accent, 46.dp, 17)
         }
@@ -72,7 +67,7 @@ private fun ColumnScope.HomeContent(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Shortcut("Carte", R.drawable.fig_pin, primary = true)
+        Shortcut("Carte", R.drawable.fig_pin, primary = true, onClick = onMap)
         Shortcut("Ma coloc", R.drawable.fig_members)
         Shortcut("Dépenses", R.drawable.fig_euro, onClick = onExpenses)
     }
@@ -108,5 +103,5 @@ private fun ColumnScope.HomeContent(
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {})
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {}, {})
 }

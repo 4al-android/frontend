@@ -13,6 +13,7 @@ object Destination {
     const val NOTIFICATIONS = "notifications"
     const val EXPENSES = "expenses"
     const val CHAT = "chat"
+    const val MAP = "map"
 }
 
 enum class HomeTab(val route: String, val label: String) {

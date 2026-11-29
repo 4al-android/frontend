@@ -48,6 +48,22 @@ class ChatRepositoryTest {
     }
 
     @Test
+    fun `ouvrir puis recevoir des messages marque la conversation comme lue`() = runTest {
+        api.page = listOf(
+            MessageDto("recent", "text", "2026-11-17T18:05:00Z", UserRefDto("u2", "Léa"), "Dernier"),
+            message("ancien"),
+        )
+        repository.load()
+        assertEquals(listOf("recent"), api.reads)
+
+        val listening = launch { repository.listen() }
+        socket.send(event("message.created", """{"message":{"id":"m3","type":"text","created_at":"2026-11-17T18:10:00Z","content":"Re","sender":{"id":"u2","first_name":"Léa"}}}"""))
+        runCurrent()
+        assertEquals(listOf("recent", "m3"), api.reads)
+        listening.cancel()
+    }
+
+    @Test
     fun `send ajoute le message une seule fois même si le WebSocket le renvoie`() = runTest {
         repository.load()
         val listening = launch { repository.listen() }

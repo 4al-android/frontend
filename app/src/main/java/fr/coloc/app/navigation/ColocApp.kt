@@ -31,6 +31,7 @@ import fr.coloc.app.ui.fridge.AddProductDialog
 import fr.coloc.app.ui.fridge.FridgeScreen
 import fr.coloc.app.ui.fridge.FridgeViewModel
 import fr.coloc.app.ui.home.HomeScreen
+import fr.coloc.app.ui.map.MapScreen
 import fr.coloc.app.ui.notifications.NotificationsScreen
 import fr.coloc.app.ui.profile.ProfileScreen
 import fr.coloc.app.ui.theme.ColocTheme
@@ -115,6 +116,7 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                             onProfile = { navController.navigate(Destination.PROFILE) },
                             onNotifications = { navController.navigate(Destination.NOTIFICATIONS) },
                             onChat = { navController.navigate(Destination.CHAT) },
+                            onMap = { navController.navigate(Destination.MAP) },
                         )
                     }
                 }
@@ -139,6 +141,9 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                 }
                 composable(Destination.CHAT) {
                     ChatScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Destination.MAP) {
+                    MapScreen(onBack = { navController.popBackStack() })
                 }
                 composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
                 composable(Destination.NOTIFICATIONS) {

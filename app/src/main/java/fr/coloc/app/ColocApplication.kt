@@ -18,6 +18,7 @@ import fr.coloc.app.data.repository.CoursesRepository
 import fr.coloc.app.data.repository.DeviceRepository
 import fr.coloc.app.data.repository.ExpenseRepository
 import fr.coloc.app.data.repository.FridgeRepository
+import fr.coloc.app.data.repository.MapRepository
 import fr.coloc.app.data.repository.NotificationRepository
 import fr.coloc.app.data.repository.WidgetsRepository
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
@@ -25,10 +26,12 @@ import fr.coloc.app.domain.usecase.AddFridgeProductUseCase
 import fr.coloc.app.domain.usecase.CreateColocationUseCase
 import fr.coloc.app.domain.usecase.IsLoggedInUseCase
 import fr.coloc.app.domain.usecase.JoinColocationUseCase
+import fr.coloc.app.domain.usecase.LoadColocDetailUseCase
 import fr.coloc.app.domain.usecase.ListenChatUseCase
 import fr.coloc.app.domain.usecase.LoadChatUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
+import fr.coloc.app.domain.usecase.LoadMyHomeUseCase
 import fr.coloc.app.domain.usecase.LoginUseCase
 import fr.coloc.app.domain.usecase.LogoutUseCase
 import fr.coloc.app.domain.usecase.MarkAllNotificationsReadUseCase
@@ -45,6 +48,8 @@ import fr.coloc.app.domain.usecase.RefreshNotificationsUseCase
 import fr.coloc.app.domain.usecase.RefreshWidgetCardUseCase
 import fr.coloc.app.domain.usecase.RegisterAccountUseCase
 import fr.coloc.app.domain.usecase.SaveProfileUseCase
+import fr.coloc.app.domain.usecase.SearchMapUseCase
+import fr.coloc.app.domain.usecase.SearchNeighborhoodsUseCase
 import fr.coloc.app.domain.usecase.SendChatMessageUseCase
 import fr.coloc.app.domain.usecase.SendTypingUseCase
 import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
@@ -88,6 +93,7 @@ class ColocApplication : Application() {
     private val widgetsRepository by lazy {
         WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore)
     }
+    private val mapRepository by lazy { MapRepository(retrofit.create(), retrofit.create()) }
     private val deviceRepository by lazy { DeviceRepository(retrofit.create(), tokenStore, BuildConfig.VERSION_NAME) }
 
     // Connexion, inscription et profil
@@ -136,6 +142,11 @@ class ColocApplication : Application() {
     internal val observeWidgetCardUseCase by lazy { ObserveWidgetCardUseCase(widgetsRepository) }
     internal val observeCachedWidgetCardUseCase by lazy { ObserveCachedWidgetCardUseCase(widgetsRepository) }
     internal val refreshWidgetCardUseCase by lazy { RefreshWidgetCardUseCase(widgetsRepository) }
+
+    internal val searchMapUseCase by lazy { SearchMapUseCase(mapRepository) }
+    internal val loadColocDetailUseCase by lazy { LoadColocDetailUseCase(mapRepository) }
+    internal val searchNeighborhoodsUseCase by lazy { SearchNeighborhoodsUseCase(mapRepository) }
+    internal val loadMyHomeUseCase by lazy { LoadMyHomeUseCase(mapRepository) }
 
     override fun onCreate() {
         super.onCreate()

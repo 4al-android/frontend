@@ -11,9 +11,11 @@ import fr.coloc.app.data.remote.dto.MessageDto
 import fr.coloc.app.data.remote.dto.MessageInput
 import fr.coloc.app.data.remote.dto.MessagePageDto
 import fr.coloc.app.data.remote.dto.NewColocationInput
+import fr.coloc.app.data.remote.dto.ReadInput
 import fr.coloc.app.data.remote.dto.RoomInput
 import fr.coloc.app.data.remote.dto.SettingsInput
 import fr.coloc.app.data.remote.dto.TypingInput
+import fr.coloc.app.data.remote.dto.UnreadMessagesDto
 import fr.coloc.app.data.remote.dto.UserRefDto
 
 /** `/me` d'un membre (u1, Rémy) de la coloc c1 « Coloc Voltaire ». */
@@ -34,6 +36,7 @@ internal class FakeChatApi : ChatApi {
     var sendFailure: Exception? = null
     val sent = mutableListOf<MessageInput>()
     val typing = mutableListOf<Boolean>()
+    val reads = mutableListOf<String>()
 
     override suspend fun list(colocationId: String, limit: Int, before: String?, after: String?) =
         MessagePageDto(page)
@@ -46,5 +49,10 @@ internal class FakeChatApi : ChatApi {
 
     override suspend fun typing(colocationId: String, body: TypingInput) {
         typing += body.typing
+    }
+
+    override suspend fun markRead(colocationId: String, body: ReadInput): UnreadMessagesDto {
+        reads += body.lastReadMessageId
+        return UnreadMessagesDto(0)
     }
 }

@@ -11,6 +11,7 @@ import fr.coloc.app.data.remote.apiJson
 import fr.coloc.app.data.remote.dto.MessageDeletedDto
 import fr.coloc.app.data.remote.dto.MessageEventDto
 import fr.coloc.app.data.remote.dto.MessageInput
+import fr.coloc.app.data.remote.dto.ReadInput
 import fr.coloc.app.data.remote.dto.RealtimeEnvelope
 import fr.coloc.app.data.remote.dto.TypingEventDto
 import fr.coloc.app.data.remote.dto.TypingInput
@@ -62,6 +63,7 @@ internal class ChatRepository(
         userId = profile.user?.id
         memberCount = apiCall { colocations.members(colocation.id) }.getOrNull()?.size ?: 0
         _messages.value = apiCall { api.list(colocation.id) }.getOrThrow().items.map(::messageFromDto)
+        markRead(colocation.id)
     }
 
     suspend fun send(text: String) {
@@ -69,6 +71,7 @@ internal class ChatRepository(
         val id = checkNotNull(colocationId)
         val input = MessageInput("text", UUID.randomUUID().toString(), text.trim())
         upsert(messageFromDto(apiCall { api.send(id, input) }.getOrThrow()))
+        markRead(id)
         if (typingSentAt != 0L) {
             typingSentAt = 0L
             apiCall { api.typing(id, TypingInput(false)) }
@@ -109,6 +112,7 @@ internal class ChatRepository(
                     val message = messageFromDto(apiJson.decodeFromJsonElement<MessageEventDto>(data).message)
                     upsert(message)
                     message.senderId?.let { stopTyping(it, typingTimeouts) }
+                    if (message.senderId != userId) colocationId?.let { launch { markRead(it) } }
                 }
                 "message.deleted" -> {
                     val deletedId = apiJson.decodeFromJsonElement<MessageDeletedDto>(data).id
@@ -132,6 +136,11 @@ internal class ChatRepository(
         } catch (_: SerializationException) {
         } catch (_: IllegalArgumentException) {
         }
+    }
+
+    private suspend fun markRead(colocationId: String) {
+        val last = _messages.value.maxByOrNull { it.createdAt } ?: return
+        apiCall { api.markRead(colocationId, ReadInput(last.id)) }
     }
 
     private fun stopTyping(userId: String, typingTimeouts: MutableMap<String, Job>) {

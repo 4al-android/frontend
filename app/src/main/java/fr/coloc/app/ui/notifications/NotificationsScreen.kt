@@ -2,13 +2,11 @@ package fr.coloc.app.ui.notifications
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,11 +50,7 @@ private fun ColumnScope.NotificationsContent(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Retour", onClick = onBack),
-        ) {
-            RoundIcon(R.drawable.fig_arrow_back, "Retour")
-        }
+        RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
         Spacer(Modifier.width(14.dp))
         Label("Notifications", 24, 800, modifier = Modifier.weight(1f), line = 33, tracking = -0.48)
         if (state.hasUnread) {

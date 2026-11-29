@@ -1,7 +1,6 @@
 package fr.coloc.app.data.repository
 
 import fr.coloc.app.data.local.TokenStore
-import fr.coloc.app.data.local.demoNotifications
 import fr.coloc.app.data.model.Notification
 import fr.coloc.app.data.model.notificationFromDto
 import fr.coloc.app.data.remote.api.NotificationsApi
@@ -13,12 +12,11 @@ import kotlinx.coroutines.flow.update
 
 /**
  * Gestion des notifications connectée à l'API backend (/me/notifications)
- * avec bascule automatique sur les données de démonstration hors connexion.
  */
 internal class NotificationRepository(
     private val api: NotificationsApi? = null,
     private val tokens: TokenStore? = null,
-    initial: List<Notification> = demoNotifications,
+    initial: List<Notification> = emptyList(),
 ) {
     private val _notifications = MutableStateFlow(initial)
     val notifications: StateFlow<List<Notification>> = _notifications.asStateFlow()
@@ -28,7 +26,7 @@ internal class NotificationRepository(
 
     suspend fun load(): List<Notification> {
         if (tokens?.isLoggedIn == true && api != null) {
-            val page = apiCall { api.list(limit = 100) }.getOrThrow()
+            val page = apiCall { api.list(limit = PAGE_SIZE) }.getOrThrow()
             val list = page.items.map(::notificationFromDto)
             _notifications.value = list
             _unreadCount.value = page.unreadCount.toInt()
@@ -70,5 +68,9 @@ internal class NotificationRepository(
         if (tokens?.isLoggedIn == true && api != null) {
             apiCall { api.markAllRead() }
         }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 50
     }
 }
