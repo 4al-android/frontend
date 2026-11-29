@@ -1,6 +1,10 @@
 package fr.coloc.app.ui.map
 
 import fr.coloc.app.data.model.ColocDetail
+import fr.coloc.app.data.model.GeoPoint
+import fr.coloc.app.data.model.MapCluster
+import fr.coloc.app.data.model.MapColoc
+import fr.coloc.app.data.model.MapResults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -55,5 +59,31 @@ class MapUiStateTest {
     fun compteurs() {
         assertEquals("1 coloc", membersLabel(1))
         assertEquals("3 chambres libres", roomsLabel(3))
+    }
+}
+
+class GroupNearbyTest {
+    private fun coloc(id: String, lat: Double, lng: Double) = MapColoc(id, id, GeoPoint(lat, lng), 3, 0)
+
+    private val results = MapResults(
+        colocs = listOf(coloc("a", 48.870, 2.380), coloc("b", 48.871, 2.385), coloc("loin", 48.95, 2.20)),
+        clusters = listOf(MapCluster(GeoPoint(45.0, 4.0), 12)),
+    )
+
+    @Test
+    fun `dézoomé, les colocs proches se réunissent`() {
+        val grouped = groupNearby(results, zoom = 12)
+        assertEquals(listOf("loin"), grouped.colocs.map { it.id })
+        val merged = grouped.clusters.last()
+        assertEquals(2, merged.count)
+        assertEquals(48.8705, merged.position.latitude, 1e-9)
+        assertEquals(12, grouped.clusters.first().count)
+    }
+
+    @Test
+    fun `zoomé, chaque coloc garde son repère`() {
+        val grouped = groupNearby(results, zoom = 16)
+        assertEquals(listOf("a", "b", "loin"), grouped.colocs.map { it.id })
+        assertEquals(1, grouped.clusters.size)
     }
 }

@@ -2,9 +2,14 @@ package fr.coloc.app.ui.map
 
 import fr.coloc.app.data.model.ColocDetail
 import fr.coloc.app.data.model.GeoPoint
+import fr.coloc.app.data.model.MapCluster
+import fr.coloc.app.data.model.MapColoc
 import fr.coloc.app.data.model.MapResults
 import fr.coloc.app.data.model.Neighborhood
 import java.util.Locale
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 internal data class MapUiState(
@@ -66,3 +71,29 @@ internal fun namesLabel(names: List<String>, total: Int): String {
     }
 }
 
+
+private const val WORLD_DP = 512.0
+
+internal const val MARKER_SPACING_DP = 110.0
+
+internal fun groupNearby(results: MapResults, zoom: Int): MapResults {
+    val degreesPerDp = 360.0 / (WORLD_DP * 2.0.pow(zoom))
+    val groups = mutableListOf<MutableList<MapColoc>>()
+    results.colocs.forEach { coloc ->
+        val group = groups.firstOrNull { screenDistanceDp(it.first().position, coloc.position, degreesPerDp) < MARKER_SPACING_DP }
+        if (group != null) group += coloc else groups += mutableListOf(coloc)
+    }
+    val (alone, crowded) = groups.partition { it.size == 1 }
+    return MapResults(
+        colocs = alone.flatten(),
+        clusters = results.clusters + crowded.map { group ->
+            MapCluster(GeoPoint(group.map { it.position.latitude }.average(), group.map { it.position.longitude }.average()), group.size)
+        },
+    )
+}
+
+private fun screenDistanceDp(a: GeoPoint, b: GeoPoint, degreesPerDp: Double): Double {
+    val dx = (a.longitude - b.longitude) / degreesPerDp
+    val dy = (a.latitude - b.latitude) / (degreesPerDp * cos(Math.toRadians(a.latitude)))
+    return hypot(dx, dy)
+}

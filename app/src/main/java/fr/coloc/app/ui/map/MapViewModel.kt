@@ -98,7 +98,7 @@ internal class MapViewModel(
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             searchMap(area, user).fold(
-                onSuccess = { results -> _uiState.update { it.copy(results = results) } },
+                onSuccess = { results -> _uiState.update { it.copy(results = groupNearby(results, area.zoom)) } },
                 onFailure = { e -> _uiState.update { it.copy(error = e.message) } },
             )
         }
