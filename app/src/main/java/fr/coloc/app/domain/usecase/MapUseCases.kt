@@ -3,14 +3,12 @@ package fr.coloc.app.domain.usecase
 import fr.coloc.app.data.model.ColocDetail
 import fr.coloc.app.data.model.GeoPoint
 import fr.coloc.app.data.model.MapArea
-import fr.coloc.app.data.model.MapFilter
 import fr.coloc.app.data.model.MapResults
 import fr.coloc.app.data.model.Neighborhood
 import fr.coloc.app.data.repository.MapRepository
 
 internal class SearchMapUseCase(private val map: MapRepository) {
-    suspend operator fun invoke(area: MapArea, filters: Set<MapFilter>, from: GeoPoint?): Result<MapResults> =
-        map.search(area, filters, from)
+    suspend operator fun invoke(area: MapArea, from: GeoPoint?): Result<MapResults> = map.search(area, from)
 }
 
 internal class LoadColocDetailUseCase(private val map: MapRepository) {

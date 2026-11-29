@@ -1,7 +1,6 @@
 package fr.coloc.app.ui.map
 
 import fr.coloc.app.data.model.ColocDetail
-import fr.coloc.app.data.model.MapFilter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -56,11 +55,8 @@ class MapUiStateTest {
     }
 
     @Test
-    fun `compteurs et filtres`() {
+    fun compteurs() {
         assertEquals("1 coloc", membersLabel(1))
         assertEquals("3 chambres libres", roomsLabel(3))
-        assertEquals("Chambre dispo", filterLabel(MapFilter.ROOMS_AVAILABLE))
-        assertEquals("2 – 4 colocs", filterLabel(MapFilter.SMALL_COLOC))
-        assertEquals("< 700 €", filterLabel(MapFilter.BUDGET))
     }
 }

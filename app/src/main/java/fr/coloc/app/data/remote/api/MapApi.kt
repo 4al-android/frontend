@@ -21,10 +21,6 @@ internal interface MapApi {
         @Query("zoom") zoom: Int,
         @Query("lat") lat: Double? = null,
         @Query("lng") lng: Double? = null,
-        @Query("rooms_available") roomsAvailable: Boolean? = null,
-        @Query("members_min") membersMin: Int? = null,
-        @Query("members_max") membersMax: Int? = null,
-        @Query("rent_max_cents") rentMaxCents: Int? = null,
     ): MapResultDto
 
     @GET("map/colocations/{cid}")

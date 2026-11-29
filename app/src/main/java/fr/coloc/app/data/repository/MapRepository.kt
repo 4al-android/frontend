@@ -5,7 +5,6 @@ import fr.coloc.app.data.model.GeoPoint
 import fr.coloc.app.data.model.MapArea
 import fr.coloc.app.data.model.MapCluster
 import fr.coloc.app.data.model.MapColoc
-import fr.coloc.app.data.model.MapFilter
 import fr.coloc.app.data.model.MapResults
 import fr.coloc.app.data.model.Neighborhood
 import fr.coloc.app.data.remote.api.MapApi
@@ -16,17 +15,12 @@ import fr.coloc.app.data.remote.dto.JoinRequestInput
 
 internal class MapRepository(private val api: MapApi, private val me: MeApi) {
 
-    suspend fun search(area: MapArea, filters: Set<MapFilter>, from: GeoPoint?): Result<MapResults> = apiCall {
-        val small = MapFilter.SMALL_COLOC in filters
+    suspend fun search(area: MapArea, from: GeoPoint?): Result<MapResults> = apiCall {
         val result = api.search(
             bbox = "${area.west},${area.south},${area.east},${area.north}",
             zoom = area.zoom,
             lat = from?.latitude,
             lng = from?.longitude,
-            roomsAvailable = true.takeIf { MapFilter.ROOMS_AVAILABLE in filters },
-            membersMin = SMALL_COLOC_MIN.takeIf { small },
-            membersMax = SMALL_COLOC_MAX.takeIf { small },
-            rentMaxCents = BUDGET_MAX_CENTS.takeIf { MapFilter.BUDGET in filters },
         )
         MapResults(
             colocs = result.items.map { MapColoc(it.id, it.name, it.publicLocation.toModel(), it.membersCount, it.roomsAvailable) },
@@ -71,10 +65,4 @@ internal class MapRepository(private val api: MapApi, private val me: MeApi) {
     }
 
     private fun GeoPointDto.toModel() = GeoPoint(latitude, longitude)
-
-    companion object {
-        const val SMALL_COLOC_MIN = 2
-        const val SMALL_COLOC_MAX = 4
-        const val BUDGET_MAX_CENTS = 70_000
-    }
 }

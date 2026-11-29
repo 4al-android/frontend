@@ -35,7 +35,6 @@ import fr.coloc.app.data.model.GeoPoint
 import fr.coloc.app.data.model.MapArea
 import fr.coloc.app.data.model.MapCluster
 import fr.coloc.app.data.model.MapColoc
-import fr.coloc.app.data.model.MapFilter
 import fr.coloc.app.data.model.MapResults
 import fr.coloc.app.data.model.Neighborhood
 import fr.coloc.app.ui.PagePreviews
@@ -59,7 +58,6 @@ internal fun MapScreen(onBack: () -> Unit, viewModel: MapViewModel = viewModel(f
         },
         onAreaChanged = viewModel::onAreaChanged,
         onUserMoved = viewModel::onUserMoved,
-        onFilterToggled = viewModel::onFilterToggled,
         onQueryChanged = viewModel::onQueryChanged,
         onNeighborhoodSelected = viewModel::onNeighborhoodSelected,
         onColocSelected = viewModel::onColocSelected,
@@ -78,7 +76,6 @@ private fun MapContent(
     onLocate: () -> Unit,
     onAreaChanged: (MapArea) -> Unit,
     onUserMoved: (GeoPoint) -> Unit,
-    onFilterToggled: (MapFilter) -> Unit,
     onQueryChanged: (String) -> Unit,
     onNeighborhoodSelected: (Neighborhood) -> Unit,
     onColocSelected: (String) -> Unit,
@@ -94,7 +91,6 @@ private fun MapContent(
         }
     }
     val focus = LocalFocusManager.current
-    var filtersShown by rememberSaveable { mutableStateOf(true) }
     var writing by rememberSaveable { mutableStateOf(false) }
     val flyTo: (GeoPoint) -> Unit = { target ->
         viewport.flyTo(cameraOptions {
@@ -130,7 +126,6 @@ private fun MapContent(
             MapSearchBar(
                 query = state.query,
                 suggestions = state.suggestions,
-                filtersShown = filtersShown,
                 onBack = onBack,
                 onQueryChanged = onQueryChanged,
                 onSuggestion = { hit ->
@@ -138,9 +133,7 @@ private fun MapContent(
                     flyTo(hit.center)
                     onNeighborhoodSelected(hit)
                 },
-                onFilters = { filtersShown = !filtersShown },
             )
-            if (filtersShown) MapFilterChips(state.filters, onFilterToggled)
             state.error?.let { message ->
                 Label(
                     message, 14, 600, colors.warning,
@@ -186,8 +179,8 @@ private val demoResults = MapResults(
 @Composable
 private fun MapPreview() = ColocTheme {
     MapContent(
-        MapUiState(results = demoResults, filters = setOf(MapFilter.ROOMS_AVAILABLE), selectedId = "lilas", sheet = demoSheet),
-        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
+        MapUiState(results = demoResults, selectedId = "lilas", sheet = demoSheet),
+        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
     )
 }
 
@@ -196,7 +189,7 @@ private fun MapPreview() = ColocTheme {
 private fun MapSearchPreview() = ColocTheme {
     MapContent(
         MapUiState(query = "Bell", suggestions = listOf(Neighborhood("Belleville", "Paris 20e", GeoPoint(48.87, 2.38)))),
-        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
+        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
     )
 }
 
@@ -205,6 +198,6 @@ private fun MapSearchPreview() = ColocTheme {
 private fun MapErrorPreview() = ColocTheme {
     MapContent(
         MapUiState(error = "Connexion impossible. Vérifiez votre réseau."),
-        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
+        0, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {},
     )
 }

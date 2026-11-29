@@ -2,7 +2,6 @@ package fr.coloc.app.ui.map
 
 import fr.coloc.app.data.model.GeoPoint
 import fr.coloc.app.data.model.MapArea
-import fr.coloc.app.data.model.MapFilter
 import fr.coloc.app.data.model.Neighborhood
 import fr.coloc.app.data.remote.api.MapApi
 import fr.coloc.app.data.remote.api.MeApi
@@ -59,26 +58,14 @@ class MapViewModelTest {
     }
 
     @Test
-    fun `chaque déplacement de la carte recharge la zone avec les filtres`() {
+    fun `chaque déplacement de la carte recharge la zone depuis ma position`() {
         vm.onAreaChanged(paris)
         assertEquals("Coloc des Lilas", vm.uiState.value.results.colocs.single().name)
 
         vm.onUserMoved(GeoPoint(48.86, 2.35))
-        vm.onFilterToggled(MapFilter.BUDGET)
-        assertEquals(setOf(MapFilter.BUDGET), vm.uiState.value.filters)
-        assertEquals(70_000, api.searches.last().rentMaxCents)
+        vm.onAreaChanged(paris.copy(zoom = 14))
         assertEquals(48.86, api.searches.last().lat!!, 0.0)
-
-        vm.onFilterToggled(MapFilter.BUDGET)
-        assertTrue(vm.uiState.value.filters.isEmpty())
-        assertNull(api.searches.last().rentMaxCents)
-        assertEquals(3, api.searches.size)
-    }
-
-    @Test
-    fun `sans zone connue, un filtre ne lance pas de recherche`() {
-        vm.onFilterToggled(MapFilter.ROOMS_AVAILABLE)
-        assertTrue(api.searches.isEmpty())
+        assertEquals(2, api.searches.size)
     }
 
     @Test
@@ -143,7 +130,7 @@ class MapViewModelTest {
 }
 
 private class FakeMapApi : MapApi {
-    data class Search(val lat: Double?, val rentMaxCents: Int?)
+    data class Search(val lat: Double?)
 
     var failure: Exception? = null
     val searches = mutableListOf<Search>()
@@ -154,11 +141,10 @@ private class FakeMapApi : MapApi {
     private fun check() = failure?.let { throw it }
 
     override suspend fun search(
-        bbox: String, zoom: Int, lat: Double?, lng: Double?, roomsAvailable: Boolean?,
-        membersMin: Int?, membersMax: Int?, rentMaxCents: Int?,
+        bbox: String, zoom: Int, lat: Double?, lng: Double?,
     ): MapResultDto {
         check()
-        searches += Search(lat, rentMaxCents)
+        searches += Search(lat)
         return MapResultDto(items = listOf(MapItemDto("c1", "Coloc des Lilas", "Paris", membersCount = 5, roomsAvailable = 1, publicLocation = here)))
     }
 

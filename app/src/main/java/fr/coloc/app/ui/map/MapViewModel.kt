@@ -9,7 +9,6 @@ import fr.coloc.app.ColocApplication
 import fr.coloc.app.data.model.ColocDetail
 import fr.coloc.app.data.model.GeoPoint
 import fr.coloc.app.data.model.MapArea
-import fr.coloc.app.data.model.MapFilter
 import fr.coloc.app.data.model.Neighborhood
 import fr.coloc.app.domain.usecase.LoadColocDetailUseCase
 import fr.coloc.app.domain.usecase.LoadMyHomeUseCase
@@ -56,11 +55,6 @@ internal class MapViewModel(
 
     fun onUserMoved(position: GeoPoint) {
         user = position
-    }
-
-    fun onFilterToggled(filter: MapFilter) {
-        _uiState.update { it.copy(filters = if (filter in it.filters) it.filters - filter else it.filters + filter) }
-        search()
     }
 
     fun onQueryChanged(query: String) {
@@ -128,7 +122,7 @@ internal class MapViewModel(
         val area = area ?: return
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            searchMap(area, _uiState.value.filters, user).fold(
+            searchMap(area, user).fold(
                 onSuccess = { results -> _uiState.update { it.copy(results = results) } },
                 onFailure = { e -> _uiState.update { it.copy(error = e.message) } },
             )

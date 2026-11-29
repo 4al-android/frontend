@@ -40,11 +40,9 @@ import fr.coloc.app.ui.theme.colors
 internal fun MapSearchBar(
     query: String,
     suggestions: List<Neighborhood>,
-    filtersShown: Boolean,
     onBack: () -> Unit,
     onQueryChanged: (String) -> Unit,
     onSuggestion: (Neighborhood) -> Unit,
-    onFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -68,10 +66,6 @@ internal fun MapSearchBar(
                     )
                 }
             }
-            MapRoundButton(
-                R.drawable.fig_filter, if (filtersShown) "Masquer les filtres" else "Afficher les filtres", onFilters,
-                background = if (filtersShown) colors.greenBg else colors.card,
-            )
         }
         if (suggestions.isNotEmpty()) {
             val shape = RoundedCornerShape(22.dp)
@@ -104,6 +98,6 @@ private fun MapSearchBarPreview() = ColocTheme {
     MapSearchBar(
         "Bell",
         listOf(Neighborhood("Belleville", "Paris 20e", GeoPoint(48.87, 2.38)), Neighborhood("Bellecour", "Lyon", GeoPoint(45.75, 4.83))),
-        filtersShown = true, {}, {}, {}, {}, Modifier.padding(16.dp),
+        {}, {}, {}, Modifier.padding(16.dp),
     )
 }

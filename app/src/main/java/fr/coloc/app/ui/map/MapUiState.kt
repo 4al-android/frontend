@@ -2,17 +2,14 @@ package fr.coloc.app.ui.map
 
 import fr.coloc.app.data.model.ColocDetail
 import fr.coloc.app.data.model.GeoPoint
-import fr.coloc.app.data.model.MapFilter
 import fr.coloc.app.data.model.MapResults
 import fr.coloc.app.data.model.Neighborhood
-import fr.coloc.app.data.repository.MapRepository
 import java.util.Locale
 import kotlin.math.roundToInt
 
 internal data class MapUiState(
     val home: GeoPoint? = null,
     val results: MapResults = MapResults(),
-    val filters: Set<MapFilter> = emptySet(),
     val query: String = "",
     val suggestions: List<Neighborhood> = emptyList(),
     val selectedId: String? = null,
@@ -73,8 +70,3 @@ internal fun namesLabel(names: List<String>, total: Int): String {
     }
 }
 
-internal fun filterLabel(filter: MapFilter) = when (filter) {
-    MapFilter.ROOMS_AVAILABLE -> "Chambre dispo"
-    MapFilter.SMALL_COLOC -> "${MapRepository.SMALL_COLOC_MIN} – ${MapRepository.SMALL_COLOC_MAX} colocs"
-    MapFilter.BUDGET -> "< ${MapRepository.BUDGET_MAX_CENTS / 100} €"
-}

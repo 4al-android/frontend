@@ -4,8 +4,6 @@ data class GeoPoint(val latitude: Double, val longitude: Double)
 
 data class MapArea(val west: Double, val south: Double, val east: Double, val north: Double, val zoom: Int)
 
-enum class MapFilter { ROOMS_AVAILABLE, SMALL_COLOC, BUDGET }
-
 data class MapColoc(
     val id: String,
     val name: String,

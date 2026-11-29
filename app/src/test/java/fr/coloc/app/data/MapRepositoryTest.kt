@@ -4,7 +4,6 @@ import com.sun.net.httpserver.HttpServer
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.model.GeoPoint
 import fr.coloc.app.data.model.MapArea
-import fr.coloc.app.data.model.MapFilter
 import fr.coloc.app.data.remote.createRetrofit
 import fr.coloc.app.data.repository.MapRepository
 import java.net.InetSocketAddress
@@ -47,7 +46,7 @@ class MapRepositoryTest {
     fun stop() = server.stop(0)
 
     @Test
-    fun `la recherche envoie la zone, les filtres et ma position`() = runBlocking {
+    fun `la recherche envoie la zone et ma position`() = runBlocking {
         replies.add(
             200 to """
             {"clusters":[{"lat":48.87,"lng":2.38,"count":7}],
@@ -58,23 +57,13 @@ class MapRepositoryTest {
 
         val result = repository.search(
             MapArea(2.3, 48.8, 2.4, 48.9, 14),
-            setOf(MapFilter.ROOMS_AVAILABLE, MapFilter.SMALL_COLOC, MapFilter.BUDGET),
             GeoPoint(48.86, 2.35),
         ).getOrThrow()
 
-        val target = requests.take().target
-        assertTrue(target, target.startsWith("/api/v1/map/colocations?bbox=2.3,48.8,2.4,48.9&zoom=14&lat=48.86&lng=2.35"))
-        assertTrue(target, target.endsWith("&rooms_available=true&members_min=2&members_max=4&rent_max_cents=70000"))
+        assertEquals("/api/v1/map/colocations?bbox=2.3,48.8,2.4,48.9&zoom=14&lat=48.86&lng=2.35", requests.take().target)
         assertEquals("Coloc des Lilas", result.colocs.single().name)
         assertEquals(GeoPoint(48.872, 2.387), result.colocs.single().position)
         assertEquals(7, result.clusters.single().count)
-    }
-
-    @Test
-    fun `sans filtre la recherche n'envoie que la zone`() = runBlocking {
-        replies.add(200 to """{"clusters":[],"items":[]}""")
-        repository.search(MapArea(2.3, 48.8, 2.4, 48.9, 12), emptySet(), null).getOrThrow()
-        assertEquals("/api/v1/map/colocations?bbox=2.3,48.8,2.4,48.9&zoom=12", requests.take().target)
     }
 
     @Test
