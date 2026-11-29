@@ -52,11 +52,7 @@ private fun ColumnScope.NotificationsContent(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Retour", onClick = onBack),
-        ) {
-            RoundIcon(R.drawable.fig_arrow_back, "Retour")
-        }
+        RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
         Spacer(Modifier.width(14.dp))
         Label("Notifications", 24, 800, modifier = Modifier.weight(1f), line = 33, tracking = -0.48)
         if (state.hasUnread) {
