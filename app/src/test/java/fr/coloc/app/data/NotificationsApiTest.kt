@@ -93,7 +93,7 @@ class NotificationsApiTest {
         assertEquals(1, repository.unreadCount.value)
 
         val req = requests.poll()
-        assertEquals("/api/v1/me/notifications?limit=100", req?.path)
+        assertEquals("/api/v1/me/notifications?limit=50", req?.path)
         assertEquals("Bearer access-token-123", req?.authorization)
     }
 
@@ -143,12 +143,12 @@ class NotificationsApiTest {
     }
 
     @Test
-    fun fallsBackToDemoWhenNotLoggedIn() = runBlocking {
+    fun staysEmptyWithoutCallingApiWhenNotLoggedIn() = runBlocking {
         tokens.clear()
 
         val list = repository.load()
 
-        assertTrue(list.isNotEmpty())
+        assertTrue(list.isEmpty())
         assertEquals(0, requests.size)
     }
 
