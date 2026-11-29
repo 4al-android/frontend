@@ -36,10 +36,11 @@ internal fun ColumnScope.HomeScreen(
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
     onChat: () -> Unit,
+    onMap: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, viewModel::onThanks)
+    HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, onMap, viewModel::onThanks)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -51,6 +52,7 @@ private fun ColumnScope.HomeContent(
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
     onChat: () -> Unit,
+    onMap: () -> Unit,
     onThanks: () -> Unit,
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
@@ -72,7 +74,7 @@ private fun ColumnScope.HomeContent(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Shortcut("Carte", R.drawable.fig_pin, primary = true)
+        Shortcut("Carte", R.drawable.fig_pin, primary = true, onClick = onMap)
         Shortcut("Ma coloc", R.drawable.fig_members)
         Shortcut("Dépenses", R.drawable.fig_euro, onClick = onExpenses)
     }
@@ -108,5 +110,5 @@ private fun ColumnScope.HomeContent(
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {})
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {}, {})
 }
