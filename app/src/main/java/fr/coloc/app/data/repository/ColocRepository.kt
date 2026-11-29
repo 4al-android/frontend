@@ -4,6 +4,7 @@ import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.demoActivity
 import fr.coloc.app.data.local.demoContributions
 import fr.coloc.app.data.model.Activity
+import fr.coloc.app.data.model.Badges
 import fr.coloc.app.data.model.Contribution
 import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.remote.api.ColocationApi
@@ -39,6 +40,9 @@ internal class ColocRepository(
     private val _activity = MutableStateFlow(activity)
     val activity: StateFlow<Activity> = _activity.asStateFlow()
 
+    private val _badges = MutableStateFlow(Badges())
+    val badges: StateFlow<Badges> = _badges.asStateFlow()
+
     private var currentEventId: String? = null
     private var colocationId: String? = null
 
@@ -48,6 +52,7 @@ internal class ColocRepository(
             val cid = meData?.colocation?.id ?: return false
             colocationId = cid
             val homeData = apiCall { homeApi.home(cid) }.getOrNull() ?: return false
+            _badges.value = Badges(homeData.badges.unreadMessages.toInt(), homeData.badges.unreadNotifications.toInt())
 
             val userFirstName = homeData.greeting.firstName
             Owner.entries.find { it.label.equals(userFirstName, ignoreCase = true) }?.let {

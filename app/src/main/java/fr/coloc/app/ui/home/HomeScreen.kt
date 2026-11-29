@@ -10,8 +10,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.coloc.app.R
@@ -21,7 +21,6 @@ import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Owner
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
-import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Heading
 import fr.coloc.app.ui.components.Initials
 import fr.coloc.app.ui.components.Label
@@ -40,6 +39,10 @@ internal fun ColumnScope.HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose {}
+    }
     HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, onMap, viewModel::onThanks)
 }
 
@@ -57,13 +60,8 @@ private fun ColumnScope.HomeContent(
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
     Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
-        RoundIcon(R.drawable.fig_message, "Messages non lus", onChat, badge = true)
-        Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Notifications", onClick = onNotifications)) {
-            Glyph(
-                if (colors.background == Color(0xFF0C1712)) R.drawable.fig_bell_dark else R.drawable.fig_bell,
-                46.dp, description = "Notifications",
-            )
-        }
+        RoundIcon(R.drawable.fig_message, "Messages", onChat, badge = state.badges.unreadMessages)
+        RoundIcon(R.drawable.fig_bell, "Notifications", onNotifications, badge = state.badges.unreadNotifications)
         Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profil", onClick = onProfile)) {
             Initials(state.user.initials, colors.accent, 46.dp, 17)
         }

@@ -21,8 +21,10 @@ internal class HomeViewModel(
     private val toggleThanks: ToggleThanksUseCase,
 ) : ViewModel() {
     val uiState: StateFlow<HomeUiState> =
-        combine(observeHome.contributions, observeHome.activity, observeHome.products) { contributions, activity, products ->
-            homeUiState(observeHome.currentUser, contributions, activity, products)
+        combine(
+            observeHome.contributions, observeHome.activity, observeHome.products, observeHome.badges,
+        ) { contributions, activity, products, badges ->
+            homeUiState(observeHome.currentUser, contributions, activity, products, badges)
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
@@ -31,13 +33,11 @@ internal class HomeViewModel(
                 observeHome.contributions.value,
                 observeHome.activity.value,
                 observeHome.products.value,
+                observeHome.badges.value,
             ),
         )
 
-    init {
-        refresh()
-    }
-
+    /** Appelé à chaque retour sur l'accueil, pour que les pastilles suivent les messages et notifications lus. */
     fun refresh() {
         viewModelScope.launch {
             refreshHome()

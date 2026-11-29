@@ -4,6 +4,9 @@ internal enum class Category(val label: String) {
     Fresh("Frais"), Pantry("Épicerie"), Frozen("Surgelés"),
 }
 
+/** Compteurs des pastilles de l'accueil (messages et notifications non lus). */
+internal data class Badges(val unreadMessages: Int = 0, val unreadNotifications: Int = 0)
+
 internal enum class Owner(val label: String, val initials: String) {
     Remy("Rémy", "RT"), Lea("Léa", "LM"), Racim("Racim", "RA"), Erwan("Erwan", "EL"),
 }
