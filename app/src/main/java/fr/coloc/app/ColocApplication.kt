@@ -20,10 +20,14 @@ import fr.coloc.app.data.repository.ExpenseRepository
 import fr.coloc.app.data.repository.FridgeRepository
 import fr.coloc.app.data.repository.MapRepository
 import fr.coloc.app.data.repository.NotificationRepository
+import fr.coloc.app.data.repository.TasksRepository
 import fr.coloc.app.data.repository.WidgetsRepository
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
 import fr.coloc.app.domain.usecase.AddFridgeProductUseCase
+import fr.coloc.app.domain.usecase.CompleteTaskUseCase
 import fr.coloc.app.domain.usecase.CreateColocationUseCase
+import fr.coloc.app.domain.usecase.CreateTaskUseCase
+import fr.coloc.app.domain.usecase.DeleteTaskUseCase
 import fr.coloc.app.domain.usecase.IsLoggedInUseCase
 import fr.coloc.app.domain.usecase.JoinColocationUseCase
 import fr.coloc.app.domain.usecase.LoadColocDetailUseCase
@@ -33,6 +37,9 @@ import fr.coloc.app.domain.usecase.LoadColocProfileUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
 import fr.coloc.app.domain.usecase.LoadMyHomeUseCase
+import fr.coloc.app.domain.usecase.LoadTaskHistoryUseCase
+import fr.coloc.app.domain.usecase.LoadTaskMembersUseCase
+import fr.coloc.app.domain.usecase.LoadTasksBoardUseCase
 import fr.coloc.app.domain.usecase.LoginUseCase
 import fr.coloc.app.domain.usecase.LogoutUseCase
 import fr.coloc.app.domain.usecase.MarkAllNotificationsReadUseCase
@@ -57,6 +64,7 @@ import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
 import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
 import fr.coloc.app.domain.usecase.ToggleThanksUseCase
+import fr.coloc.app.domain.usecase.UndoTaskUseCase
 import fr.coloc.app.widget.WidgetRefreshService
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -91,6 +99,7 @@ class ColocApplication : Application() {
         ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events)
     }
     private val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
+    private val tasksRepository by lazy { TasksRepository(retrofit.create(), retrofit.create(), retrofit.create()) }
     private val widgetsRepository by lazy {
         WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore)
     }
@@ -126,6 +135,15 @@ class ColocApplication : Application() {
     internal val loadCoursesUseCase by lazy { LoadCoursesUseCase(coursesRepository) }
     internal val addCourseArticleUseCase by lazy { AddCourseArticleUseCase(coursesRepository) }
     internal val toggleCourseArticleUseCase by lazy { ToggleCourseArticleUseCase(coursesRepository) }
+
+    // Tâches
+    internal val loadTasksBoardUseCase by lazy { LoadTasksBoardUseCase(tasksRepository) }
+    internal val loadTaskMembersUseCase by lazy { LoadTaskMembersUseCase(tasksRepository) }
+    internal val loadTaskHistoryUseCase by lazy { LoadTaskHistoryUseCase(tasksRepository) }
+    internal val createTaskUseCase by lazy { CreateTaskUseCase(tasksRepository) }
+    internal val completeTaskUseCase by lazy { CompleteTaskUseCase(tasksRepository) }
+    internal val undoTaskUseCase by lazy { UndoTaskUseCase(tasksRepository) }
+    internal val deleteTaskUseCase by lazy { DeleteTaskUseCase(tasksRepository) }
 
     // Messagerie
     internal val observeChatUseCase by lazy { ObserveChatUseCase(chatRepository) }
