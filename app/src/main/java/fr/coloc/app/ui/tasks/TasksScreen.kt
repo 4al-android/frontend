@@ -290,3 +290,53 @@ private fun TasksEmptyPreview() = PreviewPage {
         {}, {}, {}, {}, {}, {}, { _, _, _, _, _ -> }, {},
     )
 }
+
+@PagePreviews
+@Composable
+private fun TasksHistoryPreview() = PreviewPage {
+    TasksContent(
+        previewState.copy(
+            tab = TaskTab.HISTORY,
+            history = listOf(
+                TaskItem(
+                    id = "h1",
+                    title = "Sortir les poubelles",
+                    dueAt = "2026-11-02T20:00:00Z",
+                    dueLabel = "Hier · 20:00",
+                    status = TaskStatus.DONE,
+                    completedAt = "2026-11-02T20:10:00Z",
+                    assigneeId = "u1",
+                    assigneeName = "Rémy",
+                    recurrenceLabel = "rotation hebdo",
+                    canUndo = true,
+                ),
+                TaskItem(
+                    id = "h2",
+                    title = "Nettoyer la cuisine",
+                    dueAt = "2026-10-30T18:00:00Z",
+                    dueLabel = "Ven. 30 oct.",
+                    status = TaskStatus.DONE,
+                    completedAt = "2026-10-30T19:00:00Z",
+                    assigneeId = "u2",
+                    assigneeName = "Racim",
+                    estimatedMinutes = 30,
+                    canUndo = false,
+                ),
+                TaskItem(
+                    id = "h3",
+                    title = "Arroser les plantes",
+                    dueAt = "2026-10-28T09:00:00Z",
+                    dueLabel = "Mer. 28 oct.",
+                    status = TaskStatus.DONE,
+                    completedAt = "2026-10-28T09:30:00Z",
+                    assigneeId = "u1",
+                    assigneeName = "Rémy",
+                    estimatedMinutes = 10,
+                    canUndo = false,
+                ),
+            ),
+            historyNextCursor = "next",
+        ),
+        {}, {}, {}, {}, {}, {}, { _, _, _, _, _ -> }, {},
+    )
+}
