@@ -9,6 +9,7 @@ import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.dto.AdjustInputDto
 import fr.coloc.app.data.remote.dto.AuthSession
 import fr.coloc.app.data.remote.dto.BadgesDto
+import fr.coloc.app.data.remote.dto.ColocationDetailDto
 import fr.coloc.app.data.remote.dto.ColocationDto
 import fr.coloc.app.data.remote.dto.CreatedColocation
 import fr.coloc.app.data.remote.dto.FeedPageDto
@@ -108,6 +109,9 @@ internal class FakeColocationApi : ColocationApi {
         failure?.let { throw it }
         return JoinedColocation(colocation)
     }
+
+    override suspend fun get(colocationId: String): ColocationDetailDto =
+        ColocationDetailDto(colocation.id, colocation.name, city = colocation.city, inviteCode = colocation.inviteCode)
 
     override suspend fun members(colocationId: String): List<MemberDto> = emptyList()
 
