@@ -34,6 +34,8 @@ import fr.coloc.app.ui.home.HomeScreen
 import fr.coloc.app.ui.map.MapScreen
 import fr.coloc.app.ui.notifications.NotificationsScreen
 import fr.coloc.app.ui.profile.ProfileScreen
+import fr.coloc.app.ui.tasks.TasksScreen
+import fr.coloc.app.ui.tasks.TasksViewModel
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
@@ -120,9 +122,20 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                         )
                     }
                 }
-                mapOf(Destination.TASKS to WidgetKind.TASKS, Destination.NEXT_TASK to WidgetKind.NEXT,
+                mapOf(Destination.NEXT_TASK to WidgetKind.NEXT,
                     Destination.COLOC_PROFILE to WidgetKind.PRESENCE).forEach { (route, kind) ->
                     composable(route) { page { WidgetPageScreen(kind) } }
+                }
+                composable(Destination.TASKS) {
+                    val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
+                    page {
+                        TasksScreen(tasksViewModel) {
+                            navController.navigate(Destination.LOGIN) {
+                                popUpTo(Destination.HOME) { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
                 }
                 composable(Destination.PROFILE) {
                     ProfileScreen(
