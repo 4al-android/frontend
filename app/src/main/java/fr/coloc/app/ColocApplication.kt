@@ -29,6 +29,7 @@ import fr.coloc.app.domain.usecase.JoinColocationUseCase
 import fr.coloc.app.domain.usecase.LoadColocDetailUseCase
 import fr.coloc.app.domain.usecase.ListenChatUseCase
 import fr.coloc.app.domain.usecase.LoadChatUseCase
+import fr.coloc.app.domain.usecase.LoadColocProfileUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
 import fr.coloc.app.domain.usecase.LoadMyHomeUseCase
@@ -84,7 +85,7 @@ class ColocApplication : Application() {
     private val authRepository by lazy {
         AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL, ::pushSubscriptionId)
     }
-    private val colocationRepository by lazy { ColocationRepository(retrofit.create()) }
+    private val colocationRepository by lazy { ColocationRepository(retrofit.create(), retrofit.create()) }
     private val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create()) }
     private val chatRepository by lazy {
         ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events)
@@ -103,6 +104,7 @@ class ColocApplication : Application() {
     internal val joinColocationUseCase by lazy { JoinColocationUseCase(colocationRepository) }
     internal val createColocationUseCase by lazy { CreateColocationUseCase(colocationRepository) }
     internal val saveProfileUseCase by lazy { SaveProfileUseCase(colocationRepository, authRepository) }
+    internal val loadColocProfileUseCase by lazy { LoadColocProfileUseCase(colocationRepository) }
     internal val logoutUseCase by lazy { LogoutUseCase(authRepository) }
 
     // Accueil
