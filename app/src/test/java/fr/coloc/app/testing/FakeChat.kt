@@ -4,6 +4,7 @@ import fr.coloc.app.data.remote.api.ChatApi
 import fr.coloc.app.data.remote.api.ColocationApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.dto.ActiveColocationDto
+import fr.coloc.app.data.remote.dto.ColocationDetailDto
 import fr.coloc.app.data.remote.dto.JoinInput
 import fr.coloc.app.data.remote.dto.MeDto
 import fr.coloc.app.data.remote.dto.MemberDto
@@ -25,6 +26,7 @@ internal class FakeChatMe(var colocation: ActiveColocationDto? = ActiveColocatio
 }
 
 internal class FakeChatColocations : ColocationApi {
+    override suspend fun get(colocationId: String) = ColocationDetailDto(colocationId, "Coloc Voltaire")
     override suspend fun members(colocationId: String) = listOf(MemberDto("u1", "Rémy"), MemberDto("u2", "Léa"))
     override suspend fun create(body: NewColocationInput) = throw UnsupportedOperationException()
     override suspend fun join(code: String, body: JoinInput) = throw UnsupportedOperationException()

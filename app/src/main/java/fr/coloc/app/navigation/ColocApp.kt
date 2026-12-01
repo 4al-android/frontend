@@ -24,6 +24,7 @@ import fr.coloc.app.ui.BottomBar
 import fr.coloc.app.ui.auth.login.LoginScreen
 import fr.coloc.app.ui.auth.register.RegisterScreen
 import fr.coloc.app.ui.chat.ChatScreen
+import fr.coloc.app.ui.colocprofile.ColocProfileScreen
 import fr.coloc.app.ui.courses.CoursesScreen
 import fr.coloc.app.ui.courses.CoursesViewModel
 import fr.coloc.app.ui.expenses.ExpensesScreen
@@ -114,6 +115,7 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                     page {
                         HomeScreen(
                             onFridge = { selectTab(HomeTab.FRIGO) },
+                            onColocProfile = { navController.navigate(Destination.COLOC_PROFILE) },
                             onExpenses = { navController.navigate(Destination.EXPENSES) },
                             onProfile = { navController.navigate(Destination.PROFILE) },
                             onNotifications = { navController.navigate(Destination.NOTIFICATIONS) },
@@ -122,9 +124,9 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                         )
                     }
                 }
-                mapOf(Destination.NEXT_TASK to WidgetKind.NEXT,
-                    Destination.COLOC_PROFILE to WidgetKind.PRESENCE).forEach { (route, kind) ->
-                    composable(route) { page { WidgetPageScreen(kind) } }
+                composable(Destination.NEXT_TASK) { page { WidgetPageScreen(WidgetKind.NEXT) } }
+                composable(Destination.COLOC_PROFILE) {
+                    ColocProfileScreen(onBack = { navController.popBackStack() }, modifier = authPage)
                 }
                 composable(Destination.TASKS) {
                     val tasksViewModel: TasksViewModel = viewModel(factory = TasksViewModel.Factory)
