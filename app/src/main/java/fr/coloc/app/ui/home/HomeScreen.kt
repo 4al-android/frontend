@@ -30,6 +30,7 @@ import fr.coloc.app.ui.theme.colors
 @Composable
 internal fun ColumnScope.HomeScreen(
     onFridge: () -> Unit,
+    onColocProfile: () -> Unit,
     onExpenses: () -> Unit,
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
@@ -38,7 +39,7 @@ internal fun ColumnScope.HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(state, onFridge, onExpenses, onProfile, onNotifications, onChat, onMap, viewModel::onThanks)
+    HomeContent(state, onFridge, onColocProfile, onExpenses, onProfile, onNotifications, onChat, onMap, viewModel::onThanks)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -46,6 +47,7 @@ internal fun ColumnScope.HomeScreen(
 private fun ColumnScope.HomeContent(
     state: HomeUiState,
     onFridge: () -> Unit,
+    onColocProfile: () -> Unit,
     onExpenses: () -> Unit,
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
@@ -68,7 +70,7 @@ private fun ColumnScope.HomeContent(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Shortcut("Carte", R.drawable.fig_pin, primary = true, onClick = onMap)
-        Shortcut("Ma coloc", R.drawable.fig_members)
+        Shortcut("Ma coloc", R.drawable.fig_members, onClick = onColocProfile)
         Shortcut("Dépenses", R.drawable.fig_euro, onClick = onExpenses)
     }
     Section("À surveiller", "Frigo", onFridge)
@@ -103,5 +105,5 @@ private fun ColumnScope.HomeContent(
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {}, {})
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {}, {}, {})
 }
