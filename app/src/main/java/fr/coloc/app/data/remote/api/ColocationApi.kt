@@ -1,11 +1,12 @@
 package fr.coloc.app.data.remote.api
 
+import fr.coloc.app.data.remote.dto.ColocationDetailDto
 import fr.coloc.app.data.remote.dto.CreatedColocation
 import fr.coloc.app.data.remote.dto.JoinInput
 import fr.coloc.app.data.remote.dto.JoinedColocation
+import fr.coloc.app.data.remote.dto.MemberDto
 import fr.coloc.app.data.remote.dto.NewColocationInput
 import fr.coloc.app.data.remote.dto.RoomInput
-import fr.coloc.app.data.remote.dto.MemberDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -18,6 +19,9 @@ internal interface ColocationApi {
 
     @POST("invites/{code}/join")
     suspend fun join(@Path("code") code: String, @Body body: JoinInput): JoinedColocation
+
+    @GET("colocations/{cid}")
+    suspend fun get(@Path("cid") colocationId: String): ColocationDetailDto
 
     @GET("colocations/{cid}/members")
     suspend fun members(@Path("cid") colocationId: String): List<MemberDto>
