@@ -139,6 +139,29 @@ class CoursesApiTest {
         assertEquals(1250, body.getInt("total_cents"))
         assertEquals("a", body.getJSONArray("to_fridge_item_ids").getString(0))
         assertFalse(body.has("store"))
+        assertFalse(body.has("split"))
+    }
+
+    @Test
+    fun personalCheckoutChargesOnlyMeAndStoresItemsInMyName() = runBlocking {
+        login()
+        reply("""{"colocation":{"id":"coloc-1"},"user":{"id":"me-1","first_name":"Rémy"}}""")
+        reply("""{"items":[${item("a")}],"next_cursor":null}""")
+        repository.load()
+        reply("""{"expense":{"id":"e-1","amount_cents":500},"items":[${item("a", "bought")}],"feed_event":{}}""")
+        reply("""{"id":"f-1","product":{"name":"Lait","category":"frais"},"quantity":"1","unit":"piece"}""")
+
+        repository.checkout(listOf("a"), 500, toFridgeIds = listOf("a"), personal = true)
+
+        val sent = requests.toList()
+        val checkout = JSONObject(sent[sent.size - 2].body)
+        assertFalse(checkout.has("to_fridge_item_ids"))
+        val share = checkout.getJSONObject("split").getJSONArray("custom").getJSONObject(0)
+        assertEquals("me-1", share.getString("user_id"))
+        assertEquals(500, share.getInt("share_cents"))
+        val toFridge = sent.last()
+        assertEquals("/api/v1/colocations/coloc-1/shopping/items/a/to-fridge", toFridge.path)
+        assertEquals("me-1", JSONObject(toFridge.body).getString("owner_id"))
     }
 
     @Test

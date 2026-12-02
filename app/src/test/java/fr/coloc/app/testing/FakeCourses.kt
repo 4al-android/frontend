@@ -19,6 +19,7 @@ import fr.coloc.app.data.remote.dto.ShoppingListDto
 import fr.coloc.app.data.remote.dto.ShoppingProductDto
 import fr.coloc.app.data.remote.dto.ShoppingUserDto
 import fr.coloc.app.data.remote.dto.SummaryResponse
+import fr.coloc.app.data.remote.dto.ToFridgeInput
 import fr.coloc.app.data.remote.dto.UserRefDto
 import kotlinx.serialization.json.JsonObject
 import retrofit2.Response
@@ -57,7 +58,7 @@ internal class FakeCoursesApi : CoursesApi {
     }
 
     override suspend fun delete(colocationId: String, id: String): Response<Unit> = TODO()
-    override suspend fun toFridge(colocationId: String, id: String, body: JsonObject) = TODO()
+    override suspend fun toFridge(colocationId: String, id: String, body: ToFridgeInput) = TODO()
     val checkouts = mutableListOf<ShoppingCheckoutInput>()
 
     override suspend fun checkout(colocationId: String, body: ShoppingCheckoutInput): ShoppingCheckoutResult {

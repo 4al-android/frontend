@@ -7,6 +7,7 @@ import fr.coloc.app.data.remote.dto.ShoppingCheckoutResult
 import fr.coloc.app.data.remote.dto.ShoppingCreateInput
 import fr.coloc.app.data.remote.dto.ShoppingItemDto
 import fr.coloc.app.data.remote.dto.ShoppingListDto
+import fr.coloc.app.data.remote.dto.ToFridgeInput
 import kotlinx.serialization.json.JsonObject
 import retrofit2.Response
 import retrofit2.http.Body
@@ -44,7 +45,7 @@ internal interface CoursesApi {
     suspend fun toFridge(
         @Path("cid") colocationId: String,
         @Path("id") id: String,
-        @Body body: JsonObject = JsonObject(emptyMap()),
+        @Body body: ToFridgeInput = ToFridgeInput(),
     ): FridgeItemDto
 
     @GET("products/barcode/{ean}")

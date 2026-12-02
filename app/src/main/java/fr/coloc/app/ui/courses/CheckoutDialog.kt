@@ -32,23 +32,35 @@ import java.util.Locale
 internal fun CheckoutDialog(
     articles: List<ShoppingArticle>,
     estimatedCents: Int,
-    onConfirm: (totalCents: Int, toFridgeIds: List<String>) -> Unit,
+    onConfirm: (totalCents: Int, toFridgeIds: List<String>, personal: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var amount by rememberSaveable { mutableStateOf(if (estimatedCents > 0) formatCents(estimatedCents) else "") }
     var toFridge by remember { mutableStateOf(emptySet<String>()) }
+    var personal by rememberSaveable { mutableStateOf(false) }
     val totalCents = parseCents(amount)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Label("Valider les courses", 21, 800) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Label("Montant du ticket, partagé à parts égales entre les colocs.", 14, 500, colors.muted)
+                Label(
+                    if (personal) "Montant du ticket, à ta charge uniquement."
+                    else "Montant du ticket, partagé à parts égales entre les colocs.",
+                    14, 500, colors.muted,
+                )
                 ColocTextField(
                     amount, { amount = it }, R.drawable.fig_euro,
                     isError = amount.isNotEmpty() && totalCents == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Label("Pour moi", 15, 700)
+                        Label("Pas partagé, rangé à ton nom", 13, 500, colors.muted)
+                    }
+                    ColocSwitch(personal, { personal = it })
+                }
                 Label("Ranger au frigo", 15, 700)
                 articles.forEach { article ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -61,7 +73,7 @@ internal fun CheckoutDialog(
             }
         },
         confirmButton = {
-            TextButton(enabled = totalCents != null, onClick = { totalCents?.let { onConfirm(it, toFridge.toList()) } }) {
+            TextButton(enabled = totalCents != null, onClick = { totalCents?.let { onConfirm(it, toFridge.toList(), personal) } }) {
                 Label("Valider", 14, 700, colors.accentText)
             }
         },
@@ -87,6 +99,6 @@ private fun CheckoutDialogPreview() = ColocTheme {
             ShoppingArticle("1", "Liquide vaisselle", "", "", "Erwan", checked = true, estimatedPriceCents = 210),
             ShoppingArticle("2", "Lait demi-écrémé", "", "", "Léa", checked = true, estimatedPriceCents = 198),
         ),
-        408, { _, _ -> }, {},
+        408, { _, _, _ -> }, {},
     )
 }

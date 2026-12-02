@@ -70,11 +70,11 @@ internal class CoursesViewModel(
         state.update { it.copy(articles = it.articles.map { item -> if (item.id == article.id) item.copy(checked = !item.checked) else item }) }
     }
 
-    fun onCheckout(totalCents: Int, toFridgeIds: List<String>) {
+    fun onCheckout(totalCents: Int, toFridgeIds: List<String>, personal: Boolean = false) {
         val itemIds = state.value.toCheckout.map { it.id }
         if (itemIds.isEmpty() || totalCents <= 0) return
         perform {
-            val paid = checkoutCourses(itemIds, totalCents, toFridgeIds).toSet()
+            val paid = checkoutCourses(itemIds, totalCents, toFridgeIds, personal).toSet()
             state.update { it.copy(articles = it.articles.filterNot { item -> item.id in paid }) }
             loadExpenses().getOrNull()?.let { expenses -> state.update { it.copy(expenses = expenses) } }
         }

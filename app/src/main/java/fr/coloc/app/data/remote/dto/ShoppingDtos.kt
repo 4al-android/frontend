@@ -39,7 +39,17 @@ internal data class ShoppingCheckoutInput(
     val itemIds: List<String>,
     val totalCents: Int,
     val toFridgeItemIds: List<String>? = null,
+    val split: CustomSplitDto? = null,
 )
+
+@Serializable
+internal data class CustomSplitDto(val custom: List<ShareDto>)
+
+@Serializable
+internal data class ShareDto(val userId: String, val shareCents: Int)
+
+@Serializable
+internal data class ToFridgeInput(val ownerId: String? = null)
 
 @Serializable
 internal data class ShoppingCheckoutResult(val expense: CheckoutExpenseDto, val items: List<ShoppingItemDto>)

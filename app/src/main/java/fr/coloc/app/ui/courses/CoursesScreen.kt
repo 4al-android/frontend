@@ -75,7 +75,7 @@ private fun ColumnScope.CoursesContent(
     onScan: () -> Unit,
     onToggle: (ShoppingArticle) -> Unit,
     onCycleSort: () -> Unit,
-    onCheckout: (Int, List<String>) -> Unit,
+    onCheckout: (Int, List<String>, Boolean) -> Unit,
     onRefresh: () -> Unit,
     onExpenses: () -> Unit,
     onLogin: () -> Unit,
@@ -110,8 +110,8 @@ private fun ColumnScope.CoursesContent(
     if (showCheckout) {
         CheckoutDialog(
             state.toCheckout, state.estimatedCheckoutCents,
-            onConfirm = { total, toFridge ->
-                onCheckout(total, toFridge)
+            onConfirm = { total, toFridge, personal ->
+                onCheckout(total, toFridge, personal)
                 showCheckout = false
             },
             onDismiss = { showCheckout = false },
@@ -130,7 +130,7 @@ private val demoArticles = listOf(
 
 @Composable
 private fun ColumnScope.CoursesPreviewContent(state: CoursesUiState) =
-    CoursesContent(state, {}, {}, {}, {}, { _, _ -> }, {}, {}, {})
+    CoursesContent(state, {}, {}, {}, {}, { _, _, _ -> }, {}, {}, {})
 
 @PagePreviews
 @Composable

@@ -16,6 +16,7 @@ internal class AddScannedArticleUseCase(private val courses: CoursesRepository) 
 }
 
 internal class CheckoutCoursesUseCase(private val courses: CoursesRepository) {
-    suspend operator fun invoke(itemIds: List<String>, totalCents: Int, toFridgeIds: List<String>): List<String> =
-        courses.checkout(itemIds, totalCents, toFridgeIds)
+    suspend operator fun invoke(
+        itemIds: List<String>, totalCents: Int, toFridgeIds: List<String>, personal: Boolean = false,
+    ): List<String> = courses.checkout(itemIds, totalCents, toFridgeIds, personal)
 }
