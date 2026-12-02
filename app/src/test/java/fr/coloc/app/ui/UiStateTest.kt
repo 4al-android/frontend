@@ -11,6 +11,7 @@ import fr.coloc.app.ui.home.homeUiState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
 
 class UiStateTest {
     @Test
@@ -39,11 +40,13 @@ class UiStateTest {
 
     @Test
     fun homeDerivesTasksAndFridgeAlerts() {
-        val state = homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts)
+        val state = homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts, LocalDate.of(2026, 12, 2))
         assertEquals(7, state.tasksDone)
         assertEquals(10, state.tasksTotal)
         assertEquals(0.7f, state.progress)
         assertEquals("Lait demi-écrémé", state.expiring?.name)
         assertEquals("Œufs", state.lowStock?.name)
+        assertEquals("MER. 2 DÉCEMBRE", state.dateLabel)
+        assertEquals(49, state.weekNumber)
     }
 }
