@@ -36,3 +36,12 @@ class CoursesUiStateTest {
         assertEquals(3, CoursesUiState(articles).toBuyCount)
     }
 }
+
+class ArticleSubtitleTest {
+    @Test
+    fun `affiche l'auteur et le prix estimé s'il est connu`() {
+        val article = ShoppingArticle("1", "Riz", "", "", "Léa", estimatedPriceCents = 249)
+        assertEquals("Ajouté par Léa · ~2,49 €", articleSubtitle(article))
+        assertEquals("Ajouté par Léa", articleSubtitle(article.copy(estimatedPriceCents = null)))
+    }
+}
