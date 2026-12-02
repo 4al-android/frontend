@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
+import fr.coloc.app.data.repository.Debt
 import fr.coloc.app.data.repository.ExpensesData
 import fr.coloc.app.data.repository.MemberBalance
 import fr.coloc.app.ui.ComponentPreviews
@@ -62,7 +64,16 @@ internal fun SharedExpensesCard(expenses: ExpensesData, onBalance: () -> Unit, m
             }
             PaidBar(expenses.members)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row {
+                    Spacer(Modifier.weight(1f))
+                    Caption("PAYÉ")
+                    Box(Modifier.width(92.dp), contentAlignment = Alignment.CenterEnd) { Caption("SOLDE") }
+                }
                 expenses.members.forEach { MemberRow(it) }
+            }
+            val myId = expenses.members.firstOrNull { it.isMe }?.id
+            expenses.debts.sortedByDescending { it.involvesMe }.forEach { debt ->
+                Label(debtLabel(debt, myId), 14, 700, if (debt.involvesMe) colors.text else colors.muted)
             }
             val shape = RoundedCornerShape(26.dp)
             Row(
@@ -76,6 +87,12 @@ internal fun SharedExpensesCard(expenses: ExpensesData, onBalance: () -> Unit, m
             }
         }
     }
+}
+
+internal fun debtLabel(debt: Debt, myId: String?): String = when (myId) {
+    debt.toId -> "${debt.from} te doit ${debt.amount.euros()}"
+    debt.fromId -> "Tu dois ${debt.amount.euros()} à ${debt.to}"
+    else -> "${debt.from} doit ${debt.amount.euros()} à ${debt.to}"
 }
 
 @Composable
@@ -110,7 +127,11 @@ internal val demoExpenses = ExpensesData(
         MemberBalance("3", "Erwan", -9.30, false, 37.30),
         MemberBalance("4", "Léa", -16.80, false, 29.80),
     ),
-    debts = emptyList(),
+    debts = listOf(
+        Debt("Léa", "Racim", 16.80, "4", "1"),
+        Debt("Erwan", "Racim", 3.70, "3", "1"),
+        Debt("Erwan", "Rémy", 5.60, "3", "2", involvesMe = true),
+    ),
 )
 
 @ComponentPreviews

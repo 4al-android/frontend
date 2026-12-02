@@ -1,6 +1,7 @@
 package fr.coloc.app.ui.courses
 
 import fr.coloc.app.data.model.ShoppingArticle
+import fr.coloc.app.data.repository.Debt
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -50,5 +51,16 @@ class ArticleSubtitleTest {
         val article = ShoppingArticle("1", "Riz", "", "", "Léa", estimatedPriceCents = 249)
         assertEquals("Ajouté par Léa · ~2,49 €", articleSubtitle(article))
         assertEquals("Ajouté par Léa", articleSubtitle(article.copy(estimatedPriceCents = null)))
+    }
+}
+
+class DebtLabelTest {
+    private val debt = Debt("Rémy", "Léa", 2.5, "u2", "u1")
+
+    @Test
+    fun `formule le remboursement selon le point de vue`() {
+        assertEquals("Rémy te doit 2,50 €", debtLabel(debt, "u1"))
+        assertEquals("Tu dois 2,50 € à Léa", debtLabel(debt, "u2"))
+        assertEquals("Rémy doit 2,50 € à Léa", debtLabel(debt, "u3"))
     }
 }
