@@ -32,6 +32,13 @@ class CoursesUiStateTest {
     }
 
     @Test
+    fun `estime le ticket à partir des articles cochés`() {
+        val state = CoursesUiState(articles + article("5", "Café", 380, checked = true))
+        assertEquals(listOf("2", "5"), state.toCheckout.map { it.id })
+        assertEquals(380, state.estimatedCheckoutCents)
+    }
+
+    @Test
     fun `compte les articles à acheter`() {
         assertEquals(3, CoursesUiState(articles).toBuyCount)
     }

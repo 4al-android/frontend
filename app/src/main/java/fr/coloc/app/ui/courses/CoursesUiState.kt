@@ -22,6 +22,8 @@ internal data class CoursesUiState(
 ) {
     val toBuyCount: Int get() = articles.count { !it.checked }
     val sortedArticles: List<ShoppingArticle> get() = sortedArticles(articles, sort)
+    val toCheckout: List<ShoppingArticle> get() = articles.filter { it.checked }
+    val estimatedCheckoutCents: Int get() = toCheckout.sumOf { it.estimatedPriceCents ?: 0 }
 }
 
 internal fun sortedArticles(articles: List<ShoppingArticle>, sort: CoursesSort): List<ShoppingArticle> {

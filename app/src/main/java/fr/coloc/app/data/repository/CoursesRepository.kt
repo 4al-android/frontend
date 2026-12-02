@@ -7,7 +7,6 @@ import fr.coloc.app.data.remote.api.CoursesApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
 import fr.coloc.app.data.remote.dto.ShoppingCheckoutInput
-import fr.coloc.app.data.remote.dto.ShoppingCheckoutResult
 import fr.coloc.app.data.remote.dto.ShoppingCreateInput
 import java.io.IOException
 
@@ -25,7 +24,7 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
         do {
             val page = apiCall { api.list(checkNotNull(colocationId), cursor = cursor) }.getOrThrow()
             for (item in page.items) {
-                if (item.status != "cancelled") articles += shoppingArticle(item)
+                if (item.status != "cancelled" && item.expenseId == null) articles += shoppingArticle(item)
             }
             cursor = page.nextCursor?.takeIf { it.isNotBlank() }
             if (cursor != null && !cursors.add(cursor)) throw IOException("Pagination du serveur invalide.")
@@ -65,6 +64,8 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
         apiCall { api.toFridge(checkNotNull(colocationId), id) }.getOrThrow()
     }
 
-    suspend fun checkout(store: String? = null, totalCents: Long = 0, itemIds: List<String> = emptyList()): ShoppingCheckoutResult =
-        apiCall { api.checkout(checkNotNull(colocationId), ShoppingCheckoutInput(store, totalCents, itemIds)) }.getOrThrow()
+    suspend fun checkout(itemIds: List<String>, totalCents: Int, toFridgeIds: List<String> = emptyList()): List<String> =
+        apiCall {
+            api.checkout(checkNotNull(colocationId), ShoppingCheckoutInput(itemIds, totalCents, toFridgeIds.ifEmpty { null }))
+        }.getOrThrow().items.map { it.id }
 }

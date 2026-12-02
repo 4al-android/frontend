@@ -10,6 +10,7 @@ import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
 import fr.coloc.app.domain.usecase.AddScannedArticleUseCase
+import fr.coloc.app.domain.usecase.CheckoutCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
 import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
@@ -28,6 +29,7 @@ internal class CoursesViewModel(
     private val addArticle: AddCourseArticleUseCase,
     private val addScannedArticle: AddScannedArticleUseCase,
     private val toggleArticle: ToggleCourseArticleUseCase,
+    private val checkoutCourses: CheckoutCoursesUseCase,
 ) : ViewModel() {
     private val state = MutableStateFlow(CoursesUiState())
     val uiState = state.asStateFlow()
@@ -65,6 +67,16 @@ internal class CoursesViewModel(
         state.update { it.copy(articles = it.articles.map { item -> if (item.id == updated.id) updated else item }) }
     }
 
+    fun onCheckout(totalCents: Int, toFridgeIds: List<String>) {
+        val itemIds = state.value.toCheckout.map { it.id }
+        if (itemIds.isEmpty() || totalCents <= 0) return
+        perform {
+            val paid = checkoutCourses(itemIds, totalCents, toFridgeIds).toSet()
+            state.update { it.copy(articles = it.articles.filterNot { item -> item.id in paid }) }
+            loadExpenses().getOrNull()?.let { expenses -> state.update { it.copy(expenses = expenses) } }
+        }
+    }
+
     fun onCycleSort() {
         val entries = CoursesSort.entries
         state.update { it.copy(sort = entries[(it.sort.ordinal + 1) % entries.size]) }
@@ -98,6 +110,7 @@ internal class CoursesViewModel(
                     app.addCourseArticleUseCase,
                     app.addScannedArticleUseCase,
                     app.toggleCourseArticleUseCase,
+                    app.checkoutCoursesUseCase,
                 )
             }
         }

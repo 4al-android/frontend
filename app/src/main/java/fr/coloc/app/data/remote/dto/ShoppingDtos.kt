@@ -14,6 +14,7 @@ internal data class ShoppingItemDto(
     val addedBy: ShoppingUserDto,
     val status: String,
     val estimatedPriceCents: Int? = null,
+    val expenseId: String? = null,
 )
 
 @Serializable
@@ -35,16 +36,16 @@ internal data class ProductDto(val id: String, val name: String, val defaultUnit
 
 @Serializable
 internal data class ShoppingCheckoutInput(
-    val store: String? = null,
-    val totalCents: Long = 0,
-    val itemIds: List<String> = emptyList(),
+    val itemIds: List<String>,
+    val totalCents: Int,
+    val toFridgeItemIds: List<String>? = null,
 )
 
 @Serializable
-internal data class ShoppingCheckoutResult(
-    val expenseId: String? = null,
-    val fridgeItemsCount: Int = 0,
-)
+internal data class ShoppingCheckoutResult(val expense: CheckoutExpenseDto, val items: List<ShoppingItemDto>)
+
+@Serializable
+internal data class CheckoutExpenseDto(val id: String, val amountCents: Int)
 
 @Serializable
 internal data class MeDto(val colocation: ActiveColocationDto? = null, val user: UserRefDto? = null)

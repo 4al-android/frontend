@@ -25,6 +25,7 @@ import fr.coloc.app.data.repository.WidgetsRepository
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
 import fr.coloc.app.domain.usecase.AddFridgeProductUseCase
 import fr.coloc.app.domain.usecase.AddScannedArticleUseCase
+import fr.coloc.app.domain.usecase.CheckoutCoursesUseCase
 import fr.coloc.app.domain.usecase.CompleteTaskUseCase
 import fr.coloc.app.domain.usecase.CreateColocationUseCase
 import fr.coloc.app.domain.usecase.CreateTaskUseCase
@@ -137,6 +138,7 @@ class ColocApplication : Application() {
     internal val addCourseArticleUseCase by lazy { AddCourseArticleUseCase(coursesRepository) }
     internal val addScannedArticleUseCase by lazy { AddScannedArticleUseCase(coursesRepository) }
     internal val toggleCourseArticleUseCase by lazy { ToggleCourseArticleUseCase(coursesRepository) }
+    internal val checkoutCoursesUseCase by lazy { CheckoutCoursesUseCase(coursesRepository) }
 
     // Tâches
     internal val loadTasksBoardUseCase by lazy { LoadTasksBoardUseCase(tasksRepository) }

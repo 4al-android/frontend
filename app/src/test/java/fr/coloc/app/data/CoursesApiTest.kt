@@ -53,7 +53,7 @@ class CoursesApiTest {
     fun loadsEveryPageAndKeepsServerIdentityAndStatus() = runBlocking {
         login()
         reply("""{"colocation":{"id":"coloc-1"}}""")
-        reply("""{"items":[${item("a")},${item("cancelled", "cancelled")}],"next_cursor":"next+/="}""")
+        reply("""{"items":[${item("a")},${item("cancelled", "cancelled")},${item("paid", "bought", "e-1")}],"next_cursor":"next+/="}""")
         reply("""{"items":[${item("b", "bought")}],"next_cursor":null}""")
 
         val articles = repository.load()
@@ -123,6 +123,23 @@ class CoursesApiTest {
             assertTrue(error.message.contains("0000000000000"))
         }
         assertEquals(3, requests.size)
+    }
+
+    @Test
+    fun checksOutBoughtItemsAsOneExpense() = runBlocking {
+        loadOne()
+        reply("""{"expense":{"id":"e-1","amount_cents":1250},"items":[${item("a", "bought")}],"feed_event":{}}""")
+
+        val paid = repository.checkout(listOf("a"), 1250, toFridgeIds = listOf("a"))
+
+        assertEquals(listOf("a"), paid)
+        val request = requests.last()
+        assertEquals("/api/v1/colocations/coloc-1/shopping/checkout", request.path)
+        val body = JSONObject(request.body)
+        assertEquals("a", body.getJSONArray("item_ids").getString(0))
+        assertEquals(1250, body.getInt("total_cents"))
+        assertEquals("a", body.getJSONArray("to_fridge_item_ids").getString(0))
+        assertFalse(body.has("store"))
     }
 
     @Test
@@ -206,9 +223,9 @@ class CoursesApiTest {
 
     private fun reply(body: String) = replies.add(Reply(200, body))
 
-    private fun item(id: String, status: String = "to_buy") = """
+    private fun item(id: String, status: String = "to_buy", expenseId: String? = null) = """
         {"id":"$id","product":{"name":"Lait","category":"frais"},"quantity":"1.5",
         "unit":"l","added_by":{"id":"user-1","first_name":"Camille"},"status":"$status",
-        "estimated_price_cents":249}
+        "estimated_price_cents":249,"expense_id":${expenseId?.let { "\"$it\"" } ?: "null"}}
     """.trimIndent()
 }

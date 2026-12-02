@@ -4,6 +4,7 @@ import fr.coloc.app.data.repository.CoursesRepository
 import fr.coloc.app.data.repository.ExpenseRepository
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
 import fr.coloc.app.domain.usecase.AddScannedArticleUseCase
+import fr.coloc.app.domain.usecase.CheckoutCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
 import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
@@ -36,6 +37,7 @@ class CoursesViewModelTest {
             AddCourseArticleUseCase(coursesRepository),
             AddScannedArticleUseCase(coursesRepository),
             ToggleCourseArticleUseCase(coursesRepository),
+            CheckoutCoursesUseCase(coursesRepository),
         )
     }
 
@@ -92,6 +94,33 @@ class CoursesViewModelTest {
         assertEquals(2, vm.uiState.value.articles.size)
         assertTrue(vm.uiState.value.error!!.contains("0000000000000"))
         assertFalse(vm.uiState.value.sessionExpired)
+    }
+
+    @Test
+    fun `valide les articles cochés en une dépense et recharge les soldes`() {
+        val vm = viewModel()
+        vm.onToggle(vm.uiState.value.articles.first())
+        assertEquals(listOf("a"), vm.uiState.value.toCheckout.map { it.id })
+
+        expenses.members = expenses.members.map { it.copy(paidCents = it.paidCents + 1250) }
+        vm.onCheckout(1250, toFridgeIds = listOf("a"))
+
+        val checkout = courses.checkouts.single()
+        assertEquals(listOf("a"), checkout.itemIds)
+        assertEquals(1250, checkout.totalCents)
+        assertEquals(listOf("a"), checkout.toFridgeItemIds)
+        assertEquals(listOf("b"), vm.uiState.value.articles.map { it.id })
+        assertEquals(144.30, vm.uiState.value.expenses!!.total, 0.001)
+        assertNull(vm.uiState.value.error)
+    }
+
+    @Test
+    fun `ne valide rien sans article coché ou sans montant`() {
+        val vm = viewModel()
+        vm.onCheckout(1250, emptyList())
+        vm.onToggle(vm.uiState.value.articles.first())
+        vm.onCheckout(0, emptyList())
+        assertTrue(courses.checkouts.isEmpty())
     }
 
     @Test

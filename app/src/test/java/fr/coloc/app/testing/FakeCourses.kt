@@ -5,12 +5,14 @@ import fr.coloc.app.data.remote.api.ExpenseApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.dto.ActiveColocationDto
 import fr.coloc.app.data.remote.dto.BalancesResponse
+import fr.coloc.app.data.remote.dto.CheckoutExpenseDto
 import fr.coloc.app.data.remote.dto.MeDto
 import fr.coloc.app.data.remote.dto.MemberSummaryDto
 import fr.coloc.app.data.remote.dto.ProductDto
 import fr.coloc.app.data.remote.dto.SettingsInput
 import fr.coloc.app.data.remote.dto.SettleInput
 import fr.coloc.app.data.remote.dto.ShoppingCheckoutInput
+import fr.coloc.app.data.remote.dto.ShoppingCheckoutResult
 import fr.coloc.app.data.remote.dto.ShoppingCreateInput
 import fr.coloc.app.data.remote.dto.ShoppingItemDto
 import fr.coloc.app.data.remote.dto.ShoppingListDto
@@ -56,7 +58,14 @@ internal class FakeCoursesApi : CoursesApi {
 
     override suspend fun delete(colocationId: String, id: String): Response<Unit> = TODO()
     override suspend fun toFridge(colocationId: String, id: String, body: JsonObject) = TODO()
-    override suspend fun checkout(colocationId: String, body: ShoppingCheckoutInput) = TODO()
+    val checkouts = mutableListOf<ShoppingCheckoutInput>()
+
+    override suspend fun checkout(colocationId: String, body: ShoppingCheckoutInput): ShoppingCheckoutResult {
+        checkouts += body
+        val paid = items.filter { it.id in body.itemIds }.map { it.copy(expenseId = "e1") }
+        items.replaceAll { item -> paid.firstOrNull { it.id == item.id } ?: item }
+        return ShoppingCheckoutResult(CheckoutExpenseDto("e1", body.totalCents), paid)
+    }
 }
 
 internal class FakeExpenseApi : ExpenseApi {
