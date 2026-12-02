@@ -24,7 +24,7 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
         do {
             val page = apiCall { api.list(checkNotNull(colocationId), cursor = cursor) }.getOrThrow()
             for (item in page.items) {
-                if (item.status != "cancelled" && item.expenseId == null) articles += shoppingArticle(item)
+                if (item.status == "to_buy") articles += shoppingArticle(item)
             }
             cursor = page.nextCursor?.takeIf { it.isNotBlank() }
             if (cursor != null && !cursors.add(cursor)) throw IOException("Pagination du serveur invalide.")

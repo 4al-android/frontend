@@ -61,6 +61,9 @@ internal class FakeCoursesApi : CoursesApi {
     val checkouts = mutableListOf<ShoppingCheckoutInput>()
 
     override suspend fun checkout(colocationId: String, body: ShoppingCheckoutInput): ShoppingCheckoutResult {
+        if (items.any { it.id in body.itemIds && it.status != "to_buy" }) {
+            throw httpError(409, "item_not_to_buy", "only items still to buy can be checked out")
+        }
         checkouts += body
         val paid = items.filter { it.id in body.itemIds }.map { it.copy(expenseId = "e1") }
         items.replaceAll { item -> paid.firstOrNull { it.id == item.id } ?: item }

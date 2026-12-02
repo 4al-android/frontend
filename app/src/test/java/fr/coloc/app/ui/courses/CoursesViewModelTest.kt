@@ -7,7 +7,6 @@ import fr.coloc.app.domain.usecase.AddScannedArticleUseCase
 import fr.coloc.app.domain.usecase.CheckoutCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
-import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
 import fr.coloc.app.testing.ColocMeApi
 import fr.coloc.app.testing.FakeCoursesApi
 import fr.coloc.app.testing.FakeExpenseApi
@@ -36,7 +35,6 @@ class CoursesViewModelTest {
             LoadExpensesUseCase(ExpenseRepository(expenses, ColocMeApi())),
             AddCourseArticleUseCase(coursesRepository),
             AddScannedArticleUseCase(coursesRepository),
-            ToggleCourseArticleUseCase(coursesRepository),
             CheckoutCoursesUseCase(coursesRepository),
         )
     }

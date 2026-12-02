@@ -50,11 +50,11 @@ class CoursesApiTest {
     fun stopServer() = server.stop(0)
 
     @Test
-    fun loadsEveryPageAndKeepsServerIdentityAndStatus() = runBlocking {
+    fun loadsEveryPageAndKeepsOnlyItemsToBuy() = runBlocking {
         login()
         reply("""{"colocation":{"id":"coloc-1"}}""")
-        reply("""{"items":[${item("a")},${item("cancelled", "cancelled")},${item("paid", "bought", "e-1")}],"next_cursor":"next+/="}""")
-        reply("""{"items":[${item("b", "bought")}],"next_cursor":null}""")
+        reply("""{"items":[${item("a")},${item("cancelled", "cancelled")},${item("paid", "bought", "e-1")},${item("bought", "bought")}],"next_cursor":"next+/="}""")
+        reply("""{"items":[${item("b")}],"next_cursor":null}""")
 
         val articles = repository.load()
 
@@ -65,7 +65,6 @@ class CoursesApiTest {
         assertEquals("Camille", articles.first().addedBy)
         assertEquals(249, articles.first().estimatedPriceCents)
         assertFalse(articles.first().checked)
-        assertTrue(articles.last().checked)
         val calls = requests.toList()
         assertEquals("/api/v1/colocations/coloc-1/shopping/items?limit=100&cursor=next%2B%2F%3D", calls.last().path)
         assertEquals("Bearer access", calls.last().authorization)

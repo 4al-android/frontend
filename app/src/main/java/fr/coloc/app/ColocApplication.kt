@@ -64,7 +64,6 @@ import fr.coloc.app.domain.usecase.SendChatMessageUseCase
 import fr.coloc.app.domain.usecase.SendTypingUseCase
 import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
-import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
 import fr.coloc.app.domain.usecase.ToggleThanksUseCase
 import fr.coloc.app.domain.usecase.UndoTaskUseCase
 import fr.coloc.app.widget.WidgetRefreshService
@@ -137,7 +136,6 @@ class ColocApplication : Application() {
     internal val loadCoursesUseCase by lazy { LoadCoursesUseCase(coursesRepository) }
     internal val addCourseArticleUseCase by lazy { AddCourseArticleUseCase(coursesRepository) }
     internal val addScannedArticleUseCase by lazy { AddScannedArticleUseCase(coursesRepository) }
-    internal val toggleCourseArticleUseCase by lazy { ToggleCourseArticleUseCase(coursesRepository) }
     internal val checkoutCoursesUseCase by lazy { CheckoutCoursesUseCase(coursesRepository) }
 
     // Tâches

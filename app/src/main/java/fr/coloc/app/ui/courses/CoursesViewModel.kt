@@ -13,7 +13,6 @@ import fr.coloc.app.domain.usecase.AddScannedArticleUseCase
 import fr.coloc.app.domain.usecase.CheckoutCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
-import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -28,7 +27,6 @@ internal class CoursesViewModel(
     private val loadExpenses: LoadExpensesUseCase,
     private val addArticle: AddCourseArticleUseCase,
     private val addScannedArticle: AddScannedArticleUseCase,
-    private val toggleArticle: ToggleCourseArticleUseCase,
     private val checkoutCourses: CheckoutCoursesUseCase,
 ) : ViewModel() {
     private val state = MutableStateFlow(CoursesUiState())
@@ -62,9 +60,8 @@ internal class CoursesViewModel(
         state.update { it.copy(articles = it.articles.filterNot { item -> item.id == article.id } + article) }
     }
 
-    fun onToggle(article: ShoppingArticle) = perform {
-        val updated = toggleArticle(article)
-        state.update { it.copy(articles = it.articles.map { item -> if (item.id == updated.id) updated else item }) }
+    fun onToggle(article: ShoppingArticle) {
+        state.update { it.copy(articles = it.articles.map { item -> if (item.id == article.id) item.copy(checked = !item.checked) else item }) }
     }
 
     fun onCheckout(totalCents: Int, toFridgeIds: List<String>) {
@@ -109,7 +106,6 @@ internal class CoursesViewModel(
                     app.loadExpensesUseCase,
                     app.addCourseArticleUseCase,
                     app.addScannedArticleUseCase,
-                    app.toggleCourseArticleUseCase,
                     app.checkoutCoursesUseCase,
                 )
             }
