@@ -1,16 +1,28 @@
 package fr.coloc.app.ui.courses
 
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -24,6 +36,7 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.LoadingIndicator
 import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.Section
+import fr.coloc.app.ui.theme.colors
 
 @Composable
 internal fun ColumnScope.CoursesScreen(viewModel: CoursesViewModel, onExpenses: () -> Unit, onLogin: () -> Unit) {
@@ -35,6 +48,7 @@ internal fun ColumnScope.CoursesScreen(viewModel: CoursesViewModel, onExpenses: 
         onScan = { scanBarcode(context, viewModel::onScanned) },
         onToggle = viewModel::onToggle,
         onCycleSort = viewModel::onCycleSort,
+        onCheckout = viewModel::onCheckout,
         onRefresh = viewModel::refresh,
         onExpenses = onExpenses,
         onLogin = onLogin,
@@ -56,6 +70,7 @@ private fun ColumnScope.CoursesContent(
     onScan: () -> Unit,
     onToggle: (ShoppingArticle) -> Unit,
     onCycleSort: () -> Unit,
+    onCheckout: (Int, List<String>) -> Unit,
     onRefresh: () -> Unit,
     onExpenses: () -> Unit,
     onLogin: () -> Unit,
@@ -79,6 +94,24 @@ private fun ColumnScope.CoursesContent(
     state.expenses?.let { SharedExpensesCard(it, onExpenses) }
     Section("À acheter · ${state.toBuyCount}", "Trier · ${state.sort.label}", onCycleSort)
     ShoppingListCard(state.sortedArticles, onToggle, enabled = !state.busy)
+    if (state.toCheckout.isEmpty()) return
+    var showCheckout by rememberSaveable { mutableStateOf(false) }
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier.fillMaxWidth().height(56.dp).clip(shape).background(colors.accent)
+            .clickable(enabled = !state.busy, role = Role.Button) { showCheckout = true },
+        contentAlignment = Alignment.Center,
+    ) { Label("Valider les courses (${state.toCheckout.size})", 16, 700, Color.White) }
+    if (showCheckout) {
+        CheckoutDialog(
+            state.toCheckout, state.estimatedCheckoutCents,
+            onConfirm = { total, toFridge ->
+                onCheckout(total, toFridge)
+                showCheckout = false
+            },
+            onDismiss = { showCheckout = false },
+        )
+    }
 }
 
 private val demoArticles = listOf(
@@ -92,7 +125,7 @@ private val demoArticles = listOf(
 
 @Composable
 private fun ColumnScope.CoursesPreviewContent(state: CoursesUiState) =
-    CoursesContent(state, {}, {}, {}, {}, {}, {}, {})
+    CoursesContent(state, {}, {}, {}, {}, { _, _ -> }, {}, {}, {})
 
 @PagePreviews
 @Composable
