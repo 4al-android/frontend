@@ -28,11 +28,11 @@ internal class FridgeViewModel(
     private val controls = MutableStateFlow(FridgeControls())
 
     val uiState: StateFlow<FridgeUiState> = combine(observeFridge.products, controls) { products, controls ->
-        fridgeUiState(products, controls, observeFridge.currentUser)
+        fridgeUiState(products, controls)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        fridgeUiState(observeFridge.products.value, controls.value, observeFridge.currentUser),
+        fridgeUiState(observeFridge.products.value, controls.value),
     )
 
     init {
@@ -61,9 +61,9 @@ internal class FridgeViewModel(
         }
     }
 
-    fun onAdd(name: String) {
+    fun onAdd(name: String, mine: Boolean) {
         viewModelScope.launch {
-            addProduct(name)
+            addProduct(name, mine)
         }
     }
 

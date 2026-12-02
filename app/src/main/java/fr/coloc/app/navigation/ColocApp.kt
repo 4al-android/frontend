@@ -196,8 +196,8 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
         if (addProduct) {
             AddProductDialog(
                 onDismiss = { addProduct = false },
-                onAdd = { name ->
-                    fridgeViewModel.onAdd(name)
+                onAdd = { name, mine ->
+                    fridgeViewModel.onAdd(name, mine)
                     selectTab(HomeTab.FRIGO)
                     addProduct = false
                 },

@@ -3,7 +3,6 @@ package fr.coloc.app.data.repository
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Category
-import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Product
 import fr.coloc.app.data.remote.api.FridgeApi
 import fr.coloc.app.data.remote.api.MeApi
@@ -26,12 +25,15 @@ internal class FridgeRepository(
     private val _products = MutableStateFlow(initial)
     val products: StateFlow<List<Product>> = _products.asStateFlow()
     private var colocationId: String? = null
+    private var myId: String? = null
 
     suspend fun load(): List<Product> {
         if (tokens?.isLoggedIn == true && api != null && me != null) {
-            val colocation = apiCall { me.getMe() }.getOrNull()?.colocation
+            val profile = apiCall { me.getMe() }.getOrNull()
+            val colocation = profile?.colocation
             if (colocation != null) {
                 colocationId = colocation.id
+                myId = profile.user?.id
                 val items = mutableListOf<FridgeItemDto>()
                 var cursor: String? = null
                 do {
@@ -39,7 +41,7 @@ internal class FridgeRepository(
                     items.addAll(page.items.filter { it.consumedAt == null })
                     cursor = page.nextCursor?.takeIf { it.isNotBlank() }
                 } while (cursor != null)
-                val mapped = items.map(::productFromDto)
+                val mapped = items.map { productFromDto(it, myId) }
                 _products.value = mapped
                 return mapped
             }
@@ -69,7 +71,7 @@ internal class FridgeRepository(
 
     suspend fun setQuantity(id: Int, quantity: Int) = setQuantity(id.toString(), quantity)
 
-    suspend fun add(name: String, category: Category = Category.Pantry) {
+    suspend fun add(name: String, category: Category = Category.Pantry, mine: Boolean = false) {
         require(name.isNotBlank())
         val cid = colocationId
         if (tokens?.isLoggedIn == true && api != null && cid != null) {
@@ -85,18 +87,19 @@ internal class FridgeRepository(
                         product = NewProductInputDto(name = name.trim(), category = catStr),
                         quantity = "1",
                         unit = "piece",
+                        ownerId = if (mine) myId else null,
                     ),
                 )
             }.getOrNull()
             if (res != null) {
-                val newProd = productFromDto(res)
+                val newProd = productFromDto(res, myId)
                 _products.update { listOf(newProd) + it.filterNot { p -> p.id == newProd.id } }
                 return
             }
         }
         _products.update { products ->
             val nextId = (products.mapNotNull { it.id.toIntOrNull() }.maxOrNull() ?: 0) + 1
-            listOf(Product(nextId.toString(), name, category)) + products
+            listOf(Product(nextId.toString(), name, category, mine = mine)) + products
         }
     }
 
@@ -124,15 +127,12 @@ internal class FridgeRepository(
     }
 }
 
-internal fun productFromDto(item: FridgeItemDto): Product {
+internal fun productFromDto(item: FridgeItemDto, myId: String? = null): Product {
     val category = when (item.product.category.lowercase()) {
         "frais" -> Category.Fresh
         "epicerie", "épicerie" -> Category.Pantry
         "surgeles", "surgelés" -> Category.Frozen
         else -> Category.Pantry
-    }
-    val owner = item.owner?.let { ownerDto ->
-        Owner.entries.find { it.label.equals(ownerDto.firstName, ignoreCase = true) }
     }
     val qty = item.quantity.toDoubleOrNull()?.toInt() ?: 1
     val unit = when (item.unit) {
@@ -145,7 +145,8 @@ internal fun productFromDto(item: FridgeItemDto): Product {
         name = item.product.name,
         category = category,
         quantity = qty,
-        owner = owner,
+        owner = item.owner?.firstName,
+        mine = myId != null && item.owner?.id == myId,
         expiresIn = item.daysLeft,
         unit = unit,
         lowStockThreshold = if (item.lowStock) qty else 0,

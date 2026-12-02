@@ -15,7 +15,7 @@ import org.junit.Test
 class UiStateTest {
     @Test
     fun fridgeSummaryMatchesDemo() {
-        val state = fridgeUiState(demoProducts, FridgeControls(), Owner.Remy)
+        val state = fridgeUiState(demoProducts, FridgeControls())
         assertEquals(24, state.active.size)
         assertEquals(3, state.alerts)
         assertEquals(2, state.lowStock)
@@ -25,13 +25,15 @@ class UiStateTest {
 
     @Test
     fun fridgeFiltersSearchAndSort() {
-        val mine = fridgeUiState(demoProducts, FridgeControls(filter = Filter.Mine), Owner.Remy)
-        assertTrue(mine.inventory.all { it.owner == Owner.Remy })
-        val search = fridgeUiState(demoProducts, FridgeControls(query = " pois "), Owner.Remy)
+        val mine = fridgeUiState(demoProducts, FridgeControls(filter = Filter.Mine))
+        assertEquals(listOf("Pommes", "Fromage frais", "Myrtilles"), mine.inventory.map { it.name })
+        val shared = fridgeUiState(demoProducts, FridgeControls(filter = Filter.Shared))
+        assertTrue(shared.inventory.all { it.owner == null && !it.mine })
+        val search = fridgeUiState(demoProducts, FridgeControls(query = " pois "))
         assertEquals(listOf("Pois chiches", "Petits pois"), search.inventory.map { it.name })
-        val sorted = fridgeUiState(demoProducts, FridgeControls(sorted = true), Owner.Remy)
+        val sorted = fridgeUiState(demoProducts, FridgeControls(sorted = true))
         assertEquals(sorted.inventory.sortedBy { it.name }, sorted.inventory)
-        val empty = fridgeUiState(demoProducts.map { it.copy(quantity = 0) }, FridgeControls(), Owner.Remy)
+        val empty = fridgeUiState(demoProducts.map { it.copy(quantity = 0) }, FridgeControls())
         assertTrue(empty.inventory.isEmpty())
     }
 

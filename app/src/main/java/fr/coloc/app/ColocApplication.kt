@@ -123,7 +123,7 @@ class ColocApplication : Application() {
     internal val toggleThanksUseCase by lazy { ToggleThanksUseCase(colocRepository) }
 
     // Frigo
-    internal val observeFridgeUseCase by lazy { ObserveFridgeUseCase(fridgeRepository) { colocRepository.currentUser } }
+    internal val observeFridgeUseCase by lazy { ObserveFridgeUseCase(fridgeRepository) }
     internal val refreshFridgeUseCase by lazy { RefreshFridgeUseCase(fridgeRepository) }
     internal val setProductQuantityUseCase by lazy { SetProductQuantityUseCase(fridgeRepository) }
     internal val addFridgeProductUseCase by lazy { AddFridgeProductUseCase(fridgeRepository) }

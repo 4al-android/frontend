@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.coloc.app.R
 import fr.coloc.app.data.local.demoProducts
-import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Product
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
@@ -106,18 +105,18 @@ private fun ColumnScope.FridgeContent(
 @PagePreviews
 @Composable
 private fun FridgePreview() = PreviewPage {
-    FridgeContent(fridgeUiState(demoProducts, FridgeControls(), Owner.Remy), {}, {}, {}, {}, { _, _ -> })
+    FridgeContent(fridgeUiState(demoProducts, FridgeControls()), {}, {}, {}, {}, { _, _ -> })
 }
 
 @Preview(name = "Recherche et filtre « À moi »", widthDp = 393, heightDp = 1000)
 @Composable
 private fun FridgeSearchPreview() = PreviewPage {
     val controls = FridgeControls(filter = Filter.Mine, searchOpen = true, query = "po", sorted = true)
-    FridgeContent(fridgeUiState(demoProducts, controls, Owner.Remy), {}, {}, {}, {}, { _, _ -> })
+    FridgeContent(fridgeUiState(demoProducts, controls), {}, {}, {}, {}, { _, _ -> })
 }
 
 @Preview(name = "Frigo vide", widthDp = 393, heightDp = 900)
 @Composable
 private fun FridgeEmptyPreview() = PreviewPage {
-    FridgeContent(fridgeUiState(emptyList(), FridgeControls(), Owner.Remy), {}, {}, {}, {}, { _, _ -> })
+    FridgeContent(fridgeUiState(emptyList(), FridgeControls()), {}, {}, {}, {}, { _, _ -> })
 }
