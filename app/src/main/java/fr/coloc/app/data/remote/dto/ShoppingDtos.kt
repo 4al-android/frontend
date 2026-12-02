@@ -23,7 +23,15 @@ internal data class ShoppingProductDto(val name: String, val category: String)
 internal data class ShoppingUserDto(val firstName: String)
 
 @Serializable
-internal data class ShoppingCreateInput(val name: String, val quantity: String, val unit: String)
+internal data class ShoppingCreateInput(
+    val name: String?,
+    val quantity: String,
+    val unit: String,
+    val productId: String? = null,
+)
+
+@Serializable
+internal data class ProductDto(val id: String, val name: String, val defaultUnit: String)
 
 @Serializable
 internal data class ShoppingCheckoutInput(

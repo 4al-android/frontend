@@ -7,6 +7,7 @@ import fr.coloc.app.data.remote.dto.ActiveColocationDto
 import fr.coloc.app.data.remote.dto.BalancesResponse
 import fr.coloc.app.data.remote.dto.MeDto
 import fr.coloc.app.data.remote.dto.MemberSummaryDto
+import fr.coloc.app.data.remote.dto.ProductDto
 import fr.coloc.app.data.remote.dto.SettingsInput
 import fr.coloc.app.data.remote.dto.SettleInput
 import fr.coloc.app.data.remote.dto.ShoppingCheckoutInput
@@ -38,7 +39,11 @@ internal class FakeCoursesApi : CoursesApi {
     }
 
     override suspend fun add(colocationId: String, body: ShoppingCreateInput) =
-        shoppingItem("n${items.size}", body.name).also { items += it }
+        shoppingItem("n${items.size}", body.name ?: products.values.first { it.id == body.productId }.name).also { items += it }
+
+    val products = mutableMapOf<String, ProductDto>()
+
+    override suspend fun byBarcode(ean: String) = products[ean] ?: throw httpError(404, "not_found", "Ressource introuvable")
 
     override suspend fun check(colocationId: String, id: String, body: JsonObject) = setStatus(id, "bought")
     override suspend fun uncheck(colocationId: String, id: String) = setStatus(id, "to_buy")

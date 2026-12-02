@@ -1,6 +1,7 @@
 package fr.coloc.app.data.remote.api
 
 import fr.coloc.app.data.remote.dto.FridgeItemDto
+import fr.coloc.app.data.remote.dto.ProductDto
 import fr.coloc.app.data.remote.dto.ShoppingCheckoutInput
 import fr.coloc.app.data.remote.dto.ShoppingCheckoutResult
 import fr.coloc.app.data.remote.dto.ShoppingCreateInput
@@ -45,6 +46,9 @@ internal interface CoursesApi {
         @Path("id") id: String,
         @Body body: JsonObject = JsonObject(emptyMap()),
     ): FridgeItemDto
+
+    @GET("products/barcode/{ean}")
+    suspend fun byBarcode(@Path("ean") ean: String): ProductDto
 
     @POST("colocations/{cid}/shopping/checkout")
     suspend fun checkout(

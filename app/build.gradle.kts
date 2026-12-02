@@ -41,6 +41,7 @@ dependencies {
     implementation("com.onesignal:OneSignal:5.10.2")
     implementation("com.mapbox.maps:android-ndk27:11.36.0")
     implementation("com.mapbox.extension:maps-compose-ndk27:11.36.0")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20251224")
     testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
