@@ -95,6 +95,37 @@ class CoursesApiTest {
     }
 
     @Test
+    fun addsScannedProductByCatalogId() = runBlocking {
+        loadOne()
+        reply("""{"id":"p-1","name":"Lait","category_id":2,"default_unit":"l","barcode":"3017620422003"}""")
+        reply(item("b"))
+
+        val added = repository.addByBarcode("3017620422003")
+
+        assertEquals("b", added.id)
+        val calls = requests.toList()
+        assertEquals("/api/v1/products/barcode/3017620422003", calls[2].path)
+        val body = JSONObject(calls[3].body)
+        assertEquals("p-1", body.getString("product_id"))
+        assertEquals("l", body.getString("unit"))
+        assertFalse(body.has("name"))
+    }
+
+    @Test
+    fun unknownBarcodeIsReportedWithoutAddingAnything() = runBlocking {
+        loadOne()
+        replies.add(Reply(404, "{}"))
+        try {
+            repository.addByBarcode("0000000000000")
+            fail("Le code inconnu doit être signalé")
+        } catch (error: ApiException) {
+            assertEquals("unknown_barcode", error.code)
+            assertTrue(error.message.contains("0000000000000"))
+        }
+        assertEquals(3, requests.size)
+    }
+
+    @Test
     fun refreshesExpiredTokenAndRetriesOnce() = runBlocking {
         login()
         replies.add(Reply(401, "{}"))

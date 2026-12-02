@@ -2,6 +2,7 @@ package fr.coloc.app.data.repository
 
 import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.data.model.shoppingArticle
+import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.data.remote.api.CoursesApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
@@ -36,6 +37,18 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
         require(name.isNotBlank())
         return shoppingArticle(apiCall {
             api.add(checkNotNull(colocationId), ShoppingCreateInput(name.trim(), "1", "piece"))
+        }.getOrThrow())
+    }
+
+    suspend fun addByBarcode(ean: String): ShoppingArticle {
+        val product = apiCall { api.byBarcode(ean) }.getOrElse { error ->
+            if (error is ApiException && error.status == 404) {
+                throw ApiException(404, "unknown_barcode", "Aucun produit trouvé pour le code $ean.")
+            }
+            throw error
+        }
+        return shoppingArticle(apiCall {
+            api.add(checkNotNull(colocationId), ShoppingCreateInput(null, "1", product.defaultUnit, product.id))
         }.getOrThrow())
     }
 

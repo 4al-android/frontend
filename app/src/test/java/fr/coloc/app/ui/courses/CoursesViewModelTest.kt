@@ -3,6 +3,7 @@ package fr.coloc.app.ui.courses
 import fr.coloc.app.data.repository.CoursesRepository
 import fr.coloc.app.data.repository.ExpenseRepository
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
+import fr.coloc.app.domain.usecase.AddScannedArticleUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
 import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
@@ -11,6 +12,7 @@ import fr.coloc.app.testing.FakeCoursesApi
 import fr.coloc.app.testing.FakeExpenseApi
 import fr.coloc.app.testing.MainDispatcherRule
 import fr.coloc.app.testing.httpError
+import fr.coloc.app.data.remote.dto.ProductDto
 import fr.coloc.app.testing.shoppingItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,6 +34,7 @@ class CoursesViewModelTest {
             LoadCoursesUseCase(coursesRepository),
             LoadExpensesUseCase(ExpenseRepository(expenses, ColocMeApi())),
             AddCourseArticleUseCase(coursesRepository),
+            AddScannedArticleUseCase(coursesRepository),
             ToggleCourseArticleUseCase(coursesRepository),
         )
     }
@@ -71,6 +74,24 @@ class CoursesViewModelTest {
 
         vm.onToggle(vm.uiState.value.articles.first())
         assertFalse(vm.uiState.value.articles.first().checked)
+    }
+
+    @Test
+    fun `ajoute le produit scanné`() {
+        courses.products["3017620422003"] = ProductDto("p1", "Pâte à tartiner", "piece")
+        val vm = viewModel()
+        vm.onScanned("3017620422003")
+        assertEquals("Pâte à tartiner", vm.uiState.value.articles.last().name)
+        assertNull(vm.uiState.value.error)
+    }
+
+    @Test
+    fun `code-barres inconnu affiche une erreur sans rien ajouter`() {
+        val vm = viewModel()
+        vm.onScanned("0000000000000")
+        assertEquals(2, vm.uiState.value.articles.size)
+        assertTrue(vm.uiState.value.error!!.contains("0000000000000"))
+        assertFalse(vm.uiState.value.sessionExpired)
     }
 
     @Test

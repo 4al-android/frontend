@@ -14,3 +14,7 @@ internal class AddCourseArticleUseCase(private val courses: CoursesRepository) {
 internal class ToggleCourseArticleUseCase(private val courses: CoursesRepository) {
     suspend operator fun invoke(article: ShoppingArticle): ShoppingArticle = courses.toggle(article)
 }
+
+internal class AddScannedArticleUseCase(private val courses: CoursesRepository) {
+    suspend operator fun invoke(ean: String): ShoppingArticle = courses.addByBarcode(ean)
+}

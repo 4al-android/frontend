@@ -1,5 +1,6 @@
 package fr.coloc.app.ui.courses
 
+import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,8 +10,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
@@ -23,16 +28,25 @@ import fr.coloc.app.ui.components.Section
 @Composable
 internal fun ColumnScope.CoursesScreen(viewModel: CoursesViewModel, onExpenses: () -> Unit, onLogin: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     CoursesContent(
         state = state,
         onAdd = viewModel::onAdd,
-        onScan = {},
+        onScan = { scanBarcode(context, viewModel::onScanned) },
         onToggle = viewModel::onToggle,
         onCycleSort = viewModel::onCycleSort,
         onRefresh = viewModel::refresh,
         onExpenses = onExpenses,
         onLogin = onLogin,
     )
+}
+
+private fun scanBarcode(context: Context, onScanned: (String) -> Unit) {
+    val options = GmsBarcodeScannerOptions.Builder()
+        .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E)
+        .build()
+    GmsBarcodeScanning.getClient(context, options).startScan()
+        .addOnSuccessListener { barcode -> barcode.rawValue?.let(onScanned) }
 }
 
 @Composable

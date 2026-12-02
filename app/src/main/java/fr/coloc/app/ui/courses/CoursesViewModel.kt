@@ -9,6 +9,7 @@ import fr.coloc.app.ColocApplication
 import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
+import fr.coloc.app.domain.usecase.AddScannedArticleUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
 import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
@@ -25,6 +26,7 @@ internal class CoursesViewModel(
     private val loadCourses: LoadCoursesUseCase,
     private val loadExpenses: LoadExpensesUseCase,
     private val addArticle: AddCourseArticleUseCase,
+    private val addScannedArticle: AddScannedArticleUseCase,
     private val toggleArticle: ToggleCourseArticleUseCase,
 ) : ViewModel() {
     private val state = MutableStateFlow(CoursesUiState())
@@ -45,9 +47,17 @@ internal class CoursesViewModel(
     fun onAdd(name: String) {
         if (name.isBlank() || !state.value.loaded) return
         perform {
-            val article = addArticle(name.trim())
-            state.update { it.copy(articles = it.articles.filterNot { item -> item.id == article.id } + article) }
+            upsert(addArticle(name.trim()))
         }
+    }
+
+    fun onScanned(ean: String) {
+        if (ean.isBlank() || !state.value.loaded) return
+        perform { upsert(addScannedArticle(ean)) }
+    }
+
+    private fun upsert(article: ShoppingArticle) {
+        state.update { it.copy(articles = it.articles.filterNot { item -> item.id == article.id } + article) }
     }
 
     fun onToggle(article: ShoppingArticle) = perform {
@@ -86,6 +96,7 @@ internal class CoursesViewModel(
                     app.loadCoursesUseCase,
                     app.loadExpensesUseCase,
                     app.addCourseArticleUseCase,
+                    app.addScannedArticleUseCase,
                     app.toggleCourseArticleUseCase,
                 )
             }
