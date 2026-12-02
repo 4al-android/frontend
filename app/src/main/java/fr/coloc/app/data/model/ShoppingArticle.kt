@@ -9,6 +9,7 @@ internal data class ShoppingArticle(
     val category: String,
     val addedBy: String,
     val checked: Boolean = false,
+    val estimatedPriceCents: Int? = null,
 )
 
 internal fun shoppingArticle(item: ShoppingItemDto): ShoppingArticle {
@@ -32,5 +33,6 @@ internal fun shoppingArticle(item: ShoppingItemDto): ShoppingArticle {
         },
         addedBy = item.addedBy.firstName,
         checked = item.status == "bought",
+        estimatedPriceCents = item.estimatedPriceCents,
     )
 }

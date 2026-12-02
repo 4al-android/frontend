@@ -13,6 +13,7 @@ internal data class ShoppingItemDto(
     val unit: String,
     val addedBy: ShoppingUserDto,
     val status: String,
+    val estimatedPriceCents: Int? = null,
 )
 
 @Serializable

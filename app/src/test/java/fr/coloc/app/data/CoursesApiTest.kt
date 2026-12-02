@@ -63,6 +63,7 @@ class CoursesApiTest {
         assertEquals("1.5 l", articles.first().detail)
         assertEquals("Frais", articles.first().category)
         assertEquals("Camille", articles.first().addedBy)
+        assertEquals(249, articles.first().estimatedPriceCents)
         assertFalse(articles.first().checked)
         assertTrue(articles.last().checked)
         val calls = requests.toList()
@@ -176,6 +177,7 @@ class CoursesApiTest {
 
     private fun item(id: String, status: String = "to_buy") = """
         {"id":"$id","product":{"name":"Lait","category":"frais"},"quantity":"1.5",
-        "unit":"l","added_by":{"id":"user-1","first_name":"Camille"},"status":"$status"}
+        "unit":"l","added_by":{"id":"user-1","first_name":"Camille"},"status":"$status",
+        "estimated_price_cents":249}
     """.trimIndent()
 }
