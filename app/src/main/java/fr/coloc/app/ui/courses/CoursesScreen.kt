@@ -21,7 +21,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -60,6 +65,19 @@ internal fun ColumnScope.CoursesScreen(viewModel: CoursesViewModel, onExpenses: 
     )
 }
 
+@Composable
+private fun CenteredLoading(message: String) {
+    val density = LocalDensity.current
+    val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    var top by remember { mutableStateOf(0.dp) }
+    LoadingIndicator(
+        message,
+        Modifier.fillMaxWidth()
+            .onGloballyPositioned { top = with(density) { it.positionInWindow().y.toDp() } }
+            .height((windowHeight - top * 2).coerceAtLeast(120.dp)),
+    )
+}
+
 private fun scanBarcode(context: Context, onScanned: (String) -> Unit) {
     val options = GmsBarcodeScannerOptions.Builder()
         .setBarcodeFormats(Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8, Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E)
@@ -92,7 +110,7 @@ private fun ColumnScope.CoursesContent(
         }
     }
     if (!state.loaded) {
-        if (state.busy) LoadingIndicator("Chargement de la liste…")
+        if (state.busy) CenteredLoading("Chargement de la liste…")
         return
     }
     AddArticleBar(onAdd, onScan, enabled = !state.busy)
