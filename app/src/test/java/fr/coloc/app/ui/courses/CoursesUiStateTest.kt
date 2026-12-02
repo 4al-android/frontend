@@ -1,0 +1,38 @@
+package fr.coloc.app.ui.courses
+
+import fr.coloc.app.data.model.ShoppingArticle
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class CoursesUiStateTest {
+    private fun article(id: String, name: String, price: Int?, checked: Boolean = false) =
+        ShoppingArticle(id, name, "1 pièce(s)", "Épicerie", "Léa", checked, price)
+
+    private val articles = listOf(
+        article("1", "riz", 249),
+        article("2", "Bananes", null, checked = true),
+        article("3", "Liquide vaisselle", 210),
+        article("4", "Éponges", 420),
+    )
+
+    @Test
+    fun `ordre d'ajout conservé, articles pris en dernier`() {
+        assertEquals(listOf("1", "3", "4", "2"), sortedArticles(articles, CoursesSort.ADDED).map { it.id })
+    }
+
+    @Test
+    fun `tri par nom alphabétique français`() {
+        assertEquals(listOf("4", "3", "1", "2"), sortedArticles(articles, CoursesSort.NAME).map { it.id })
+    }
+
+    @Test
+    fun `tri par prix décroissant, sans prix à la fin`() {
+        val unpriced = articles + article("5", "Sel", null)
+        assertEquals(listOf("4", "1", "3", "5", "2"), sortedArticles(unpriced, CoursesSort.PRICE).map { it.id })
+    }
+
+    @Test
+    fun `compte les articles à acheter`() {
+        assertEquals(3, CoursesUiState(articles).toBuyCount)
+    }
+}
