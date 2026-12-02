@@ -44,6 +44,12 @@ internal class CoursesViewModel(
         }
     }
 
+    fun refreshExpenses() {
+        viewModelScope.launch {
+            loadExpenses().getOrNull()?.let { expenses -> state.update { it.copy(expenses = expenses) } }
+        }
+    }
+
     fun onAdd(name: String) {
         if (name.isBlank() || !state.value.loaded) return
         perform {

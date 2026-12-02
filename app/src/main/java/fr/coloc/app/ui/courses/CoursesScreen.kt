@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
@@ -42,6 +43,10 @@ import fr.coloc.app.ui.theme.colors
 internal fun ColumnScope.CoursesScreen(viewModel: CoursesViewModel, onExpenses: () -> Unit, onLogin: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshExpenses()
+        onPauseOrDispose {}
+    }
     CoursesContent(
         state = state,
         onAdd = viewModel::onAdd,
