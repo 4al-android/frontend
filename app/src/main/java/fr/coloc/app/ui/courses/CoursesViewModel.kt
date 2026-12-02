@@ -36,7 +36,6 @@ internal class CoursesViewModel(
 
     fun refresh() = perform {
         coroutineScope {
-            // Les dépenses sont un bonus : leur échec ne bloque pas la liste.
             val expenses = async { loadExpenses().getOrNull() }
             val articles = loadCourses()
             state.update { it.copy(articles = articles, expenses = expenses.await(), loaded = true) }

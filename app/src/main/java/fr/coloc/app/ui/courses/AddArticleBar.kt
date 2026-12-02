@@ -37,7 +37,6 @@ import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.Manrope
 import fr.coloc.app.ui.theme.colors
 
-/** Champ « Ajouter un article… » : valide avec + ou la touche Entrée, et propose le scan. */
 @Composable
 internal fun AddArticleBar(
     onAdd: (String) -> Unit,

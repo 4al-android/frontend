@@ -24,7 +24,6 @@ internal data class CoursesUiState(
     val sortedArticles: List<ShoppingArticle> get() = sortedArticles(articles, sort)
 }
 
-/** Articles à acheter d'abord (selon le tri choisi), puis ceux déjà pris. */
 internal fun sortedArticles(articles: List<ShoppingArticle>, sort: CoursesSort): List<ShoppingArticle> {
     val sorted = when (sort) {
         CoursesSort.ADDED -> articles

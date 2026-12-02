@@ -23,7 +23,6 @@ import retrofit2.Response
 internal fun shoppingItem(id: String, name: String = "Lait", status: String = "to_buy", priceCents: Int? = null) =
     ShoppingItemDto(id, ShoppingProductDto(name, "frais"), "1", "piece", ShoppingUserDto("Léa"), status, priceCents)
 
-/** Utilisateur u1 membre de la coloc c1. */
 internal class ColocMeApi : MeApi {
     override suspend fun getMe() = MeDto(ActiveColocationDto("c1", "Coloc"), UserRefDto("u1", "Rémy"))
     override suspend fun updateSettings(body: SettingsInput) = Unit

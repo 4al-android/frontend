@@ -37,7 +37,6 @@ import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 import java.util.Locale
 
-/** Couleur d'avatar stable pour un prénom, partagée entre la carte des dépenses et la liste. */
 @Composable
 internal fun memberAvatarColor(name: String): Color =
     listOf(colors.second, colors.accent, colors.third)[Math.floorMod(name.hashCode(), 3)]
@@ -79,7 +78,6 @@ internal fun SharedExpensesCard(expenses: ExpensesData, onBalance: () -> Unit, m
     }
 }
 
-/** Barre segmentée : la largeur de chaque segment est proportionnelle à ce qu'a payé le coloc. */
 @Composable
 private fun PaidBar(members: List<MemberBalance>) {
     val payers = members.filter { it.paid > 0 }
