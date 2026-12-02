@@ -170,14 +170,7 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                 }
                 composable(Destination.COURSE) {
                     val coursesViewModel: CoursesViewModel = viewModel(factory = CoursesViewModel.Factory)
-                    page {
-                        CoursesScreen(coursesViewModel) {
-                            navController.navigate(Destination.LOGIN) {
-                                popUpTo(Destination.HOME) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
-                    }
+                    page { CoursesScreen(coursesViewModel) }
                 }
             }
             if (HomeTab.entries.any { it.route == currentRoute }) {

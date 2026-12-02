@@ -43,7 +43,12 @@ internal fun BottomBar(currentRoute: String?, onSelect: (HomeTab) -> Unit, onAdd
                 .clickable(role = Role.Button, onClick = onAdd),
             contentAlignment = Alignment.Center,
         ) { Glyph(R.drawable.fig_add, 26.dp, Color.White, "Ajouter un produit") }
-        NavItem("Courses", R.drawable.fig_basket, false, Modifier.weight(1f, fill = false).width(62.dp))
+        NavItem(
+            HomeTab.COURSES.label,
+            R.drawable.fig_basket,
+            currentRoute == HomeTab.COURSES.route,
+            Modifier.weight(1f, fill = false).width(62.dp),
+        ) { onSelect(HomeTab.COURSES) }
         NavItem(
             HomeTab.TASKS.label,
             R.drawable.fig_tasks,
