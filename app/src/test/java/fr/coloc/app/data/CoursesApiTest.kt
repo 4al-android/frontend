@@ -50,11 +50,11 @@ class CoursesApiTest {
     fun stopServer() = server.stop(0)
 
     @Test
-    fun loadsEveryPageAndKeepsServerIdentityAndStatus() = runBlocking {
+    fun loadsEveryPageAndKeepsOnlyItemsToBuy() = runBlocking {
         login()
         reply("""{"colocation":{"id":"coloc-1"}}""")
-        reply("""{"items":[${item("a")},${item("cancelled", "cancelled")}],"next_cursor":"next+/="}""")
-        reply("""{"items":[${item("b", "bought")}],"next_cursor":null}""")
+        reply("""{"items":[${item("a")},${item("cancelled", "cancelled")},${item("paid", "bought", "e-1")},${item("bought", "bought")}],"next_cursor":"next+/="}""")
+        reply("""{"items":[${item("b")}],"next_cursor":null}""")
 
         val articles = repository.load()
 
@@ -63,8 +63,8 @@ class CoursesApiTest {
         assertEquals("1.5 l", articles.first().detail)
         assertEquals("Frais", articles.first().category)
         assertEquals("Camille", articles.first().addedBy)
+        assertEquals(249, articles.first().estimatedPriceCents)
         assertFalse(articles.first().checked)
-        assertTrue(articles.last().checked)
         val calls = requests.toList()
         assertEquals("/api/v1/colocations/coloc-1/shopping/items?limit=100&cursor=next%2B%2F%3D", calls.last().path)
         assertEquals("Bearer access", calls.last().authorization)
@@ -91,6 +91,77 @@ class CoursesApiTest {
         reply(item("a"))
         assertFalse(repository.toggle(checked).checked)
         assertTrue(requests.last().path.endsWith("/a/uncheck"))
+    }
+
+    @Test
+    fun addsScannedProductByCatalogId() = runBlocking {
+        loadOne()
+        reply("""{"id":"p-1","name":"Lait","category_id":2,"default_unit":"l","barcode":"3017620422003"}""")
+        reply(item("b"))
+
+        val added = repository.addByBarcode("3017620422003")
+
+        assertEquals("b", added.id)
+        val calls = requests.toList()
+        assertEquals("/api/v1/products/barcode/3017620422003", calls[2].path)
+        val body = JSONObject(calls[3].body)
+        assertEquals("p-1", body.getString("product_id"))
+        assertEquals("l", body.getString("unit"))
+        assertFalse(body.has("name"))
+    }
+
+    @Test
+    fun unknownBarcodeIsReportedWithoutAddingAnything() = runBlocking {
+        loadOne()
+        replies.add(Reply(404, "{}"))
+        try {
+            repository.addByBarcode("0000000000000")
+            fail("Le code inconnu doit être signalé")
+        } catch (error: ApiException) {
+            assertEquals("unknown_barcode", error.code)
+            assertTrue(error.message.contains("0000000000000"))
+        }
+        assertEquals(3, requests.size)
+    }
+
+    @Test
+    fun checksOutBoughtItemsAsOneExpense() = runBlocking {
+        loadOne()
+        reply("""{"expense":{"id":"e-1","amount_cents":1250},"items":[${item("a", "bought")}],"feed_event":{}}""")
+
+        val paid = repository.checkout(listOf("a"), 1250, toFridgeIds = listOf("a"))
+
+        assertEquals(listOf("a"), paid)
+        val request = requests.last()
+        assertEquals("/api/v1/colocations/coloc-1/shopping/checkout", request.path)
+        val body = JSONObject(request.body)
+        assertEquals("a", body.getJSONArray("item_ids").getString(0))
+        assertEquals(1250, body.getInt("total_cents"))
+        assertEquals("a", body.getJSONArray("to_fridge_item_ids").getString(0))
+        assertFalse(body.has("store"))
+        assertFalse(body.has("split"))
+    }
+
+    @Test
+    fun personalCheckoutChargesOnlyMeAndStoresItemsInMyName() = runBlocking {
+        login()
+        reply("""{"colocation":{"id":"coloc-1"},"user":{"id":"me-1","first_name":"Rémy"}}""")
+        reply("""{"items":[${item("a")}],"next_cursor":null}""")
+        repository.load()
+        reply("""{"expense":{"id":"e-1","amount_cents":500},"items":[${item("a", "bought")}],"feed_event":{}}""")
+        reply("""{"id":"f-1","product":{"name":"Lait","category":"frais"},"quantity":"1","unit":"piece"}""")
+
+        repository.checkout(listOf("a"), 500, toFridgeIds = listOf("a"), personal = true)
+
+        val sent = requests.toList()
+        val checkout = JSONObject(sent[sent.size - 2].body)
+        assertFalse(checkout.has("to_fridge_item_ids"))
+        val share = checkout.getJSONObject("split").getJSONArray("custom").getJSONObject(0)
+        assertEquals("me-1", share.getString("user_id"))
+        assertEquals(500, share.getInt("share_cents"))
+        val toFridge = sent.last()
+        assertEquals("/api/v1/colocations/coloc-1/shopping/items/a/to-fridge", toFridge.path)
+        assertEquals("me-1", JSONObject(toFridge.body).getString("owner_id"))
     }
 
     @Test
@@ -174,8 +245,9 @@ class CoursesApiTest {
 
     private fun reply(body: String) = replies.add(Reply(200, body))
 
-    private fun item(id: String, status: String = "to_buy") = """
+    private fun item(id: String, status: String = "to_buy", expenseId: String? = null) = """
         {"id":"$id","product":{"name":"Lait","category":"frais"},"quantity":"1.5",
-        "unit":"l","added_by":{"id":"user-1","first_name":"Camille"},"status":"$status"}
+        "unit":"l","added_by":{"id":"user-1","first_name":"Camille"},"status":"$status",
+        "estimated_price_cents":249,"expense_id":${expenseId?.let { "\"$it\"" } ?: "null"}}
     """.trimIndent()
 }

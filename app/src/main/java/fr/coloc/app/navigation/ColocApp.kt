@@ -171,12 +171,16 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                 composable(Destination.COURSE) {
                     val coursesViewModel: CoursesViewModel = viewModel(factory = CoursesViewModel.Factory)
                     page {
-                        CoursesScreen(coursesViewModel) {
-                            navController.navigate(Destination.LOGIN) {
-                                popUpTo(Destination.HOME) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        }
+                        CoursesScreen(
+                            coursesViewModel,
+                            onExpenses = { navController.navigate(Destination.EXPENSES) },
+                            onLogin = {
+                                navController.navigate(Destination.LOGIN) {
+                                    popUpTo(Destination.HOME) { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
                     }
                 }
             }
@@ -192,8 +196,8 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
         if (addProduct) {
             AddProductDialog(
                 onDismiss = { addProduct = false },
-                onAdd = { name ->
-                    fridgeViewModel.onAdd(name)
+                onAdd = { name, mine ->
+                    fridgeViewModel.onAdd(name, mine)
                     selectTab(HomeTab.FRIGO)
                     addProduct = false
                 },

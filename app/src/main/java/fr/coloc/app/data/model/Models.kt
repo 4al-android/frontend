@@ -13,7 +13,8 @@ internal data class Product(
     val name: String,
     val category: Category,
     val quantity: Int = 1,
-    val owner: Owner? = null,
+    val owner: String? = null,
+    val mine: Boolean = false,
     val expiresIn: Int? = null,
     val unit: String? = null,
     val amountPerUnit: Int = 1,
@@ -25,13 +26,14 @@ internal data class Product(
         name: String,
         category: Category,
         quantity: Int = 1,
-        owner: Owner? = null,
+        owner: String? = null,
+        mine: Boolean = false,
         expiresIn: Int? = null,
         unit: String? = null,
         amountPerUnit: Int = 1,
         lowStockThreshold: Int = 0,
         initial: String = name.take(name.offsetByCodePoints(0, 1)).uppercase(),
-    ) : this(id.toString(), name, category, quantity, owner, expiresIn, unit, amountPerUnit, lowStockThreshold, initial)
+    ) : this(id.toString(), name, category, quantity, owner, mine, expiresIn, unit, amountPerUnit, lowStockThreshold, initial)
 
     val active get() = quantity > 0
     val lowStock get() = active && quantity <= lowStockThreshold

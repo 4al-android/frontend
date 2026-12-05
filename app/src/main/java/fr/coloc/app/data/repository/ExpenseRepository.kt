@@ -14,7 +14,13 @@ internal data class Debt(
     val involvesMe: Boolean = false,
 )
 
-internal data class MemberBalance(val id: String, val name: String, val balance: Double, val isMe: Boolean)
+internal data class MemberBalance(
+    val id: String,
+    val name: String,
+    val balance: Double,
+    val isMe: Boolean,
+    val paid: Double = 0.0,
+)
 
 internal data class ExpensesData(
     val colocName: String,
@@ -61,7 +67,9 @@ internal class ExpenseRepository(
                 myShare = myShareCents / 100.0,
                 myBalance = summary.myBalanceCents / 100.0,
                 members = summary.byMember
-                    .map { MemberBalance(it.userId, it.firstName, it.balanceCents / 100.0, it.userId == myId) }
+                    .map {
+                        MemberBalance(it.userId, it.firstName, it.balanceCents / 100.0, it.userId == myId, it.paidCents / 100.0)
+                    }
                     .sortedByDescending { it.balance },
                 debts = balances.suggestedSettlements.map {
                     Debt(

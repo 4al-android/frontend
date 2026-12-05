@@ -1,7 +1,6 @@
 package fr.coloc.app.ui.fridge
 
 import fr.coloc.app.data.model.Category
-import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Product
 
 internal enum class Filter(val label: String) {
@@ -25,13 +24,13 @@ internal data class FridgeUiState(
     val categoryCounts: List<Int>,
 )
 
-internal fun fridgeUiState(products: List<Product>, controls: FridgeControls, currentUser: Owner): FridgeUiState {
+internal fun fridgeUiState(products: List<Product>, controls: FridgeControls): FridgeUiState {
     val active = products.filter(Product::active)
     val visible = active.filter { product ->
         product.name.contains(controls.query.trim(), ignoreCase = true) && when (controls.filter) {
             Filter.All -> true
             Filter.Shared -> product.owner == null
-            Filter.Mine -> product.owner == currentUser
+            Filter.Mine -> product.mine
         }
     }
     return FridgeUiState(

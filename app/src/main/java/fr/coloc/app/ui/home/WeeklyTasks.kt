@@ -24,7 +24,7 @@ internal fun WeeklyTasks(state: HomeUiState) {
         Column(Modifier.fillMaxWidth().padding(21.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Caption("TÂCHES DE LA COLOC · SEMAINE 45")
+                    Caption("TÂCHES DE LA COLOC · SEMAINE ${state.weekNumber}")
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Label(state.tasksDone.toString(), 46, 800, modifier = Modifier.alignByBaseline(), line = 62, tracking = -0.92)
                         Label("/ ${state.tasksTotal} faites", 14, 600, colors.muted, Modifier.alignByBaseline())

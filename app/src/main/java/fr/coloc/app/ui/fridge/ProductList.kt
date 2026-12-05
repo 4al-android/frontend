@@ -15,6 +15,7 @@ import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Initials
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.Panel
+import fr.coloc.app.ui.expenses.initials
 import fr.coloc.app.ui.theme.colors
 
 @Composable
@@ -54,9 +55,9 @@ internal fun ProductList(products: List<Product>, accessory: @Composable (Produc
                             if (owner == null) {
                                 Glyph(R.drawable.fig_shared, 12.dp, colors.muted)
                             } else {
-                                Initials(owner.initials, colors.third, 16.dp, 7)
+                                Initials(initials(owner), colors.third, 16.dp, 7)
                             }
-                            Label(owner?.label ?: "Commun", 12, 600, colors.muted)
+                            Label(if (product.mine) "À moi" else owner ?: "Commun", 12, 600, colors.muted)
                         }
                     }
                     accessory(product)

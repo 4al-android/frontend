@@ -24,6 +24,8 @@ import fr.coloc.app.data.repository.TasksRepository
 import fr.coloc.app.data.repository.WidgetsRepository
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
 import fr.coloc.app.domain.usecase.AddFridgeProductUseCase
+import fr.coloc.app.domain.usecase.AddScannedArticleUseCase
+import fr.coloc.app.domain.usecase.CheckoutCoursesUseCase
 import fr.coloc.app.domain.usecase.CompleteTaskUseCase
 import fr.coloc.app.domain.usecase.CreateColocationUseCase
 import fr.coloc.app.domain.usecase.CreateTaskUseCase
@@ -62,7 +64,6 @@ import fr.coloc.app.domain.usecase.SendChatMessageUseCase
 import fr.coloc.app.domain.usecase.SendTypingUseCase
 import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
-import fr.coloc.app.domain.usecase.ToggleCourseArticleUseCase
 import fr.coloc.app.domain.usecase.ToggleThanksUseCase
 import fr.coloc.app.domain.usecase.UndoTaskUseCase
 import fr.coloc.app.widget.WidgetRefreshService
@@ -122,7 +123,7 @@ class ColocApplication : Application() {
     internal val toggleThanksUseCase by lazy { ToggleThanksUseCase(colocRepository) }
 
     // Frigo
-    internal val observeFridgeUseCase by lazy { ObserveFridgeUseCase(fridgeRepository) { colocRepository.currentUser } }
+    internal val observeFridgeUseCase by lazy { ObserveFridgeUseCase(fridgeRepository) }
     internal val refreshFridgeUseCase by lazy { RefreshFridgeUseCase(fridgeRepository) }
     internal val setProductQuantityUseCase by lazy { SetProductQuantityUseCase(fridgeRepository) }
     internal val addFridgeProductUseCase by lazy { AddFridgeProductUseCase(fridgeRepository) }
@@ -134,7 +135,8 @@ class ColocApplication : Application() {
     // Courses
     internal val loadCoursesUseCase by lazy { LoadCoursesUseCase(coursesRepository) }
     internal val addCourseArticleUseCase by lazy { AddCourseArticleUseCase(coursesRepository) }
-    internal val toggleCourseArticleUseCase by lazy { ToggleCourseArticleUseCase(coursesRepository) }
+    internal val addScannedArticleUseCase by lazy { AddScannedArticleUseCase(coursesRepository) }
+    internal val checkoutCoursesUseCase by lazy { CheckoutCoursesUseCase(coursesRepository) }
 
     // Tâches
     internal val loadTasksBoardUseCase by lazy { LoadTasksBoardUseCase(tasksRepository) }

@@ -9,6 +9,7 @@ import fr.coloc.app.ColocApplication
 import fr.coloc.app.domain.usecase.ObserveHomeUseCase
 import fr.coloc.app.domain.usecase.RefreshHomeUseCase
 import fr.coloc.app.domain.usecase.ToggleThanksUseCase
+import java.time.LocalDate
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,7 +23,7 @@ internal class HomeViewModel(
 ) : ViewModel() {
     val uiState: StateFlow<HomeUiState> =
         combine(observeHome.contributions, observeHome.activity, observeHome.products) { contributions, activity, products ->
-            homeUiState(observeHome.currentUser, contributions, activity, products)
+            homeUiState(observeHome.currentUser, contributions, activity, products, LocalDate.now())
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
@@ -31,6 +32,7 @@ internal class HomeViewModel(
                 observeHome.contributions.value,
                 observeHome.activity.value,
                 observeHome.products.value,
+                LocalDate.now(),
             ),
         )
 

@@ -26,6 +26,7 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.theme.colors
+import java.time.LocalDate
 
 @Composable
 internal fun ColumnScope.HomeScreen(
@@ -56,7 +57,7 @@ private fun ColumnScope.HomeContent(
     onThanks: () -> Unit,
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
-    Heading("Salut ${state.user.label}", "DIM. 1 NOVEMBRE") {
+    Heading("Salut ${state.user.label}", state.dateLabel) {
         RoundIcon(R.drawable.fig_message, "Messages", onChat)
         RoundIcon(R.drawable.fig_bell, "Notifications", onNotifications)
         Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profil", onClick = onProfile)) {
@@ -105,5 +106,5 @@ private fun ColumnScope.HomeContent(
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts), {}, {}, {}, {}, {}, {}, {}, {})
+    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts, LocalDate.of(2026, 11, 1)), {}, {}, {}, {}, {}, {}, {}, {})
 }

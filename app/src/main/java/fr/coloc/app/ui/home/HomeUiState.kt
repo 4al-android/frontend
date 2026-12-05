@@ -4,9 +4,15 @@ import fr.coloc.app.data.model.Activity
 import fr.coloc.app.data.model.Contribution
 import fr.coloc.app.data.model.Owner
 import fr.coloc.app.data.model.Product
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.temporal.IsoFields
+import java.util.Locale
 
 internal data class HomeUiState(
     val user: Owner,
+    val dateLabel: String,
+    val weekNumber: Int,
     val contributions: List<Contribution>,
     val tasksDone: Int,
     val tasksTotal: Int,
@@ -22,8 +28,11 @@ internal fun homeUiState(
     contributions: List<Contribution>,
     activity: Activity,
     products: List<Product>,
+    today: LocalDate,
 ) = HomeUiState(
     user = user,
+    dateLabel = today.format(DateTimeFormatter.ofPattern("EEE d MMMM", Locale.FRENCH)).uppercase(Locale.FRENCH),
+    weekNumber = today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
     contributions = contributions,
     tasksDone = contributions.sumOf { it.done },
     tasksTotal = contributions.sumOf { it.total },
