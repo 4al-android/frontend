@@ -23,6 +23,7 @@ import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.theme.colors
 
@@ -52,7 +53,9 @@ private fun ProfileContent(
             RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
             Label("Profil", 24, 800, modifier = Modifier.padding(start = 14.dp))
         }
-        Button(onClick = onWidgets) { Label("Widgets", 16, 700) }
+        if (!LocalOfflineReadOnly.current) {
+            Button(onClick = onWidgets) { Label("Widgets", 16, 700) }
+        }
         Spacer(Modifier.weight(1f))
         Button(
             onClick = onLogout,
