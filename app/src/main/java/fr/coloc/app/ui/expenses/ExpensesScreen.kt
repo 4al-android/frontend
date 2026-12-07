@@ -21,6 +21,7 @@ import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.LoadingIndicator
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.theme.colors
 
 @Composable
@@ -42,6 +43,7 @@ private fun ExpensesContent(
     modifier: Modifier = Modifier,
 ) {
     val data = state.data
+    val readOnly = LocalOfflineReadOnly.current
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp)) {
         ExpensesHeader(data, onBack)
@@ -59,7 +61,7 @@ private fun ExpensesContent(
                 if (state.error != null) Label(state.error, 14, 600, colors.warning)
                 BalanceCard(data)
                 MemberBalancesSection(data.members)
-                SettlementsSection(data.debts, state.settling, onSettle)
+                SettlementsSection(data.debts, state.settling, onSettle, readOnly)
             }
         }
     }
