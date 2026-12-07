@@ -188,8 +188,9 @@ class ColocApplication : Application() {
         appScope.launch(start = CoroutineStart.UNDISPATCHED) {
             var previousSession = tokenStore.session.value
             tokenStore.session.drop(1).collect { session ->
-                if (previousSession != null && previousSession != session) {
-                    responseCacheRepository.clearSession(previousSession!!)
+                val expiredSession = previousSession
+                if (expiredSession != null && expiredSession != session) {
+                    responseCacheRepository.clearSession(expiredSession)
                 }
                 previousSession = session
                 WidgetRefreshService.refreshInstalled(this@ColocApplication)

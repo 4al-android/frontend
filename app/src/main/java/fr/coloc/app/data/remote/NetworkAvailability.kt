@@ -33,7 +33,7 @@ internal class NetworkAvailability(context: Context) {
     }
 
     init {
-        connectivityManager.registerDefaultNetworkCallback(callback)
+        connectivityManager?.registerDefaultNetworkCallback(callback)
     }
 
     fun markApiOnline() {
@@ -63,8 +63,9 @@ internal class NetworkAvailability(context: Context) {
     }
 
     private fun hasValidatedNetwork(): Boolean {
-        val network = connectivityManager.activeNetwork ?: return false
-        return connectivityManager.getNetworkCapabilities(network)?.hasValidatedInternet() ?: false
+        val manager = connectivityManager ?: return false
+        val network = manager.activeNetwork ?: return false
+        return manager.getNetworkCapabilities(network)?.hasValidatedInternet() ?: false
     }
 
     private fun NetworkCapabilities.hasValidatedInternet(): Boolean =

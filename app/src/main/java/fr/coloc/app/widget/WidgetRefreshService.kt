@@ -121,8 +121,8 @@ internal class WidgetRefreshService : JobService() {
             if (samplesEnabled(context)) return
             val id = FIRST_ID + index
             val scheduler = context.getSystemService(JobScheduler::class.java)
-            val app = context.applicationContext as ColocApplication
-            val offline = !app.networkAvailability.isOnline.value || app.offlineOnlySession.value
+            val app = context.applicationContext as? ColocApplication
+            val offline = app != null && (!app.networkAvailability.isOnline.value || app.offlineOnlySession.value)
             if (scheduler.getPendingJob(id) != null) {
                 if (!offline || userInitiated) return
                 scheduler.cancel(id)

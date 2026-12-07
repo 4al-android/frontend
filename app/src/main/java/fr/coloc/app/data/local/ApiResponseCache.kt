@@ -9,8 +9,6 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 
 @Entity(tableName = "api_response_cache", primaryKeys = ["sessionId", "url"])
 internal data class CachedApiResponse(
@@ -18,12 +16,29 @@ internal data class CachedApiResponse(
     val url: String,
     val contentType: String?,
     val body: ByteArray,
-)
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is CachedApiResponse) return false
+        return sessionId == other.sessionId &&
+            url == other.url &&
+            contentType == other.contentType &&
+            body.contentEquals(other.body)
+    }
+
+    override fun hashCode(): Int {
+        var result = sessionId.hashCode()
+        result = 31 * result + url.hashCode()
+        result = 31 * result + (contentType?.hashCode() ?: 0)
+        result = 31 * result + body.contentHashCode()
+        return result
+    }
+}
 
 @Dao
 internal interface CachedApiResponseDao {
     @Query("SELECT * FROM api_response_cache WHERE sessionId = :sessionId AND url = :url LIMIT 1")
-    fun observe(sessionId: String, url: String): Flow<CachedApiResponse?>
+    suspend fun find(sessionId: String, url: String): CachedApiResponse?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(response: CachedApiResponse)
@@ -43,7 +58,7 @@ internal abstract class ColocDatabase : RoomDatabase() {
 }
 
 internal class ApiResponseCacheRepository(private val dao: CachedApiResponseDao) {
-    suspend fun find(sessionId: String, url: String): CachedApiResponse? = dao.observe(sessionId, url).first()
+    suspend fun find(sessionId: String, url: String): CachedApiResponse? = dao.find(sessionId, url)
 
     suspend fun save(sessionId: String, url: String, contentType: String?, body: ByteArray) {
         dao.upsert(

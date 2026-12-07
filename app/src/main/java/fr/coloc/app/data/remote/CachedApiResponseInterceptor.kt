@@ -4,6 +4,7 @@ import android.util.Log
 import fr.coloc.app.data.local.ApiResponseCacheRepository
 import fr.coloc.app.data.local.CachedApiResponse
 import fr.coloc.app.data.local.TokenStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Protocol
@@ -46,19 +47,16 @@ internal class CachedApiResponseInterceptor(
         val url = request.url.toString()
 
         if (tokens.isOfflineOnly) {
-            return sessionId?.let { readCached(it, url) }?.toResponse(request)
-                ?: throw IOException("Aucune donnée enregistrée pour cette page hors connexion.")
+            return cachedResponseOrThrow(sessionId, url, request)
         }
 
         if (!availability.hasNetwork.value) {
             availability.markApiOffline()
-            return sessionId?.let { readCached(it, url) }?.toResponse(request)
-                ?: throw IOException("Aucune donnée enregistrée pour cette page hors connexion.")
+            return cachedResponseOrThrow(sessionId, url, request)
         }
 
         if (tokens.current == null && tokens.hasOfflineSession) {
-            return sessionId?.let { readCached(it, url) }?.toResponse(request)
-                ?: throw IOException("Aucune donnée enregistrée pour cette page hors connexion.")
+            return cachedResponseOrThrow(sessionId, url, request)
         }
 
         val response = try {
@@ -90,8 +88,14 @@ internal class CachedApiResponseInterceptor(
         url.scheme == baseUrl.scheme && url.host == baseUrl.host && url.port == baseUrl.port &&
             url.encodedPath.startsWith(baseUrl.encodedPath)
 
+    private fun cachedResponseOrThrow(sessionId: String?, url: String, request: okhttp3.Request): Response =
+        sessionId?.let { readCached(it, url) }?.toResponse(request)
+            ?: throw IOException("Aucune donnée enregistrée pour cette page hors connexion.")
+
     private fun readCached(sessionId: String, url: String): CachedApiResponse? = try {
         runBlocking { cache.find(sessionId, url) }
+    } catch (error: CancellationException) {
+        throw error
     } catch (error: RuntimeException) {
         Log.w(TAG, "Lecture du cache hors connexion impossible.", error)
         null
@@ -99,12 +103,17 @@ internal class CachedApiResponseInterceptor(
 
     private fun Response.cacheForOffline(sessionId: String, url: String): Response {
         val responseBody = body
+        if (responseBody.contentLength() > MAX_CACHED_BODY_BYTES) return this
         val contentType = responseBody.contentType()
         val bytes = responseBody.bytes()
-        try {
-            runBlocking { cache.save(sessionId, url, contentType?.toString(), bytes) }
-        } catch (error: RuntimeException) {
-            Log.w(TAG, "Écriture du cache hors connexion impossible.", error)
+        if (bytes.size <= MAX_CACHED_BODY_BYTES) {
+            try {
+                runBlocking { cache.save(sessionId, url, contentType?.toString(), bytes) }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: RuntimeException) {
+                Log.w(TAG, "Écriture du cache hors connexion impossible.", error)
+            }
         }
         return newBuilder().body(bytes.toResponseBody(contentType)).build()
     }
@@ -123,5 +132,6 @@ internal class CachedApiResponseInterceptor(
 
     private companion object {
         const val TAG = "ColocApiCache"
+        const val MAX_CACHED_BODY_BYTES = 2 * 1024 * 1024
     }
 }
