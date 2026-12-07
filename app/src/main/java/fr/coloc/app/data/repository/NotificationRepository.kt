@@ -25,7 +25,7 @@ internal class NotificationRepository(
     val unreadCount: StateFlow<Int> = _unreadCount.asStateFlow()
 
     suspend fun load(): List<Notification> {
-        if (tokens?.isLoggedIn == true && api != null) {
+        if (tokens?.hasOfflineSession == true && api != null) {
             val page = apiCall { api.list(limit = PAGE_SIZE) }.getOrThrow()
             val list = page.items.map(::notificationFromDto)
             _notifications.value = list
@@ -36,7 +36,7 @@ internal class NotificationRepository(
     }
 
     suspend fun fetchUnreadCount(): Int {
-        if (tokens?.isLoggedIn == true && api != null) {
+        if (tokens?.hasOfflineSession == true && api != null) {
             val countDto = apiCall { api.unreadCount() }.getOrThrow()
             val count = countDto.count.toInt()
             _unreadCount.value = count
@@ -48,6 +48,7 @@ internal class NotificationRepository(
     }
 
     suspend fun markAsRead(id: String) {
+        if (tokens?.isOfflineOnly == true) return
         val wasUnread = _notifications.value.find { it.id == id }?.read == false
         _notifications.update { list ->
             list.map { if (it.id == id) it.copy(read = true) else it }
@@ -61,6 +62,7 @@ internal class NotificationRepository(
     }
 
     suspend fun markAllAsRead() {
+        if (tokens?.isOfflineOnly == true) return
         _notifications.update { list ->
             list.map { it.copy(read = true) }
         }

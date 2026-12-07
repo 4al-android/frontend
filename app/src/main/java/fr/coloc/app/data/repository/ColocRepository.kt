@@ -33,17 +33,27 @@ internal class ColocRepository(
     var currentUser: Owner = currentUser
         private set
 
-    private val _contributions = MutableStateFlow(contributions)
+    private val _contributions = MutableStateFlow(if (tokens?.hasOfflineSession == true) emptyList() else contributions)
     val contributions: StateFlow<List<Contribution>> = _contributions.asStateFlow()
 
-    private val _activity = MutableStateFlow(activity)
+    private val _activity = MutableStateFlow(if (tokens?.hasOfflineSession == true) emptyActivity() else activity)
     val activity: StateFlow<Activity> = _activity.asStateFlow()
 
     private var currentEventId: String? = null
     private var colocationId: String? = null
+    private var loadedSession = tokens?.session?.value
 
     suspend fun load(): Boolean {
-        if (tokens?.isLoggedIn == true && homeApi != null && meApi != null) {
+        val session = tokens?.session?.value
+        if (session != loadedSession) {
+            loadedSession = session
+            currentUser = Owner.Remy
+            currentEventId = null
+            colocationId = null
+            _contributions.value = emptyList()
+            _activity.value = emptyActivity()
+        }
+        if (tokens?.hasOfflineSession == true && homeApi != null && meApi != null) {
             val meData = apiCall { meApi.getMe() }.getOrNull()
             val cid = meData?.colocation?.id ?: return false
             colocationId = cid
@@ -103,6 +113,7 @@ internal class ColocRepository(
     }
 
     suspend fun toggleThanks() {
+        if (tokens?.isOfflineOnly == true) return
         val current = _activity.value
         val willThank = !current.thanked
         _activity.update { it.copy(thanked = willThank) }
@@ -121,4 +132,6 @@ internal class ColocRepository(
             } catch (_: Exception) {}
         }
     }
+
+    private fun emptyActivity() = Activity(Owner.Remy, "", "", emptyList(), 0, 0, 0, 0, emptyList())
 }
