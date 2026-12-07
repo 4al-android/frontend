@@ -25,6 +25,7 @@ internal fun ShoppingListCard(
     onToggle: (ShoppingArticle) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    readOnly: Boolean = false,
 ) {
     Panel(modifier.fillMaxWidth(), 32.dp) {
         if (articles.isEmpty()) {
@@ -42,7 +43,7 @@ internal fun ShoppingListCard(
             articles.forEachIndexed { index, article ->
                 key(article.id) {
                     if (index > 0) Spacer(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
-                    ShoppingItemRow(article, { onToggle(article) }, enabled)
+                    ShoppingItemRow(article, { onToggle(article) }, enabled, readOnly)
                 }
             }
         }

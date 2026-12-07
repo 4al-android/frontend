@@ -61,7 +61,7 @@ private fun notifStyle(type: NotificationType): NotifStyle = when (type) {
 @Composable
 internal fun NotificationItem(
     notification: Notification,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val style = notifStyle(notification.type)
@@ -71,7 +71,7 @@ internal fun NotificationItem(
             .fillMaxWidth()
             .clip(shape)
             .background(if (!notification.read) colors.card else colors.background, shape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button) { onClick() })
             .padding(14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,

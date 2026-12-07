@@ -21,6 +21,8 @@ import androidx.navigation.compose.rememberNavController
 import fr.coloc.app.ui.widgets.WidgetPageScreen
 import fr.coloc.app.data.model.WidgetKind
 import fr.coloc.app.ui.BottomBar
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
+import fr.coloc.app.ui.components.OfflineReadOnlyBanner
 import fr.coloc.app.ui.auth.login.LoginScreen
 import fr.coloc.app.ui.auth.register.RegisterScreen
 import fr.coloc.app.ui.chat.ChatScreen
@@ -41,12 +43,21 @@ import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
 @Composable
-internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidgets: () -> Unit = {}, onPageOpened: () -> Unit = {}) {
+internal fun ColocApp(
+    loggedIn: Boolean,
+    requestedPage: String? = null,
+    offline: Boolean = false,
+    offlineAccessAvailable: Boolean = false,
+    onEnterOffline: () -> Unit = {},
+    onWidgets: () -> Unit = {},
+    onPageOpened: () -> Unit = {},
+) {
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
     val fridgeViewModel: FridgeViewModel = viewModel(factory = FridgeViewModel.Factory)
     var addProduct by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    LaunchedEffect(offline) { if (offline) addProduct = false }
     // Après connexion ou inscription : demande système des notifications (Android 13+).
     // Une fois acceptée, OneSignal crée l'abonnement et ColocApplication l'enregistre côté serveur.
     val askNotifications: () -> Unit = {
@@ -71,6 +82,7 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
     }
 
     ColocTheme {
+        CompositionLocalProvider(LocalOfflineReadOnly provides offline) {
         val topInset = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
         val bottomInset = with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
         val page: @Composable (@Composable ColumnScope.() -> Unit) -> Unit = { content ->
@@ -97,6 +109,13 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                         onForgotPassword = {},
                         onRegister = { navController.navigate(Destination.REGISTER) },
                         modifier = authPage,
+                        offlineAccessAvailable = offlineAccessAvailable,
+                        onOfflineAccess = {
+                            onEnterOffline()
+                            navController.navigate(Destination.HOME) {
+                                popUpTo(Destination.LOGIN) { inclusive = true }
+                            }
+                        },
                     )
                 }
                 composable(Destination.REGISTER) {
@@ -192,8 +211,11 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                 BottomBar(currentRoute, selectTab, { addProduct = true }, Modifier
                     .align(Alignment.BottomCenter).padding(start = 20.dp, end = 20.dp, bottom = bottomInset + 8.dp))
             }
+            if (offline && currentRoute != Destination.LOGIN && currentRoute != Destination.REGISTER) {
+                OfflineReadOnlyBanner(Modifier.align(Alignment.TopCenter).padding(top = topInset + 6.dp))
+            }
         }
-        if (addProduct) {
+        if (addProduct && !offline) {
             AddProductDialog(
                 onDismiss = { addProduct = false },
                 onAdd = { name, mine ->
@@ -202,6 +224,7 @@ internal fun ColocApp(loggedIn: Boolean, requestedPage: String? = null, onWidget
                     addProduct = false
                 },
             )
+        }
         }
     }
 }

@@ -1,6 +1,7 @@
 package fr.coloc.app.data.remote
 
 import fr.coloc.app.BuildConfig
+import fr.coloc.app.data.local.ApiResponseCacheRepository
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.remote.api.AuthApi
 import kotlinx.serialization.json.Json
@@ -24,16 +25,22 @@ internal fun createRetrofit(baseUrl: String, tokens: TokenStore): Retrofit =
     createRetrofit(baseUrl, createHttpClient(baseUrl, tokens))
 
 /** Client authentifié (token + refresh sur 401), partagé par Retrofit et le WebSocket. */
-internal fun createHttpClient(baseUrl: String, tokens: TokenStore): OkHttpClient {
+internal fun createHttpClient(
+    baseUrl: String,
+    tokens: TokenStore,
+    responseCache: ApiResponseCacheRepository? = null,
+    availability: NetworkAvailability? = null,
+): OkHttpClient {
     val base = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
     val refresher = createRetrofit(baseUrl, base).create<AuthApi>()
-    return base.newBuilder()
-        .addInterceptor(AuthInterceptor(tokens))
-        .authenticator(TokenAuthenticator(tokens, refresher))
-        .build()
+    val builder = base.newBuilder().addInterceptor(AuthInterceptor(tokens))
+    if (responseCache != null && availability != null) {
+        builder.addInterceptor(CachedApiResponseInterceptor(baseUrl, tokens, responseCache, availability))
+    }
+    return builder.authenticator(TokenAuthenticator(tokens, refresher)).build()
 }
 
 internal fun createRetrofit(baseUrl: String, client: OkHttpClient): Retrofit = Retrofit.Builder()

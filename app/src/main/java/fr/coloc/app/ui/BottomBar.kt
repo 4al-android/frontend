@@ -22,6 +22,7 @@ import fr.coloc.app.navigation.Destination
 import fr.coloc.app.navigation.HomeTab
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
@@ -38,11 +39,13 @@ internal fun BottomBar(currentRoute: String?, onSelect: (HomeTab) -> Unit, onAdd
             Modifier.weight(1f, fill = false).width(62.dp)) { onSelect(HomeTab.HOME) }
         NavItem(HomeTab.FRIGO.label, R.drawable.fig_fridge, currentRoute == HomeTab.FRIGO.route,
             Modifier.weight(1f, fill = false).width(62.dp)) { onSelect(HomeTab.FRIGO) }
-        Box(
-            Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(colors.accent)
-                .clickable(role = Role.Button, onClick = onAdd),
-            contentAlignment = Alignment.Center,
-        ) { Glyph(R.drawable.fig_add, 26.dp, Color.White, "Ajouter un produit") }
+        if (!LocalOfflineReadOnly.current) {
+            Box(
+                Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(colors.accent)
+                    .clickable(role = Role.Button, onClick = onAdd),
+                contentAlignment = Alignment.Center,
+            ) { Glyph(R.drawable.fig_add, 26.dp, Color.White, "Ajouter un produit") }
+        }
         NavItem(
             HomeTab.COURSES.label,
             R.drawable.fig_basket,

@@ -42,7 +42,7 @@ internal data class WidgetPickerItem(
 )
 
 @Composable
-internal fun WidgetPicker(onDismiss: () -> Unit) {
+internal fun WidgetPicker(onDismiss: () -> Unit, readOnly: Boolean = false) {
     val context = LocalContext.current
     val manager = remember(context) { AppWidgetManager.getInstance(context) }
     val items = remember(context) {
@@ -66,8 +66,9 @@ internal fun WidgetPicker(onDismiss: () -> Unit) {
     ) {
         WidgetPickerContent(
             items = items,
-            canPin = manager.isRequestPinAppWidgetSupported,
-            showSampleToggle = BuildConfig.DEBUG,
+            canPin = !readOnly && manager.isRequestPinAppWidgetSupported,
+            readOnly = readOnly,
+            showSampleToggle = BuildConfig.DEBUG && !readOnly,
             useSamples = demo,
             onToggleSamples = { WidgetRefreshService.setSampleData(context, !demo) },
             onPin = { item ->
@@ -83,6 +84,7 @@ internal fun WidgetPicker(onDismiss: () -> Unit) {
 internal fun WidgetPickerContent(
     items: List<WidgetPickerItem>,
     canPin: Boolean,
+    readOnly: Boolean = false,
     showSampleToggle: Boolean,
     useSamples: Boolean,
     onToggleSamples: () -> Unit,
@@ -112,7 +114,9 @@ internal fun WidgetPickerContent(
                         Text(if (useSamples) "Utiliser les données de la coloc" else "Utiliser les données de test")
                     }
                 }
-                if (!canPin) {
+                if (readOnly) {
+                    Label("Les widgets restent consultables hors connexion.", 13, 500, colors.muted)
+                } else if (!canPin) {
                     Label(
                         "Ajoute les widgets depuis l’écran d’accueil de ton téléphone.",
                         13,

@@ -22,13 +22,21 @@ internal class FridgeRepository(
     private val tokens: TokenStore? = null,
     initial: List<Product> = demoProducts,
 ) {
-    private val _products = MutableStateFlow(initial)
+    private val _products = MutableStateFlow(if (tokens?.hasOfflineSession == true) emptyList() else initial)
     val products: StateFlow<List<Product>> = _products.asStateFlow()
     private var colocationId: String? = null
     private var myId: String? = null
+    private var loadedSession = tokens?.session?.value
 
     suspend fun load(): List<Product> {
-        if (tokens?.isLoggedIn == true && api != null && me != null) {
+        val session = tokens?.session?.value
+        if (session != loadedSession) {
+            loadedSession = session
+            colocationId = null
+            myId = null
+            _products.value = emptyList()
+        }
+        if (tokens?.hasOfflineSession == true && api != null && me != null) {
             val profile = apiCall { me.getMe() }.getOrNull()
             val colocation = profile?.colocation
             if (colocation != null) {
@@ -50,6 +58,7 @@ internal class FridgeRepository(
     }
 
     suspend fun setQuantity(id: String, quantity: Int) {
+        if (tokens?.isOfflineOnly == true) return
         val current = _products.value.find { it.id == id }
         val oldQty = current?.quantity ?: 0
         val targetQty = quantity.coerceAtLeast(0)
@@ -72,6 +81,7 @@ internal class FridgeRepository(
     suspend fun setQuantity(id: Int, quantity: Int) = setQuantity(id.toString(), quantity)
 
     suspend fun add(name: String, category: Category = Category.Pantry, mine: Boolean = false) {
+        if (tokens?.isOfflineOnly == true) return
         require(name.isNotBlank())
         val cid = colocationId
         if (tokens?.isLoggedIn == true && api != null && cid != null) {
@@ -104,6 +114,7 @@ internal class FridgeRepository(
     }
 
     suspend fun consume(id: String) {
+        if (tokens?.isOfflineOnly == true) return
         _products.update { products -> products.map { if (it.id == id) it.copy(quantity = 0) else it } }
         val cid = colocationId
         if (tokens?.isLoggedIn == true && api != null && cid != null) {
@@ -112,6 +123,7 @@ internal class FridgeRepository(
     }
 
     suspend fun delete(id: String) {
+        if (tokens?.isOfflineOnly == true) return
         _products.update { products -> products.filterNot { it.id == id } }
         val cid = colocationId
         if (tokens?.isLoggedIn == true && api != null && cid != null) {
@@ -120,6 +132,7 @@ internal class FridgeRepository(
     }
 
     suspend fun restock(id: String) {
+        if (tokens?.isOfflineOnly == true) return
         val cid = colocationId
         if (tokens?.isLoggedIn == true && api != null && cid != null) {
             apiCall { api.restock(cid, id) }

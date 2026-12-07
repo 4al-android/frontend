@@ -18,6 +18,7 @@ import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Caption
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.LoadingIndicator
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.theme.colors
@@ -45,6 +46,8 @@ private fun ColumnScope.NotificationsContent(
     onMarkAllRead: () -> Unit,
     onRetry: () -> Unit,
 ) {
+    val readOnly = LocalOfflineReadOnly.current
+
     /* Header */
     Row(
         Modifier.fillMaxWidth(),
@@ -53,7 +56,7 @@ private fun ColumnScope.NotificationsContent(
         RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
         Spacer(Modifier.width(14.dp))
         Label("Notifications", 24, 800, modifier = Modifier.weight(1f), line = 33, tracking = -0.48)
-        if (state.hasUnread) {
+        if (state.hasUnread && !readOnly) {
             Label(
                 "Tout lire", 13, 700, colors.accentText,
                 Modifier.clickable(role = Role.Button, onClick = onMarkAllRead).padding(vertical = 5.dp),
@@ -88,7 +91,7 @@ private fun ColumnScope.NotificationsContent(
         Section("Nouvelles", "${state.unreadCount}")
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             state.newNotifications.forEach { notif ->
-                NotificationItem(notif, { onNotificationClick(notif.id) })
+                NotificationItem(notif, if (readOnly) null else { { onNotificationClick(notif.id) } })
             }
         }
     }
@@ -98,7 +101,7 @@ private fun ColumnScope.NotificationsContent(
         Section("Plus anciennes", "")
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             state.readNotifications.forEach { notif ->
-                NotificationItem(notif, { onNotificationClick(notif.id) })
+                NotificationItem(notif, if (readOnly) null else { { onNotificationClick(notif.id) } })
             }
         }
     }

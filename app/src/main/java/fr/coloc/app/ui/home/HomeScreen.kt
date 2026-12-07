@@ -91,9 +91,12 @@ private fun ColumnScope.HomeContent(
                 colors.greenBg, Modifier.weight(1f), onFridge)
         }
     }
-    Section("Fil de la coloc", "Tout voir") { showActivity = true }
-    ActivityCard(state.activity, onThanks)
-    if (showActivity) {
+    val hasActivity = state.activity.articles > 0 || state.activity.items.isNotEmpty()
+    if (hasActivity) {
+        Section("Fil de la coloc", "Tout voir") { showActivity = true }
+        ActivityCard(state.activity, onThanks)
+    }
+    if (showActivity && hasActivity) {
         AlertDialog(
             onDismissRequest = { showActivity = false },
             title = { Label("Fil de la coloc", 21, 800) },

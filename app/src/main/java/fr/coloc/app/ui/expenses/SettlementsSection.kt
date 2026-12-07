@@ -24,7 +24,7 @@ import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.theme.colors
 
 @Composable
-internal fun SettlementsSection(debts: List<Debt>, busy: Boolean, onSettle: (Debt) -> Unit) {
+internal fun SettlementsSection(debts: List<Debt>, busy: Boolean, onSettle: (Debt) -> Unit, readOnly: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Label("Remboursements suggérés", 21, 800, line = 29, tracking = -0.42)
         if (debts.isEmpty()) {
@@ -37,7 +37,7 @@ internal fun SettlementsSection(debts: List<Debt>, busy: Boolean, onSettle: (Deb
             Panel(Modifier.fillMaxWidth(), radius = 24.dp) {
                 debts.forEachIndexed { index, debt ->
                     if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
-                    DebtRow(debt, busy, onSettle)
+                    DebtRow(debt, busy, onSettle, readOnly)
                 }
             }
         }
@@ -45,7 +45,7 @@ internal fun SettlementsSection(debts: List<Debt>, busy: Boolean, onSettle: (Deb
 }
 
 @Composable
-private fun DebtRow(debt: Debt, busy: Boolean, onSettle: (Debt) -> Unit) {
+private fun DebtRow(debt: Debt, busy: Boolean, onSettle: (Debt) -> Unit, readOnly: Boolean) {
     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Initials(initials(debt.from), colors.second, 28.dp, 10)
         Label("›", 14, 700, colors.muted, Modifier.padding(horizontal = 6.dp))
@@ -54,7 +54,7 @@ private fun DebtRow(debt: Debt, busy: Boolean, onSettle: (Debt) -> Unit) {
             Label("${debt.from} doit à ${debt.to}", 12, 600, colors.muted)
             Label(debt.amount.euros(), 17, 800)
         }
-        if (debt.involvesMe) {
+        if (debt.involvesMe && !readOnly) {
             Label(
                 if (busy) "…" else "Régler", 13, 700, Color.White,
                 Modifier.clip(RoundedCornerShape(50)).background(colors.accent)

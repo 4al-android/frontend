@@ -45,7 +45,7 @@ internal class ChatViewModel(
             ).copy(draft = screen.draft, loading = screen.loading, sending = screen.sending, error = screen.error)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChatUiState(loading = true))
 
-    fun onStart() {
+    fun onStart(readOnly: Boolean = false) {
         if (listening?.isActive == true) return
         listening = viewModelScope.launch {
             if (!loaded) {
@@ -63,6 +63,7 @@ internal class ChatViewModel(
                     local.update { it.copy(loading = false) }
                 }
             }
+            if (readOnly) return@launch
             listenChat()
             local.update { it.copy(error = "Tu ne fais plus partie de cette colocation.") }
         }

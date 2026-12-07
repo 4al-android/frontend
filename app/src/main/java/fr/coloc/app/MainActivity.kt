@@ -6,9 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.coloc.app.navigation.ColocApp
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.widgets.WidgetPicker
@@ -24,12 +26,31 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.auto(0, 0),
             navigationBarStyle = SystemBarStyle.auto(0, 0),
         )
-        val loggedIn = (application as ColocApplication).isLoggedInUseCase()
+        val colocApplication = application as ColocApplication
+        val hasSavedSession = colocApplication.isLoggedInUseCase()
+        val startsOffline = !hasSavedSession &&
+            !colocApplication.networkAvailability.hasNetwork.value && colocApplication.hasOfflineSession
+        if (startsOffline) colocApplication.enterOfflineSession()
+        val loggedIn = hasSavedSession || startsOffline
         handleIntent(intent)
         setContent {
-            ColocApp(loggedIn, requestedPage, onWidgets = { showPicker = true }) { requestedPage = null }
+            val isOnline by colocApplication.networkAvailability.isOnline.collectAsStateWithLifecycle()
+            val offlineOnly by colocApplication.offlineOnlySession.collectAsStateWithLifecycle()
+            val offline = !isOnline || offlineOnly
+            LaunchedEffect(offline) {
+                if (offline) WidgetRefreshService.refreshInstalled(colocApplication)
+            }
+            ColocApp(
+                loggedIn = loggedIn,
+                requestedPage = requestedPage,
+                offline = offline,
+                offlineAccessAvailable = colocApplication.hasOfflineSession,
+                onEnterOffline = colocApplication::enterOfflineSession,
+                onWidgets = { showPicker = true },
+                onPageOpened = { requestedPage = null },
+            )
             if (showPicker) ColocTheme {
-                WidgetPicker(onDismiss = { showPicker = false })
+                WidgetPicker(onDismiss = { showPicker = false }, readOnly = offline)
             }
         }
     }

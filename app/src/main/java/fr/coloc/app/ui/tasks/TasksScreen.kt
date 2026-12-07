@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +42,7 @@ import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Heading
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.theme.colors
@@ -74,18 +76,22 @@ private fun ColumnScope.TasksContent(
     onLogin: () -> Unit,
 ) {
     var showCreateDialog by rememberSaveable { mutableStateOf(false) }
+    val readOnly = LocalOfflineReadOnly.current
+    LaunchedEffect(readOnly) { if (readOnly) showCreateDialog = false }
 
     Heading("Tâches", formatWeekEyebrow(state.week)) {
-        Box(
-            Modifier.size(48.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(colors.accent)
-                .clickable(enabled = state.loaded && !state.busy, role = Role.Button) {
-                    showCreateDialog = true
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Glyph(R.drawable.fig_add, 22.dp, Color.White, "Ajouter une tâche")
+        if (!readOnly) {
+            Box(
+                Modifier.size(48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(colors.accent)
+                    .clickable(enabled = state.loaded && !state.busy, role = Role.Button) {
+                        showCreateDialog = true
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Glyph(R.drawable.fig_add, 22.dp, Color.White, "Ajouter une tâche")
+            }
         }
     }
 
@@ -146,7 +152,7 @@ private fun ColumnScope.TasksContent(
                         index = index,
                         showAssignee = true,
                         busy = state.busy,
-                        onUndo = if (task.canUndo) { { onUndo(task.id) } } else null,
+                        onUndo = if (!readOnly && task.canUndo) { { onUndo(task.id) } } else null,
                     )
                 }
             }
@@ -180,7 +186,7 @@ private fun ColumnScope.TasksContent(
                         index = index,
                         showAssignee = state.tab == TaskTab.ALL,
                         busy = state.busy,
-                        onComplete = { onComplete(task.id) },
+                        onComplete = if (readOnly) null else { { onComplete(task.id) } },
                     )
                 }
             }
@@ -195,14 +201,14 @@ private fun ColumnScope.TasksContent(
                         index = index,
                         showAssignee = state.tab == TaskTab.ALL,
                         busy = state.busy,
-                        onUndo = if (task.canUndo) { { onUndo(task.id) } } else null,
+                        onUndo = if (!readOnly && task.canUndo) { { onUndo(task.id) } } else null,
                     )
                 }
             }
         }
     }
 
-    if (showCreateDialog) {
+    if (showCreateDialog && !readOnly) {
         CreateTaskDialog(
             members = state.members,
             defaultAssigneeId = state.currentUserId ?: state.members.firstOrNull()?.id,

@@ -27,6 +27,7 @@ import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Heading
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
@@ -89,6 +90,8 @@ private fun ColumnScope.FridgeContent(
         Panel(Modifier.fillMaxWidth()) {
             Label("Aucun produit", 15, modifier = Modifier.padding(16.dp))
         }
+    } else if (LocalOfflineReadOnly.current) {
+        ProductList(state.inventory) { }
     } else {
         ProductList(state.inventory) { product -> QuantityControl(product, onQuantity) }
     }
