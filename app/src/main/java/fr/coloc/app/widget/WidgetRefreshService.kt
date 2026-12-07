@@ -10,6 +10,7 @@ import android.os.Build
 import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import fr.coloc.app.BuildConfig
+import fr.coloc.app.ColocApplication
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -120,9 +121,14 @@ internal class WidgetRefreshService : JobService() {
             if (samplesEnabled(context)) return
             val id = FIRST_ID + index
             val scheduler = context.getSystemService(JobScheduler::class.java)
-            if (!userInitiated && scheduler.getPendingJob(id) != null) return
+            val app = context.applicationContext as ColocApplication
+            val offline = !app.networkAvailability.isOnline.value || app.offlineOnlySession.value
+            if (scheduler.getPendingJob(id) != null) {
+                if (!offline || userInitiated) return
+                scheduler.cancel(id)
+            }
             val builder = JobInfo.Builder(id, ComponentName(context, WidgetRefreshService::class.java))
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setRequiredNetworkType(if (offline) JobInfo.NETWORK_TYPE_NONE else JobInfo.NETWORK_TYPE_ANY)
                 .setBackoffCriteria(10_000, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
             if (userInitiated && android.os.Build.VERSION.SDK_INT >= 31) {
                 if (scheduler.schedule(builder.setExpedited(true).build()) == JobScheduler.RESULT_SUCCESS) return
