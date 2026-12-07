@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +41,7 @@ import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Heading
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.LoadingIndicator
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.theme.colors
@@ -98,6 +100,10 @@ private fun ColumnScope.CoursesContent(
     onExpenses: () -> Unit,
     onLogin: () -> Unit,
 ) {
+    val readOnly = LocalOfflineReadOnly.current
+    var showCheckout by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(readOnly) { if (readOnly) showCheckout = false }
+
     Heading("Courses", "LISTE COMMUNE · ${state.toBuyCount} À ACHETER") {}
     state.error?.let { error ->
         Panel(Modifier.fillMaxWidth(), 20.dp) {
@@ -113,12 +119,11 @@ private fun ColumnScope.CoursesContent(
         if (state.busy) CenteredLoading("Chargement de la liste…")
         return
     }
-    AddArticleBar(onAdd, onScan, enabled = !state.busy)
+    if (!readOnly) AddArticleBar(onAdd, onScan, enabled = !state.busy)
     state.expenses?.let { SharedExpensesCard(it, onExpenses) }
     Section("À acheter · ${state.toBuyCount}", "Trier · ${state.sort.label}", onCycleSort)
-    ShoppingListCard(state.sortedArticles, onToggle, enabled = !state.busy)
-    if (state.toCheckout.isEmpty()) return
-    var showCheckout by rememberSaveable { mutableStateOf(false) }
+    ShoppingListCard(state.sortedArticles, onToggle, enabled = !state.busy && !readOnly, readOnly = readOnly)
+    if (readOnly || state.toCheckout.isEmpty()) return
     val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier.fillMaxWidth().height(56.dp).clip(shape).background(colors.accent)

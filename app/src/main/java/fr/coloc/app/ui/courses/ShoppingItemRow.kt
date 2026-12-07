@@ -30,19 +30,24 @@ import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 
 @Composable
-internal fun ShoppingItemRow(article: ShoppingArticle, onToggle: () -> Unit, enabled: Boolean = true) {
+internal fun ShoppingItemRow(article: ShoppingArticle, onToggle: () -> Unit, enabled: Boolean = true, readOnly: Boolean = false) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 76.dp)
-            .toggleable(article.checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
+            .then(
+                if (readOnly) Modifier
+                else Modifier.toggleable(article.checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() }),
+            )
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(
-            Modifier.size(28.dp).background(if (article.checked) colors.accent else Color.Transparent, CircleShape)
-                .border(2.dp, if (article.checked) colors.accent else colors.muted, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) { if (article.checked) Glyph(R.drawable.fig_check, 16.dp, Color.White) }
+        if (!readOnly) {
+            Box(
+                Modifier.size(28.dp).background(if (article.checked) colors.accent else Color.Transparent, CircleShape)
+                    .border(2.dp, if (article.checked) colors.accent else colors.muted, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { if (article.checked) Glyph(R.drawable.fig_check, 16.dp, Color.White) }
+        }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Label(article.name, 17, 700, if (article.checked) colors.muted else colors.text)
             Label(articleSubtitle(article), 14, 500, colors.muted)
