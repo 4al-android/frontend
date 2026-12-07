@@ -16,17 +16,26 @@ internal class TokenStore(private val prefs: SharedPreferences? = null) {
     private var persisted = current != null
 
     private val activeSession = MutableStateFlow(current?.let {
-        prefs?.getString(SESSION, null) ?: UUID.randomUUID().toString().also { id ->
-            prefs?.edit()?.putString(SESSION, id)?.apply()
+        prefs?.getString(SESSION, null) ?: prefs?.getString(OFFLINE_SESSION, null) ?: UUID.randomUUID().toString().also { id ->
+            prefs?.edit()?.putString(SESSION, id)?.putString(OFFLINE_SESSION, id)?.apply()
         }
-    })
+    } ?: prefs?.getString(OFFLINE_SESSION, null))
     val session = activeSession.asStateFlow()
+    private val offlineOnlyState = MutableStateFlow(false)
+    val offlineOnly = offlineOnlyState.asStateFlow()
 
     val isLoggedIn: Boolean get() = current != null
+    val hasOfflineSession: Boolean get() = activeSession.value != null
+    val isOfflineOnly: Boolean get() = offlineOnlyState.value
+
+    fun enterOfflineSession() {
+        if (hasOfflineSession) offlineOnlyState.value = true
+    }
 
     fun save(tokens: Tokens, persist: Boolean) {
         current = tokens
         persisted = persist
+        offlineOnlyState.value = false
         activeSession.value = UUID.randomUUID().toString()
         write()
     }
@@ -38,6 +47,7 @@ internal class TokenStore(private val prefs: SharedPreferences? = null) {
 
     fun clear() {
         current = null
+        offlineOnlyState.value = false
         activeSession.value = null
         write()
     }
@@ -45,13 +55,19 @@ internal class TokenStore(private val prefs: SharedPreferences? = null) {
     private fun write() {
         val prefs = prefs ?: return
         val tokens = current.takeIf { persisted }
+        val session = activeSession.value
         prefs.edit().apply {
+            if (session == null) {
+                remove(OFFLINE_SESSION)
+            } else {
+                putString(OFFLINE_SESSION, session)
+            }
             if (tokens == null) {
                 remove(SESSION)
                 remove(ACCESS)
                 remove(REFRESH)
             } else {
-                putString(SESSION, activeSession.value)
+                putString(SESSION, session)
                 putString(ACCESS, tokens.access)
                 putString(REFRESH, tokens.refresh)
             }
@@ -60,6 +76,7 @@ internal class TokenStore(private val prefs: SharedPreferences? = null) {
 
     private companion object {
         const val SESSION = "session_id"
+        const val OFFLINE_SESSION = "offline_session_id"
         const val ACCESS = "access_token"
         const val REFRESH = "refresh_token"
 
