@@ -15,6 +15,7 @@ import fr.coloc.app.data.model.Activity
 import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Initials
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.Stat
 import fr.coloc.app.ui.theme.colors
@@ -24,6 +25,7 @@ import fr.coloc.app.ui.theme.memberColor
 @Composable
 internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
     val extra = activity.articles - activity.items.size
+    val readOnly = LocalOfflineReadOnly.current
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -57,7 +59,9 @@ internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onThanks),
+                    Modifier.heightIn(min = 48.dp).then(
+                        if (readOnly) Modifier else Modifier.clickable(role = Role.Button, onClick = onThanks),
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
