@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +42,8 @@ internal fun LoginScreen(
     onForgotPassword: () -> Unit,
     onRegister: () -> Unit,
     modifier: Modifier = Modifier,
+    offlineAccessAvailable: Boolean = false,
+    onOfflineAccess: () -> Unit = {},
     viewModel: LoginViewModel = viewModel(factory = LoginViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -49,6 +52,8 @@ internal fun LoginScreen(
         state, viewModel::onEmail, viewModel::onPassword, viewModel::onStayConnected,
         viewModel::onLogin, onForgotPassword, onRegister,
         modifier = modifier,
+        offlineAccessAvailable = offlineAccessAvailable,
+        onOfflineAccess = onOfflineAccess,
     )
 }
 
@@ -62,6 +67,8 @@ private fun LoginContent(
     onForgotPassword: () -> Unit,
     onRegister: () -> Unit,
     modifier: Modifier = Modifier,
+    offlineAccessAvailable: Boolean = false,
+    onOfflineAccess: () -> Unit = {},
 ) {
     Column(modifier) {
         Spacer(Modifier.height(36.dp))
@@ -126,6 +133,12 @@ private fun LoginContent(
                 disabledContentColor = Color.White,
             ),
         ) { Label(if (state.loading) "Connexion…" else "Se connecter", 17, 700, Color.White) }
+
+        if (offlineAccessAvailable) {
+            TextButton(onClick = onOfflineAccess, modifier = Modifier.fillMaxWidth()) {
+                Label("Accéder aux données enregistrées", 14, 700, colors.accentText)
+            }
+        }
 
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {

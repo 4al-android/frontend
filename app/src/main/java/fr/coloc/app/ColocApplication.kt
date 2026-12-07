@@ -6,7 +6,10 @@ import com.onesignal.OneSignal
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState
 import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.local.ApiResponseCacheRepository
+import fr.coloc.app.data.local.ColocDatabase
 import fr.coloc.app.data.remote.API_BASE_URL
+import fr.coloc.app.data.remote.NetworkAvailability
 import fr.coloc.app.data.remote.RealtimeClient
 import fr.coloc.app.data.remote.createHttpClient
 import fr.coloc.app.data.remote.createRetrofit
@@ -77,7 +80,17 @@ import retrofit2.create
 class ColocApplication : Application() {
     private val appScope = MainScope()
     private val tokenStore by lazy { TokenStore(getSharedPreferences("session", MODE_PRIVATE)) }
-    private val httpClient by lazy { createHttpClient(API_BASE_URL, tokenStore) }
+    private val database by lazy { ColocDatabase.create(this) }
+    private val responseCacheRepository by lazy { ApiResponseCacheRepository(database.cachedApiResponseDao()) }
+    internal val networkAvailability by lazy { NetworkAvailability(this) }
+    internal val hasOfflineSession: Boolean get() = tokenStore.hasOfflineSession
+    internal val offlineOnlySession get() = tokenStore.offlineOnly
+
+    internal fun enterOfflineSession() = tokenStore.enterOfflineSession()
+
+    private val httpClient by lazy {
+        createHttpClient(API_BASE_URL, tokenStore, responseCacheRepository, networkAvailability)
+    }
     private val retrofit by lazy { createRetrofit(API_BASE_URL, httpClient) }
 
     private val realtimeClient by lazy { RealtimeClient(httpClient, API_BASE_URL) }
@@ -173,7 +186,14 @@ class ColocApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         appScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            tokenStore.session.drop(1).collect { WidgetRefreshService.refreshInstalled(this@ColocApplication) }
+            var previousSession = tokenStore.session.value
+            tokenStore.session.drop(1).collect { session ->
+                if (previousSession != null && previousSession != session) {
+                    responseCacheRepository.clearSession(previousSession!!)
+                }
+                previousSession = session
+                WidgetRefreshService.refreshInstalled(this@ColocApplication)
+            }
         }
         appScope.launch(Dispatchers.IO) {
             WidgetRefreshService.registerPreviews(this@ColocApplication)
