@@ -32,6 +32,7 @@ import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.LoadingIndicator
+import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.theme.colors
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -43,11 +44,20 @@ internal fun ChatScreen(
     viewModel: ChatViewModel = viewModel(factory = ChatViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LifecycleStartEffect(viewModel) {
-        viewModel.onStart()
+    val readOnly = LocalOfflineReadOnly.current
+    LifecycleStartEffect(viewModel, readOnly) {
+        viewModel.onStart(readOnly)
         onStopOrDispose { viewModel.onStop() }
     }
-    ChatContent(state, onBack, viewModel::onDraftChange, viewModel::onSend, viewModel::onStart, modifier)
+    ChatContent(
+        state,
+        onBack,
+        viewModel::onDraftChange,
+        viewModel::onSend,
+        onRetry = { viewModel.onStart(readOnly) },
+        readOnly = readOnly,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -57,6 +67,7 @@ private fun ChatContent(
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
     onRetry: () -> Unit,
+    readOnly: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val focus = LocalFocusManager.current
@@ -86,7 +97,9 @@ private fun ChatContent(
             }
             else -> ChatMessageList(state.items, state.typing, state.typingInitials, body)
         }
-        MessageInputBar(state.draft, onDraftChange, onSend, gutter.padding(top = 4.dp, bottom = 12.dp), sending = state.sending)
+        if (!readOnly) {
+            MessageInputBar(state.draft, onDraftChange, onSend, gutter.padding(top = 4.dp, bottom = 12.dp), sending = state.sending)
+        }
     }
 }
 
