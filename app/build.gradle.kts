@@ -15,6 +15,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "API_BASE_URL", "\"https://api-android.remythibaut.fr/\"")
         buildConfigField("String", "ONESIGNAL_APP_ID", "\"1055c0be-8674-42e4-be45-e6a0766f5ebc\"")
     }
@@ -50,4 +51,7 @@ dependencies {
     testImplementation("org.json:json:20251224")
     testImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("com.squareup.okhttp3:mockwebserver3:5.5.1")
 }
