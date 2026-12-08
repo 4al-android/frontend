@@ -16,6 +16,7 @@ import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.theme.colors
 import fr.coloc.app.ui.theme.memberColor
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -37,23 +38,27 @@ internal fun WeeklyTasks(state: HomeUiState) {
             Box(Modifier.fillMaxWidth().height(8.dp).background(colors.raised, CircleShape)) {
                 Box(Modifier.fillMaxWidth(state.progress).fillMaxHeight().background(colors.accent, CircleShape))
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                state.contributions.forEach { ContributionBar(it) }
+            if (state.contributions.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                    state.contributions.forEachIndexed { index, item -> ContributionBar(item, index) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ContributionBar(contribution: Contribution) {
-    val color = memberColor(contribution.member)
+private fun ContributionBar(contribution: Contribution, index: Int) {
+    val palette = listOf(colors.accent, colors.second, colors.third)
+    val color = contribution.member?.let { memberColor(it) } ?: palette[abs(index) % palette.size]
+    val ratio = if (contribution.total <= 0) 0f else (contribution.done.toFloat() / contribution.total).coerceIn(0f, 1f)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val shape = RoundedCornerShape(14.dp)
         Box(Modifier.size(56.dp).background(colors.raised, shape), contentAlignment = Alignment.BottomCenter) {
-            Box(Modifier.fillMaxWidth().fillMaxHeight(contribution.done.toFloat() / contribution.total).background(color, shape))
+            Box(Modifier.fillMaxWidth().fillMaxHeight(ratio).background(color, shape))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Initials(contribution.member.initials, color, 28.dp, 11)
+            Initials(contribution.initials, color, 28.dp, 11)
             Label("${contribution.done}/${contribution.total}", 11, 700, tracking = 0.55)
         }
     }
