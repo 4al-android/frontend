@@ -20,38 +20,64 @@ import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.Stat
 import fr.coloc.app.ui.theme.colors
 import fr.coloc.app.ui.theme.memberColor
+import kotlin.math.abs
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
     val extra = activity.articles - activity.items.size
     val readOnly = LocalOfflineReadOnly.current
+    val avatarColor = activity.author?.let { memberColor(it) } ?: colors.second
+    val icon = when (activity.type) {
+        "task_completed", "task_acknowledged" -> R.drawable.fig_tasks
+        "fridge_item_added" -> R.drawable.fig_fridge
+        "expense_added", "settlement_done" -> R.drawable.fig_euro
+        "member_joined", "member_left" -> R.drawable.fig_members
+        else -> R.drawable.fig_basket_activity
+    }
+    val subtitle = listOf(activity.timeAgo, activity.place.takeIf { activity.type == "shopping_done" }.orEmpty())
+        .filter { it.isNotBlank() }
+        .joinToString(" · ")
+
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Initials(activity.author.initials, memberColor(activity.author), 38.dp, 14)
+                Initials(activity.authorInitials, avatarColor, 38.dp, 14)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Label("${activity.author.label} a fait les courses", 15, 700, line = 20)
-                    Label("${activity.timeAgo} · ${activity.place}", 12, 500, colors.muted, line = 16)
+                    Label(activity.title, 15, 700, line = 20)
+                    if (subtitle.isNotBlank()) {
+                        Label(subtitle, 12, 500, colors.muted, line = 16)
+                    }
                 }
                 Box(Modifier.size(38.dp).background(colors.raised, CircleShape), contentAlignment = Alignment.Center) {
-                    Glyph(R.drawable.fig_basket_activity, 18.dp, colors.accentText)
+                    Glyph(icon, 18.dp, colors.accentText)
                 }
             }
-            FlowRow(
-                Modifier.fillMaxWidth().background(colors.raised, RoundedCornerShape(20.dp)).padding(14.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                (activity.items + if (extra > 0) listOf("+$extra") else emptyList()).forEach { item ->
-                    Label(item, 12, 700, modifier = Modifier.background(colors.card, CircleShape)
-                        .padding(horizontal = 10.dp, vertical = 6.dp))
+            if (activity.type == "shopping_done") {
+                if (activity.items.isNotEmpty() || extra > 0) {
+                    FlowRow(
+                        Modifier.fillMaxWidth().background(colors.raised, RoundedCornerShape(20.dp)).padding(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        (activity.items + if (extra > 0) listOf("+$extra") else emptyList()).forEach { item ->
+                            Label(
+                                item, 12, 700,
+                                modifier = Modifier.background(colors.card, CircleShape)
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
                 }
-            }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Stat("ARTICLES", activity.articles.toString())
-                Stat("TOTAL", "%d,%02d".format(activity.totalCents / 100, activity.totalCents % 100), "€")
-                Stat("AU FRIGO", activity.inFridge.toString(), "/ ${activity.articles}", colors.accentText)
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Stat("ARTICLES", activity.articles.toString())
+                    Stat("TOTAL", "%d,%02d".format(activity.totalCents / 100, activity.totalCents % 100), "€")
+                    Stat("AU FRIGO", activity.inFridge.toString(), "/ ${activity.articles}", colors.accentText)
+                }
+            } else if (activity.place.isNotBlank()) {
+                Box(Modifier.fillMaxWidth().background(colors.raised, RoundedCornerShape(16.dp)).padding(14.dp)) {
+                    Label(activity.place, 13, 700)
+                }
             }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -59,17 +85,30 @@ internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    Modifier.heightIn(min = 48.dp).then(
+                    Modifier.heightIn(min = 44.dp).then(
                         if (readOnly) Modifier else Modifier.clickable(role = Role.Button, onClick = onThanks),
                     ),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Glyph(R.drawable.fig_heart, 18.dp, description = if (activity.thanked) "Retirer mon merci" else "Dire merci")
-                    Label("${activity.thanks + if (activity.thanked) 1 else 0} mercis", 13, 700)
+                    Glyph(
+                        R.drawable.fig_heart,
+                        18.dp,
+                        tint = if (activity.thanked) colors.accentText else colors.muted,
+                        description = if (activity.thanked) "Retirer mon merci" else "Dire merci",
+                    )
+                    Label(
+                        "${activity.thanks} merci${if (activity.thanks > 1) "s" else ""}",
+                        13,
+                        700,
+                        color = if (activity.thanked) colors.accentText else colors.text,
+                    )
                 }
+                val palette = listOf(colors.accent, colors.second, colors.third)
                 Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-                    activity.thankedBy.forEach { Initials(it.initials, memberColor(it), 28.dp, 11) }
+                    activity.thankedByInitials.forEachIndexed { idx, init ->
+                        Initials(init, palette[abs(idx) % palette.size], 28.dp, 11)
+                    }
                 }
             }
         }
