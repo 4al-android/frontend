@@ -39,7 +39,6 @@ import fr.coloc.app.ui.theme.colors
 @Composable
 internal fun LoginScreen(
     onLoggedIn: () -> Unit,
-    onForgotPassword: () -> Unit,
     onRegister: () -> Unit,
     modifier: Modifier = Modifier,
     offlineAccessAvailable: Boolean = false,
@@ -50,7 +49,7 @@ internal fun LoginScreen(
     LaunchedEffect(state.loggedIn) { if (state.loggedIn) onLoggedIn() }
     LoginContent(
         state, viewModel::onEmail, viewModel::onPassword, viewModel::onStayConnected,
-        viewModel::onLogin, onForgotPassword, onRegister,
+        viewModel::onLogin, onRegister,
         modifier = modifier,
         offlineAccessAvailable = offlineAccessAvailable,
         onOfflineAccess = onOfflineAccess,
@@ -64,7 +63,6 @@ private fun LoginContent(
     onPassword: (String) -> Unit,
     onStayConnected: (Boolean) -> Unit,
     onLogin: () -> Unit,
-    onForgotPassword: () -> Unit,
     onRegister: () -> Unit,
     modifier: Modifier = Modifier,
     offlineAccessAvailable: Boolean = false,
@@ -100,24 +98,18 @@ private fun LoginContent(
         }
 
         Spacer(Modifier.height(14.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Row(
-                Modifier.weight(1f).clickable(role = Role.Checkbox) { onStayConnected(!state.stayConnected) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = state.stayConnected,
-                    onCheckedChange = null,
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = colors.accent, uncheckedColor = colors.border, checkmarkColor = Color.White,
-                    ),
-                )
-                Label("Rester connecté", 15, 600, modifier = Modifier.padding(start = 10.dp))
-            }
-            Label(
-                "Mot de passe oublié ?", 15, 700, colors.accentText,
-                Modifier.clickable(role = Role.Button, onClick = onForgotPassword).padding(vertical = 6.dp),
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Checkbox) { onStayConnected(!state.stayConnected) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(
+                checked = state.stayConnected,
+                onCheckedChange = null,
+                colors = CheckboxDefaults.colors(
+                    checkedColor = colors.accent, uncheckedColor = colors.border, checkmarkColor = Color.White,
+                ),
             )
+            Label("Rester connecté", 15, 600, modifier = Modifier.padding(start = 10.dp))
         }
 
         Spacer(Modifier.height(22.dp))
@@ -156,7 +148,7 @@ private fun LoginContent(
 private fun LoginPreview() = PreviewPage {
     LoginContent(
         LoginUiState(email = "remy.thibaut@mail.fr", password = "secret1234", stayConnected = true),
-        {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize(),
+        {}, {}, {}, {}, {}, Modifier.fillMaxSize(),
     )
 }
 
@@ -164,7 +156,7 @@ private fun LoginPreview() = PreviewPage {
 @Composable
 private fun LoginErrorPreview() = PreviewPage {
     LoginContent(
-        LoginUiState(email = "remy", error = loginInputError("remy", "")), {}, {}, {}, {}, {}, {},
+        LoginUiState(email = "remy", error = loginInputError("remy", "")), {}, {}, {}, {}, {},
         Modifier.fillMaxSize(),
     )
 }
@@ -173,7 +165,7 @@ private fun LoginErrorPreview() = PreviewPage {
 @Composable
 private fun LoginLoadingPreview() = PreviewPage {
     LoginContent(
-        LoginUiState(email = "remy@coloc.fr", password = "secret", loading = true), {}, {}, {}, {}, {}, {},
+        LoginUiState(email = "remy@coloc.fr", password = "secret", loading = true), {}, {}, {}, {}, {},
         Modifier.fillMaxSize(),
     )
 }
