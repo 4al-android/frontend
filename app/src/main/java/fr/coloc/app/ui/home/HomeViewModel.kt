@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.domain.usecase.LoadHomeFeedUseCase
 import fr.coloc.app.domain.usecase.ObserveHomeUseCase
 import fr.coloc.app.domain.usecase.RefreshHomeUseCase
 import fr.coloc.app.domain.usecase.ToggleThanksUseCase
@@ -19,21 +20,46 @@ import kotlinx.coroutines.launch
 internal class HomeViewModel(
     private val observeHome: ObserveHomeUseCase,
     private val refreshHome: RefreshHomeUseCase,
+    private val loadHomeFeed: LoadHomeFeedUseCase,
     private val toggleThanks: ToggleThanksUseCase,
 ) : ViewModel() {
+
+    private val headerFlow = combine(
+        observeHome.userName,
+        observeHome.userInitials,
+        observeHome.greetingDate,
+        observeHome.unreadMessages,
+        observeHome.unreadNotifications,
+    ) { name, initials, date, unreadMsg, unreadNotif ->
+        HeaderSnapshot(name, initials, date, unreadMsg, unreadNotif)
+    }
+
+    private val tasksFlow = combine(
+        observeHome.contributions,
+        observeHome.tasksSummary,
+        observeHome.weekStartDate,
+    ) { contributions, summary, weekStart ->
+        Triple(contributions, summary, weekStart)
+    }
+
     val uiState: StateFlow<HomeUiState> =
-        combine(observeHome.contributions, observeHome.activity, observeHome.products) { contributions, activity, products ->
-            homeUiState(observeHome.currentUser, contributions, activity, products, LocalDate.now())
+        combine(headerFlow, tasksFlow, observeHome.feed) { header, tasks, feed ->
+            val today = header.date ?: LocalDate.now()
+            homeUiState(
+                userName = header.name,
+                userInitials = header.initials,
+                contributions = tasks.first,
+                feed = feed,
+                today = today,
+                weekDate = tasks.third ?: today,
+                tasksSummary = tasks.second,
+                unreadMessages = header.unreadMessages,
+                unreadNotifications = header.unreadNotifications,
+            )
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
-            homeUiState(
-                observeHome.currentUser,
-                observeHome.contributions.value,
-                observeHome.activity.value,
-                observeHome.products.value,
-                LocalDate.now(),
-            ),
+            buildInitialState(),
         )
 
     init {
@@ -46,17 +72,51 @@ internal class HomeViewModel(
         }
     }
 
-    fun onThanks() {
+    fun onOpenFullFeed() {
         viewModelScope.launch {
-            toggleThanks()
+            loadHomeFeed()
         }
     }
+
+    fun onThanks(eventId: String? = null) {
+        viewModelScope.launch {
+            toggleThanks(eventId)
+        }
+    }
+
+    private fun buildInitialState(): HomeUiState {
+        val today = observeHome.greetingDate.value ?: LocalDate.now()
+        return homeUiState(
+            userName = observeHome.userName.value,
+            userInitials = observeHome.userInitials.value,
+            contributions = observeHome.contributions.value,
+            feed = observeHome.feed.value,
+            today = today,
+            weekDate = observeHome.weekStartDate.value ?: today,
+            tasksSummary = observeHome.tasksSummary.value,
+            unreadMessages = observeHome.unreadMessages.value,
+            unreadNotifications = observeHome.unreadNotifications.value,
+        )
+    }
+
+    private data class HeaderSnapshot(
+        val name: String,
+        val initials: String,
+        val date: LocalDate?,
+        val unreadMessages: Int,
+        val unreadNotifications: Int,
+    )
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as ColocApplication
-                HomeViewModel(app.observeHomeUseCase, app.refreshHomeUseCase, app.toggleThanksUseCase)
+                HomeViewModel(
+                    app.observeHomeUseCase,
+                    app.refreshHomeUseCase,
+                    app.loadHomeFeedUseCase,
+                    app.toggleThanksUseCase,
+                )
             }
         }
     }
