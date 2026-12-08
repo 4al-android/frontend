@@ -41,6 +41,7 @@ import fr.coloc.app.domain.usecase.LoadChatUseCase
 import fr.coloc.app.domain.usecase.LoadColocProfileUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
+import fr.coloc.app.domain.usecase.LoadHomeFeedUseCase
 import fr.coloc.app.domain.usecase.LoadMyHomeUseCase
 import fr.coloc.app.domain.usecase.LoadTaskHistoryUseCase
 import fr.coloc.app.domain.usecase.LoadTaskMembersUseCase
@@ -131,8 +132,9 @@ class ColocApplication : Application() {
     internal val logoutUseCase by lazy { LogoutUseCase(authRepository) }
 
     // Accueil
-    internal val observeHomeUseCase by lazy { ObserveHomeUseCase(colocRepository, fridgeRepository) }
-    internal val refreshHomeUseCase by lazy { RefreshHomeUseCase(colocRepository, fridgeRepository) }
+    internal val observeHomeUseCase by lazy { ObserveHomeUseCase(colocRepository) }
+    internal val refreshHomeUseCase by lazy { RefreshHomeUseCase(colocRepository) }
+    internal val loadHomeFeedUseCase by lazy { LoadHomeFeedUseCase(colocRepository) }
     internal val toggleThanksUseCase by lazy { ToggleThanksUseCase(colocRepository) }
 
     // Frigo
