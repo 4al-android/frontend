@@ -2,7 +2,9 @@ package fr.coloc.app.ui.home
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -16,13 +18,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.coloc.app.R
 import fr.coloc.app.data.local.demoActivity
 import fr.coloc.app.data.local.demoContributions
-import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Owner
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Heading
 import fr.coloc.app.ui.components.Initials
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.components.Section
 import fr.coloc.app.ui.theme.colors
@@ -30,7 +32,6 @@ import java.time.LocalDate
 
 @Composable
 internal fun ColumnScope.HomeScreen(
-    onFridge: () -> Unit,
     onColocProfile: () -> Unit,
     onExpenses: () -> Unit,
     onProfile: () -> Unit,
@@ -40,28 +41,40 @@ internal fun ColumnScope.HomeScreen(
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeContent(state, onFridge, onColocProfile, onExpenses, onProfile, onNotifications, onChat, onMap, viewModel::onThanks)
+    HomeContent(
+        state = state,
+        onColocProfile = onColocProfile,
+        onExpenses = onExpenses,
+        onProfile = onProfile,
+        onNotifications = onNotifications,
+        onChat = onChat,
+        onMap = onMap,
+        onOpenFullFeed = viewModel::onOpenFullFeed,
+        onThanks = viewModel::onThanks,
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ColumnScope.HomeContent(
     state: HomeUiState,
-    onFridge: () -> Unit,
     onColocProfile: () -> Unit,
     onExpenses: () -> Unit,
     onProfile: () -> Unit,
     onNotifications: () -> Unit,
     onChat: () -> Unit,
     onMap: () -> Unit,
-    onThanks: () -> Unit,
+    onOpenFullFeed: () -> Unit,
+    onThanks: (String?) -> Unit,
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
-    Heading("Salut ${state.user.label}", state.dateLabel) {
-        RoundIcon(R.drawable.fig_message, "Messages", onChat)
-        RoundIcon(R.drawable.fig_bell, "Notifications", onNotifications)
+    val greetingTitle = if (state.userName.isNotBlank()) "Salut ${state.userName}" else "Salut"
+
+    Heading(greetingTitle, state.dateLabel) {
+        RoundIcon(R.drawable.fig_message, "Messages", onChat, badgeCount = state.unreadMessages)
+        RoundIcon(R.drawable.fig_bell, "Notifications", onNotifications, badgeCount = state.unreadNotifications)
         Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profil", onClick = onProfile)) {
-            Initials(state.user.initials, colors.accent, 46.dp, 17)
+            Initials(state.userInitials.ifBlank { "?" }, colors.accent, 46.dp, 17)
         }
     }
     WeeklyTasks(state)
@@ -74,33 +87,35 @@ private fun ColumnScope.HomeContent(
         Shortcut("Ma coloc", R.drawable.fig_members, onClick = onColocProfile)
         Shortcut("Dépenses", R.drawable.fig_euro, onClick = onExpenses)
     }
-    Section("À surveiller", "Frigo", onFridge)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        state.expiring?.let { product ->
-            val days = product.expiresIn ?: 0
-            val subtitle = when (days) {
-                0 -> "Expire aujourd’hui"
-                1 -> "Expire demain"
-                else -> "Expire dans $days j"
-            }
-            AlertTile(product.name, subtitle, R.drawable.fig_warning, colors.warning, colors.warningBg,
-                Modifier.weight(1f), onFridge)
+
+    val latestActivity = state.activity?.takeIf { it.title.isNotBlank() }
+    if (latestActivity != null) {
+        Section("Fil de la coloc", "Tout voir") {
+            onOpenFullFeed()
+            showActivity = true
         }
-        state.lowStock?.let { product ->
-            AlertTile("${product.name} ×${product.quantity}", "Bientôt épuisé", R.drawable.fig_package, colors.third,
-                colors.greenBg, Modifier.weight(1f), onFridge)
+        ActivityCard(latestActivity) { onThanks(latestActivity.id.ifBlank { null }) }
+    } else {
+        Section("Fil de la coloc", "")
+        Panel(Modifier.fillMaxWidth()) {
+            Label("Aucune activité récente dans la coloc.", 14, 600, colors.muted, Modifier.padding(18.dp))
         }
     }
-    val hasActivity = state.activity.articles > 0 || state.activity.items.isNotEmpty()
-    if (hasActivity) {
-        Section("Fil de la coloc", "Tout voir") { showActivity = true }
-        ActivityCard(state.activity, onThanks)
-    }
-    if (showActivity && hasActivity) {
+
+    if (showActivity && state.feed.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { showActivity = false },
             title = { Label("Fil de la coloc", 21, 800) },
-            text = { ActivityCard(state.activity, onThanks) },
+            text = {
+                Column(
+                    Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    state.feed.filter { it.title.isNotBlank() }.forEach { item ->
+                        ActivityCard(item) { onThanks(item.id.ifBlank { null }) }
+                    }
+                }
+            },
             confirmButton = { TextButton(onClick = { showActivity = false }) { Label("Fermer", 14, 700) } },
         )
     }
@@ -109,5 +124,8 @@ private fun ColumnScope.HomeContent(
 @PagePreviews
 @Composable
 private fun HomePreview() = PreviewPage {
-    HomeContent(homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts, LocalDate.of(2026, 11, 1)), {}, {}, {}, {}, {}, {}, {}, {})
+    HomeContent(
+        homeUiState(Owner.Remy, demoContributions, demoActivity, LocalDate.of(2026, 11, 1)),
+        {}, {}, {}, {}, {}, {}, {}, {},
+    )
 }
