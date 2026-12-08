@@ -106,7 +106,6 @@ internal fun ColocApp(
                                 popUpTo(Destination.LOGIN) { inclusive = true }
                             }
                         },
-                        onForgotPassword = {},
                         onRegister = { navController.navigate(Destination.REGISTER) },
                         modifier = authPage,
                         offlineAccessAvailable = offlineAccessAvailable,
@@ -133,7 +132,6 @@ internal fun ColocApp(
                 composable(Destination.HOME) {
                     page {
                         HomeScreen(
-                            onFridge = { selectTab(HomeTab.FRIGO) },
                             onColocProfile = { navController.navigate(Destination.COLOC_PROFILE) },
                             onExpenses = { navController.navigate(Destination.EXPENSES) },
                             onProfile = { navController.navigate(Destination.PROFILE) },
@@ -184,6 +182,14 @@ internal fun ColocApp(
                     page {
                         NotificationsScreen(
                             onBack = { navController.popBackStack() },
+                            onOpenDestination = { route ->
+                                val tab = HomeTab.entries.find { it.route == route }
+                                if (tab != null) {
+                                    selectTab(tab)
+                                } else {
+                                    navController.navigate(route) { launchSingleTop = true }
+                                }
+                            },
                         )
                     }
                 }
