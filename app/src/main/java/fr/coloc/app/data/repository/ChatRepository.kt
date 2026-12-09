@@ -1,5 +1,7 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.model.Message
 import fr.coloc.app.data.model.messageFromDto
 import fr.coloc.app.data.remote.RealtimeEvent
@@ -15,22 +17,22 @@ import fr.coloc.app.data.remote.dto.ReadInput
 import fr.coloc.app.data.remote.dto.RealtimeEnvelope
 import fr.coloc.app.data.remote.dto.TypingEventDto
 import fr.coloc.app.data.remote.dto.TypingInput
+import java.io.IOException
+import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import java.io.IOException
-import java.util.UUID
-import kotlin.time.Duration.Companion.milliseconds
 
 internal class ChatRepository(
     private val api: ChatApi,
@@ -57,7 +59,7 @@ internal class ChatRepository(
     suspend fun load() {
         val profile = apiCall { me.getMe() }.getOrThrow()
         val colocation = profile.colocation
-            ?: throw IOException("Rejoignez une colocation pour accéder à la messagerie.")
+            ?: throw IOException(AppText.get(R.string.join_for_chat))
         colocationId = colocation.id
         colocationName = colocation.name
         userId = profile.user?.id

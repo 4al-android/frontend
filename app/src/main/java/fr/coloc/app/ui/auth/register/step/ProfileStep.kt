@@ -9,6 +9,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
@@ -38,35 +39,35 @@ internal fun ProfileStep(
         )
 
         Spacer(Modifier.height(24.dp))
-        Label("Dernière étape, ${account.firstName.trim()}", 30, 800, line = 38, tracking = -0.6)
+        Label(stringResource(R.string.register_profile_title, account.firstName.trim()), 30, 800, line = 38, tracking = -0.6)
         Spacer(Modifier.height(10.dp))
-        Label("Aide tes colocs à te reconnaître et choisis tes alertes.", 16, 500, colors.muted)
+        Label(stringResource(R.string.register_profile_subtitle), 16, 500, colors.muted)
 
         Spacer(Modifier.height(24.dp))
-        Label("Ta chambre (facultatif)", 14, 700)
+        Label(stringResource(R.string.register_profile_room), 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
             value = form.roomName,
             onValueChange = { onChange(form.copy(roomName = it)) },
             icon = R.drawable.fig_bed,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            placeholder = "Chambre 1",
+            placeholder = stringResource(R.string.register_profile_room_placeholder),
         )
 
         Spacer(Modifier.height(18.dp))
         Panel(Modifier.fillMaxWidth(), radius = 18.dp) {
             ToggleRow(
-                R.drawable.fig_tasks, "Tâches attribuées", "Rotation, rappels de la veille",
+                R.drawable.fig_tasks, stringResource(R.string.alert_tasks), stringResource(R.string.alert_tasks_desc),
                 form.taskAlerts, { onChange(form.copy(taskAlerts = it)) },
             )
             HorizontalDivider(color = colors.border)
             ToggleRow(
-                R.drawable.fig_message, "Messages de la coloc", "Discussion de groupe",
+                R.drawable.fig_message, stringResource(R.string.alert_messages), stringResource(R.string.alert_messages_desc),
                 form.messageAlerts, { onChange(form.copy(messageAlerts = it)) },
             )
             HorizontalDivider(color = colors.border)
             ToggleRow(
-                R.drawable.fig_fridge, "Alertes frigo", "Produits qui expirent bientôt",
+                R.drawable.fig_fridge, stringResource(R.string.alert_fridge), stringResource(R.string.alert_fridge_desc),
                 form.fridgeAlerts, { onChange(form.copy(fridgeAlerts = it)) },
             )
         }

@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -132,7 +133,7 @@ private fun MapContent(
                 Label(
                     message, 14, 600, colors.warning,
                     Modifier.background(colors.warningBg, RoundedCornerShape(14.dp))
-                        .clickable(role = Role.Button, onClickLabel = "Fermer", onClick = onErrorDismissed)
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.close), onClick = onErrorDismissed)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                 )
             }
@@ -140,7 +141,7 @@ private fun MapContent(
 
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
             MapRoundButton(
-                R.drawable.fig_locate, "Me localiser", onLocate,
+                R.drawable.fig_locate, stringResource(R.string.map_locate), onLocate,
                 Modifier.align(Alignment.End).padding(end = 16.dp, bottom = 16.dp)
                     .then(if (state.selectedId == null) Modifier.navigationBarsPadding() else Modifier),
             )

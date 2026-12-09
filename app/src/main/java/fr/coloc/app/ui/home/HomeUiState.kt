@@ -1,12 +1,12 @@
 package fr.coloc.app.ui.home
 
+import fr.coloc.app.AppText
 import fr.coloc.app.data.model.Activity
 import fr.coloc.app.data.model.Contribution
 import fr.coloc.app.data.model.Owner
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.IsoFields
-import java.util.Locale
 
 internal data class HomeUiState(
     val userName: String,
@@ -37,7 +37,7 @@ internal fun homeUiState(
 ) = HomeUiState(
     userName = userName,
     userInitials = userInitials,
-    dateLabel = today.format(DateTimeFormatter.ofPattern("EEE d MMMM", Locale.FRENCH)).uppercase(Locale.FRENCH),
+    dateLabel = today.format(DateTimeFormatter.ofPattern("EEE d MMMM", AppText.locale)).uppercase(AppText.locale),
     weekNumber = weekDate.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
     unreadMessages = unreadMessages,
     unreadNotifications = unreadNotifications,

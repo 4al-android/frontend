@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -26,12 +27,12 @@ internal fun JoinColocStep(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        Label("Rejoins ta coloc", 34, 800, line = 42, tracking = -0.8)
+        Label(stringResource(R.string.register_join_title), 34, 800, line = 42, tracking = -0.8)
         Spacer(Modifier.height(10.dp))
-        Label("Entre le code d'invitation envoyé par un de tes colocs.", 16, 500, colors.muted)
+        Label(stringResource(R.string.register_join_subtitle), 16, 500, colors.muted)
 
         Spacer(Modifier.height(28.dp))
-        Label("Code d'invitation", 14, 700)
+        Label(stringResource(R.string.register_join_code), 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
             value = form.code,
@@ -51,7 +52,7 @@ internal fun JoinColocStep(
             Label(error, 14, 600, colors.warning)
         } else {
             Label(
-                "${form.code.length}/$COLOC_CODE_LENGTH caractères · Ton coloc le trouve dans les réglages de la coloc.",
+                stringResource(R.string.register_join_hint, form.code.length, COLOC_CODE_LENGTH),
                 13, 500, colors.muted,
             )
         }

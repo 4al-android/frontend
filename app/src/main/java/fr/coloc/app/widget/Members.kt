@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceModifier
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.*
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.model.WidgetContent
 import fr.coloc.app.ui.theme.Dark
 import fr.coloc.app.ui.theme.Light
@@ -25,6 +27,6 @@ internal fun Members(data: WidgetContent) {
     val home = data.rows.filter { it.detail == "home" }
     if (home.isNotEmpty()) {
         Spacer(GlanceModifier.height(6.dp))
-        Label(home.joinToString(" et ") { it.title }, 15, bold = true)
+        Label(home.joinToString(AppText.get(R.string.and_separator)) { it.title }, 15, bold = true)
     }
 }

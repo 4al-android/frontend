@@ -1,5 +1,7 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.model.Address
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.data.remote.api.ColocationApi
@@ -57,7 +59,7 @@ internal class ColocationRepository(
 
     suspend fun loadProfile(): Result<ColocProfileData> = apiCall {
         val profile = checkNotNull(me).getMe()
-        val cid = profile.colocation?.id ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
+        val cid = profile.colocation?.id ?: throw ApiException(0, "no_colocation", AppText.get(R.string.error_no_coloc))
         val myId = profile.user?.id
 
         coroutineScope {

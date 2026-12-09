@@ -1,5 +1,7 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.demoActivity
 import fr.coloc.app.data.local.demoContributions
@@ -196,7 +198,7 @@ internal class ColocRepository(
 
         return when (item.type) {
             "shopping_done" -> {
-                val store = payloadObj.str("store") ?: "Courses coloc"
+                val store = payloadObj.str("store") ?: AppText.get(R.string.activity_default_store)
                 val items = payloadObj?.get("items")?.let { el ->
                     runCatching { el.jsonArray.mapNotNull { it.jsonPrimitive.contentOrNull } }.getOrNull()
                 }.orEmpty()
@@ -208,7 +210,7 @@ internal class ColocRepository(
                     type = item.type,
                     authorName = actorName,
                     authorInitials = initialsForName(actorName),
-                    title = "$actorName a fait les courses",
+                    title = AppText.get(R.string.activity_shopping_title, actorName),
                     timeAgo = timeAgo,
                     place = store,
                     items = items,
@@ -243,26 +245,26 @@ internal class ColocRepository(
     }
 
     private fun describeActivity(type: String, actor: String, payload: JsonObject?): Pair<String, String> = when (type) {
-        "task_completed" -> "$actor a terminé une tâche" to (payload.str("title") ?: "")
-        "task_acknowledged" -> "$actor a pris une tâche" to (payload.str("title") ?: "")
-        "fridge_item_added" -> "$actor a rempli le frigo" to (payload.str("name") ?: payload.str("product_name") ?: "")
+        "task_completed" -> AppText.get(R.string.activity_task_completed, actor) to (payload.str("title") ?: "")
+        "task_acknowledged" -> AppText.get(R.string.activity_task_taken, actor) to (payload.str("title") ?: "")
+        "fridge_item_added" -> AppText.get(R.string.activity_fridge_added, actor) to (payload.str("name") ?: payload.str("product_name") ?: "")
         "expense_added" -> {
             val label = payload.str("label").orEmpty()
             val cents = payload.int("amount_cents")
             val amount = cents?.let { String.format(Locale.FRANCE, "%.2f €", it / 100.0) }.orEmpty()
-            "$actor a ajouté une dépense" to listOf(label, amount).filter { it.isNotBlank() }.joinToString(" · ")
+            AppText.get(R.string.activity_expense_added, actor) to listOf(label, amount).filter { it.isNotBlank() }.joinToString(" · ")
         }
         "settlement_done" -> {
             val to = payload.str("to_first_name")
             val cents = payload.int("amount_cents")
             val amount = cents?.let { String.format(Locale.FRANCE, "%.2f €", it / 100.0) }.orEmpty()
-            val title = if (!to.isNullOrBlank()) "$actor a remboursé $to" else "$actor a fait un remboursement"
+            val title = if (!to.isNullOrBlank()) AppText.get(R.string.activity_settled_with, actor, to) else AppText.get(R.string.activity_settled, actor)
             title to amount
         }
-        "member_joined" -> "$actor a rejoint la coloc" to ""
-        "member_left" -> "$actor a quitté la coloc" to ""
-        "house_rule_added" -> "$actor a ajouté une règle de vie" to (payload.str("title") ?: payload.str("text") ?: "")
-        else -> "$actor a publié une activité" to ""
+        "member_joined" -> AppText.get(R.string.activity_member_joined, actor) to ""
+        "member_left" -> AppText.get(R.string.activity_member_left, actor) to ""
+        "house_rule_added" -> AppText.get(R.string.activity_rule_added, actor) to (payload.str("title") ?: payload.str("text") ?: "")
+        else -> AppText.get(R.string.activity_other, actor) to ""
     }
 
     private fun JsonObject?.str(key: String): String? =

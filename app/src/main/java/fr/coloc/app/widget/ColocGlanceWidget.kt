@@ -12,8 +12,10 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.MainActivity
+import fr.coloc.app.R
 import fr.coloc.app.data.local.widgetSample
 import fr.coloc.app.data.model.WidgetContent
 import fr.coloc.app.data.model.WidgetKind
@@ -35,7 +37,7 @@ internal class ColocGlanceWidget(private val kind: WidgetKind) : GlanceAppWidget
             val saved by cached.collectAsState(initial = initial)
             val data = when {
                 demo -> widgetSample(kind)
-                else -> saved ?: WidgetContent(note = "Actualisation…")
+                else -> saved ?: WidgetContent(note = AppText.get(R.string.widget_refreshing))
             }
             WidgetCard(kind, data, GlanceModifier.clickable(actionStartActivity(intent)))
         }

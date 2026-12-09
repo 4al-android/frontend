@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.data.local.demoMessages
 import fr.coloc.app.data.model.MessageType
 import fr.coloc.app.ui.ComponentPreviews
@@ -64,7 +66,7 @@ internal fun ChatMessageList(
                             deleted = message.deleted,
                             tail = index == item.messages.lastIndex,
                             shared = if (message.type == MessageType.SHARED_ENTITY && !message.deleted) {
-                                { SharedEntityCard("Liste de courses", message.sharedSummary) }
+                                { SharedEntityCard(stringResource(R.string.chat_shopping_list), message.sharedSummary) }
                             } else null,
                         )
                     }

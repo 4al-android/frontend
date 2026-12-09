@@ -1,15 +1,20 @@
 package fr.coloc.app
 
 import android.app.Application
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Build
+import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import com.onesignal.OneSignal
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState
 import fr.coloc.app.data.local.ApiResponseCacheRepository
 import fr.coloc.app.data.local.ColocDatabase
 import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.model.AppLanguage
 import fr.coloc.app.data.model.PickedFile
 import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.data.remote.API_BASE_URL
@@ -60,6 +65,7 @@ import fr.coloc.app.domain.usecase.ObserveCachedWidgetCardUseCase
 import fr.coloc.app.domain.usecase.ObserveChatUseCase
 import fr.coloc.app.domain.usecase.ObserveFridgeUseCase
 import fr.coloc.app.domain.usecase.ObserveHomeUseCase
+import fr.coloc.app.domain.usecase.ObserveLanguageUseCase
 import fr.coloc.app.domain.usecase.ObserveNotificationsUseCase
 import fr.coloc.app.domain.usecase.ObserveThemeUseCase
 import fr.coloc.app.domain.usecase.ObserveWidgetCardUseCase
@@ -73,6 +79,7 @@ import fr.coloc.app.domain.usecase.SearchMapUseCase
 import fr.coloc.app.domain.usecase.SearchNeighborhoodsUseCase
 import fr.coloc.app.domain.usecase.SendChatMessageUseCase
 import fr.coloc.app.domain.usecase.SendTypingUseCase
+import fr.coloc.app.domain.usecase.SetLanguageUseCase
 import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
 import fr.coloc.app.domain.usecase.SetThemeUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
@@ -80,6 +87,8 @@ import fr.coloc.app.domain.usecase.ToggleThanksUseCase
 import fr.coloc.app.domain.usecase.UndoTaskUseCase
 import fr.coloc.app.domain.usecase.UploadAvatarUseCase
 import fr.coloc.app.widget.WidgetRefreshService
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -130,7 +139,9 @@ class ColocApplication : Application() {
     }
     private val mapRepository by lazy { MapRepository(retrofit.create(), retrofit.create()) }
     private val settingsRepository by lazy {
-        SettingsRepository(getSharedPreferences("settings", MODE_PRIVATE), ::applyNightMode)
+        SettingsRepository(
+            getSharedPreferences("settings", MODE_PRIVATE), ::applyNightMode, ::applyLanguage, ::currentLanguage,
+        )
     }
     private val deviceRepository by lazy { DeviceRepository(retrofit.create(), tokenStore, BuildConfig.VERSION_NAME) }
 
@@ -147,6 +158,8 @@ class ColocApplication : Application() {
     internal val uploadAvatarUseCase by lazy { UploadAvatarUseCase(authRepository) }
     internal val observeThemeUseCase by lazy { ObserveThemeUseCase(settingsRepository) }
     internal val setThemeUseCase by lazy { SetThemeUseCase(settingsRepository) }
+    internal val observeLanguageUseCase by lazy { ObserveLanguageUseCase(settingsRepository) }
+    internal val setLanguageUseCase by lazy { SetLanguageUseCase(settingsRepository) }
 
     // Accueil
     internal val observeHomeUseCase by lazy { ObserveHomeUseCase(colocRepository) }
@@ -204,6 +217,10 @@ class ColocApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppText.resolver = object : StringResolver {
+            override val locale: Locale get() = localizedResources().configuration.locales[0]
+            override fun get(id: Int, args: Array<out Any>): String = localizedResources().getString(id, *args)
+        }
         settingsRepository.restore()
         appScope.launch(start = CoroutineStart.UNDISPATCHED) {
             var previousSession = tokenStore.session.value
@@ -237,6 +254,25 @@ class ColocApplication : Application() {
             ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
         },
     )
+
+    private val localizedResources = ConcurrentHashMap<String, Resources>()
+
+    private fun localizedResources(): Resources {
+        val tags = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        if (tags.isEmpty()) return resources
+        return localizedResources.getOrPut(tags) {
+            val config = Configuration(resources.configuration).apply { setLocales(LocaleList.forLanguageTags(tags)) }
+            createConfigurationContext(config).resources
+        }
+    }
+
+    private fun applyLanguage(language: AppLanguage) =
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
+
+    private fun currentLanguage(): AppLanguage {
+        val language = AppCompatDelegate.getApplicationLocales()[0]?.language ?: Locale.getDefault().language
+        return AppLanguage.entries.find { it.tag == language } ?: AppLanguage.FR
+    }
 
     private suspend fun readPickedFile(uri: String): PickedFile? = withContext(Dispatchers.IO) {
         val parsed = Uri.parse(uri)

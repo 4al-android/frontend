@@ -16,18 +16,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.remember
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -35,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import fr.coloc.app.R
 import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
@@ -104,24 +106,24 @@ private fun ColumnScope.CoursesContent(
     var showCheckout by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(readOnly) { if (readOnly) showCheckout = false }
 
-    Heading("Courses", "LISTE COMMUNE · ${state.toBuyCount} À ACHETER") {}
+    Heading(stringResource(R.string.shopping_title), stringResource(R.string.shopping_heading, state.toBuyCount)) {}
     state.error?.let { error ->
         Panel(Modifier.fillMaxWidth(), 20.dp) {
             Column(Modifier.padding(16.dp)) {
                 Label(error, 14, 600)
                 TextButton(enabled = !state.busy, onClick = if (state.sessionExpired) onLogin else onRefresh) {
-                    Text(if (state.sessionExpired) "Se reconnecter" else "Réessayer")
+                    Text(stringResource(if (state.sessionExpired) R.string.reconnect else R.string.retry))
                 }
             }
         }
     }
     if (!state.loaded) {
-        if (state.busy) CenteredLoading("Chargement de la liste…")
+        if (state.busy) CenteredLoading(stringResource(R.string.shopping_loading))
         return
     }
     if (!readOnly) AddArticleBar(onAdd, onScan, enabled = !state.busy)
     state.expenses?.let { SharedExpensesCard(it, onExpenses) }
-    Section("À acheter · ${state.toBuyCount}", "Trier · ${state.sort.label}", onCycleSort)
+    Section(stringResource(R.string.shopping_to_buy, state.toBuyCount), stringResource(R.string.sort_with, stringResource(state.sort.label)), onCycleSort)
     ShoppingListCard(state.sortedArticles, onToggle, enabled = !state.busy && !readOnly, readOnly = readOnly)
     if (readOnly || state.toCheckout.isEmpty()) return
     val shape = RoundedCornerShape(28.dp)
@@ -129,7 +131,7 @@ private fun ColumnScope.CoursesContent(
         Modifier.fillMaxWidth().height(56.dp).clip(shape).background(colors.accent)
             .clickable(enabled = !state.busy, role = Role.Button) { showCheckout = true },
         contentAlignment = Alignment.Center,
-    ) { Label("Valider les courses (${state.toCheckout.size})", 16, 700, Color.White) }
+    ) { Label(stringResource(R.string.shopping_checkout, state.toCheckout.size), 16, 700, Color.White) }
     if (showCheckout) {
         CheckoutDialog(
             state.toCheckout, state.estimatedCheckoutCents,

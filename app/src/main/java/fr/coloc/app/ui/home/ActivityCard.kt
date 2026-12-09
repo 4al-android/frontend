@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
@@ -70,9 +71,9 @@ internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Stat("ARTICLES", activity.articles.toString())
-                    Stat("TOTAL", "%d,%02d".format(activity.totalCents / 100, activity.totalCents % 100), "€")
-                    Stat("AU FRIGO", activity.inFridge.toString(), "/ ${activity.articles}", colors.accentText)
+                    Stat(stringResource(R.string.activity_articles), activity.articles.toString())
+                    Stat(stringResource(R.string.activity_total), "%d,%02d".format(activity.totalCents / 100, activity.totalCents % 100), "€")
+                    Stat(stringResource(R.string.activity_in_fridge), activity.inFridge.toString(), "/ ${activity.articles}", colors.accentText)
                 }
             } else if (activity.place.isNotBlank()) {
                 Box(Modifier.fillMaxWidth().background(colors.raised, RoundedCornerShape(16.dp)).padding(14.dp)) {
@@ -95,10 +96,10 @@ internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
                         R.drawable.fig_heart,
                         18.dp,
                         tint = if (activity.thanked) colors.accentText else colors.muted,
-                        description = if (activity.thanked) "Retirer mon merci" else "Dire merci",
+                        description = stringResource(if (activity.thanked) R.string.activity_unthank else R.string.activity_thank),
                     )
                     Label(
-                        "${activity.thanks} merci${if (activity.thanks > 1) "s" else ""}",
+                        stringResource(if (activity.thanks > 1) R.string.activity_thanks_many else R.string.activity_thanks_one, activity.thanks),
                         13,
                         700,
                         color = if (activity.thanked) colors.accentText else colors.text,

@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -106,18 +107,18 @@ internal fun WidgetPickerContent(
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Label("Widgets", 24, 800, tracking = -0.5)
-                    Label("Garde un œil sur la coloc depuis ton écran d’accueil.", 14, 500, colors.muted)
+                    Label(stringResource(R.string.widgets_title), 24, 800, tracking = -0.5)
+                    Label(stringResource(R.string.widgets_subtitle), 14, 500, colors.muted)
                 }
                 Label(
-                    "Fermer", 14, 700, colors.accentText,
+                    stringResource(R.string.close), 14, 700, colors.accentText,
                     Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onDismiss)
                         .background(colors.raised).padding(horizontal = 14.dp, vertical = 8.dp),
                 )
             }
             val hint = when {
-                readOnly -> "Les widgets restent consultables hors connexion."
-                !canPin -> "Ajoute les widgets depuis l’écran d’accueil de ton téléphone."
+                readOnly -> stringResource(R.string.widgets_offline)
+                !canPin -> stringResource(R.string.widgets_no_pin)
                 else -> null
             }
             if (hint != null) {
@@ -129,7 +130,7 @@ internal fun WidgetPickerContent(
             }
             if (showSampleToggle) {
                 Label(
-                    if (useSamples) "Données de test · utiliser la coloc" else "Données de la coloc · utiliser le test",
+                    stringResource(if (useSamples) R.string.widgets_samples_on else R.string.widgets_samples_off),
                     12, 700, colors.muted,
                     Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onToggleSamples)
                         .border(1.dp, colors.border, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -163,7 +164,7 @@ private fun WidgetPickerCard(item: WidgetPickerItem, canPin: Boolean, onPin: (Wi
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Label(item.label, 16, 700)
-                Label(if (wide) "Large · 4 × 2" else "Petit · 2 × 2", 12, 600, colors.muted)
+                Label(stringResource(if (wide) R.string.widgets_large else R.string.widgets_small), 12, 600, colors.muted)
             }
             if (canPin) {
                 Row(
@@ -173,7 +174,7 @@ private fun WidgetPickerCard(item: WidgetPickerItem, canPin: Boolean, onPin: (Wi
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Glyph(R.drawable.fig_add, 14.dp, Color.White)
-                    Label("Ajouter", 14, 700, Color.White)
+                    Label(stringResource(R.string.add), 14, 700, Color.White)
                 }
             }
         }

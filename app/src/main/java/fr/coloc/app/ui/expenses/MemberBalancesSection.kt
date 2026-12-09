@@ -14,7 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.data.repository.MemberBalance
 import fr.coloc.app.ui.components.Initials
 import fr.coloc.app.ui.components.Label
@@ -26,7 +28,7 @@ import kotlin.math.abs
 internal fun MemberBalancesSection(members: List<MemberBalance>) {
     val biggest = members.maxOfOrNull { abs(it.balance) } ?: 0.0
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Label("Soldes", 21, 800, line = 29, tracking = -0.42)
+        Label(stringResource(R.string.expenses_balances), 21, 800, line = 29, tracking = -0.42)
         Panel(Modifier.fillMaxWidth(), radius = 24.dp) {
             members.forEachIndexed { index, member ->
                 if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
@@ -44,7 +46,7 @@ private fun MemberRow(member: MemberBalance, biggest: Double) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Initials(initials(member.name), if (member.isMe) colors.accent else colors.second, 28.dp, 10)
             Label(
-                if (member.isMe) "Toi" else member.name, 15, 700,
+                if (member.isMe) stringResource(R.string.you) else member.name, 15, 700,
                 modifier = Modifier.weight(1f).padding(start = 10.dp),
             )
             Label(member.balance.signedEuros(), 15, 800, color)

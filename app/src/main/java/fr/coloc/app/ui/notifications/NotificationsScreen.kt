@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,20 +63,20 @@ private fun ColumnScope.NotificationsContent(
         Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
+        RoundIcon(R.drawable.fig_arrow_back, stringResource(R.string.back), onBack)
         Column(Modifier.weight(1f).padding(start = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Caption(
                 if (state.hasUnread) {
-                    "${state.unreadCount} NON LUE${if (state.unreadCount > 1) "S" else ""}"
+                    stringResource(if (state.unreadCount > 1) R.string.notifications_unread_many else R.string.notifications_unread_one, state.unreadCount)
                 } else {
-                    "CENTRE D'ACTIVITÉ"
+                    stringResource(R.string.notifications_center)
                 },
             )
-            Label("Notifications", 26, 800, line = 34, tracking = -0.5)
+            Label(stringResource(R.string.home_notifications), 26, 800, line = 34, tracking = -0.5)
         }
         if (state.hasUnread && !readOnly) {
             Label(
-                "Tout lire",
+                stringResource(R.string.notifications_read_all),
                 13,
                 700,
                 colors.accentText,
@@ -96,7 +97,7 @@ private fun ColumnScope.NotificationsContent(
             ) {
                 Label(state.error, 13, 600, colors.warning, modifier = Modifier.weight(1f))
                 TextButton(onClick = onRetry) {
-                    Label("Réessayer", 13, 700, colors.accentText)
+                    Label(stringResource(R.string.retry), 13, 700, colors.accentText)
                 }
             }
         }
@@ -104,14 +105,14 @@ private fun ColumnScope.NotificationsContent(
 
     if (state.loading && state.notifications.isEmpty()) {
         Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) {
-            LoadingIndicator("Chargement des notifications…")
+            LoadingIndicator(stringResource(R.string.notifications_loading))
         }
         return
     }
 
     if (state.newNotifications.isNotEmpty()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Label("Nouvelles", 19, 800, tracking = -0.3)
+            Label(stringResource(R.string.notifications_new), 19, 800, tracking = -0.3)
             Label(
                 "${state.unreadCount}",
                 12,
@@ -129,7 +130,7 @@ private fun ColumnScope.NotificationsContent(
     }
 
     if (state.readNotifications.isNotEmpty()) {
-        Label("Plus anciennes", 19, 800, tracking = -0.3)
+        Label(stringResource(R.string.notifications_older), 19, 800, tracking = -0.3)
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             state.readNotifications.forEach { notif ->
                 val hasTarget = notif.type.destination != null
@@ -151,8 +152,8 @@ private fun ColumnScope.NotificationsContent(
                 ) {
                     Glyph(R.drawable.fig_bell, 26.dp, colors.accentText)
                 }
-                Label("Aucune notification", 17, 800)
-                Label("Tu es complètement à jour dans ta coloc.", 13, 500, colors.muted)
+                Label(stringResource(R.string.notifications_empty), 17, 800)
+                Label(stringResource(R.string.notifications_empty_desc), 13, 500, colors.muted)
             }
         }
     }

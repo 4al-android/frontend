@@ -11,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,12 +69,12 @@ private fun ColumnScope.HomeContent(
     onThanks: (String?) -> Unit,
 ) {
     var showActivity by rememberSaveable { mutableStateOf(false) }
-    val greetingTitle = if (state.userName.isNotBlank()) "Salut ${state.userName}" else "Salut"
+    val greetingTitle = if (state.userName.isNotBlank()) stringResource(R.string.home_greeting, state.userName) else stringResource(R.string.home_greeting_anonymous)
 
     Heading(greetingTitle, state.dateLabel) {
-        RoundIcon(R.drawable.fig_message, "Messages", onChat, badgeCount = state.unreadMessages)
-        RoundIcon(R.drawable.fig_bell, "Notifications", onNotifications, badgeCount = state.unreadNotifications)
-        Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = "Profil", onClick = onProfile)) {
+        RoundIcon(R.drawable.fig_message, stringResource(R.string.home_messages), onChat, badgeCount = state.unreadMessages)
+        RoundIcon(R.drawable.fig_bell, stringResource(R.string.home_notifications), onNotifications, badgeCount = state.unreadNotifications)
+        Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.profile_title), onClick = onProfile)) {
             Initials(state.userInitials.ifBlank { "?" }, colors.accent, 46.dp, 17)
         }
     }
@@ -83,29 +84,29 @@ private fun ColumnScope.HomeContent(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Shortcut("Carte", R.drawable.fig_pin, primary = true, onClick = onMap)
-        Shortcut("Ma coloc", R.drawable.fig_members, onClick = onColocProfile)
-        Shortcut("Dépenses", R.drawable.fig_euro, onClick = onExpenses)
+        Shortcut(stringResource(R.string.home_map), R.drawable.fig_pin, primary = true, onClick = onMap)
+        Shortcut(stringResource(R.string.home_my_coloc), R.drawable.fig_members, onClick = onColocProfile)
+        Shortcut(stringResource(R.string.home_expenses), R.drawable.fig_euro, onClick = onExpenses)
     }
 
     val latestActivity = state.activity?.takeIf { it.title.isNotBlank() }
     if (latestActivity != null) {
-        Section("Fil de la coloc", "Tout voir") {
+        Section(stringResource(R.string.home_feed), stringResource(R.string.see_all)) {
             onOpenFullFeed()
             showActivity = true
         }
         ActivityCard(latestActivity) { onThanks(latestActivity.id.ifBlank { null }) }
     } else {
-        Section("Fil de la coloc", "")
+        Section(stringResource(R.string.home_feed), "")
         Panel(Modifier.fillMaxWidth()) {
-            Label("Aucune activité récente dans la coloc.", 14, 600, colors.muted, Modifier.padding(18.dp))
+            Label(stringResource(R.string.home_feed_empty), 14, 600, colors.muted, Modifier.padding(18.dp))
         }
     }
 
     if (showActivity && state.feed.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { showActivity = false },
-            title = { Label("Fil de la coloc", 21, 800) },
+            title = { Label(stringResource(R.string.home_feed), 21, 800) },
             text = {
                 Column(
                     Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
@@ -116,7 +117,7 @@ private fun ColumnScope.HomeContent(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { showActivity = false }) { Label("Fermer", 14, 700) } },
+            confirmButton = { TextButton(onClick = { showActivity = false }) { Label(stringResource(R.string.close), 14, 700) } },
         )
     }
 }

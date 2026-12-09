@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.R
 import fr.coloc.app.data.model.WidgetContent
 import fr.coloc.app.data.model.WidgetKind
 import fr.coloc.app.domain.usecase.ObserveWidgetCardUseCase
@@ -17,8 +19,8 @@ import kotlinx.coroutines.flow.stateIn
 internal class WidgetPageViewModel(kind: WidgetKind, observeWidgetCard: ObserveWidgetCardUseCase) : ViewModel() {
     val uiState = observeWidgetCard(kind)
         .map { widgetPageUiState(kind, it) }
-        .catch { emit(widgetPageUiState(kind, WidgetContent(note = "Chargement impossible."))) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), widgetPageUiState(kind, WidgetContent(note = "Chargement…")))
+        .catch { emit(widgetPageUiState(kind, WidgetContent(note = AppText.get(R.string.widget_load_failed)))) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), widgetPageUiState(kind, WidgetContent(note = AppText.get(R.string.loading))))
 
     companion object {
         fun factory(kind: WidgetKind) = viewModelFactory {

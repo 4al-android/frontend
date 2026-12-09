@@ -1,13 +1,16 @@
 package fr.coloc.app.ui
 
 import fr.coloc.app.data.local.Tokens
+import fr.coloc.app.data.model.AppLanguage
 import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.data.remote.dto.MeDto
 import fr.coloc.app.data.repository.SettingsRepository
 import fr.coloc.app.data.remote.dto.UserRefDto
 import fr.coloc.app.domain.usecase.LoadMyProfileUseCase
 import fr.coloc.app.domain.usecase.LogoutUseCase
+import fr.coloc.app.domain.usecase.ObserveLanguageUseCase
 import fr.coloc.app.domain.usecase.ObserveThemeUseCase
+import fr.coloc.app.domain.usecase.SetLanguageUseCase
 import fr.coloc.app.domain.usecase.SetThemeUseCase
 import fr.coloc.app.domain.usecase.UploadAvatarUseCase
 import fr.coloc.app.testing.FakeBackend
@@ -30,7 +33,12 @@ class ProfileViewModelTest {
         me.meDto = MeDto(user = UserRefDto("u1", "Rémy", "/media/old.jpg", "Thibaut", "remy@coloc.fr"))
     }
     private val appliedThemes = mutableListOf<ThemeMode>()
-    private val settings = SettingsRepository(applyTheme = { appliedThemes += it })
+    private val appliedLanguages = mutableListOf<AppLanguage>()
+    private val settings = SettingsRepository(
+        applyTheme = { appliedThemes += it },
+        applyLanguage = { appliedLanguages += it },
+        currentLanguage = { AppLanguage.FR },
+    )
     private val vm by lazy {
         ProfileViewModel(
             LogoutUseCase(backend.authRepository),
@@ -38,6 +46,8 @@ class ProfileViewModelTest {
             UploadAvatarUseCase(backend.authRepository),
             ObserveThemeUseCase(settings),
             SetThemeUseCase(settings),
+            ObserveLanguageUseCase(settings),
+            SetLanguageUseCase(settings),
         )
     }
 
@@ -86,6 +96,15 @@ class ProfileViewModelTest {
         assertEquals(listOf(ThemeMode.DARK), appliedThemes)
         settings.restore()
         assertEquals(ThemeMode.DARK, appliedThemes.last())
+    }
+
+    @Test
+    fun `changer de langue applique la locale une seule fois`() {
+        assertEquals(AppLanguage.FR, vm.uiState.value.language)
+        vm.onLanguage(AppLanguage.EN)
+        vm.onLanguage(AppLanguage.EN)
+        assertEquals(AppLanguage.EN, vm.uiState.value.language)
+        assertEquals(listOf(AppLanguage.EN), appliedLanguages)
     }
 
     @Test

@@ -10,10 +10,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import fr.coloc.app.R
 import fr.coloc.app.data.repository.Debt
 import fr.coloc.app.data.repository.ExpensesData
 import fr.coloc.app.data.repository.MemberBalance
@@ -49,10 +51,10 @@ private fun ExpensesContent(
         ExpensesHeader(data, onBack)
 
         when {
-            state.loading && data == null -> LoadingIndicator("Chargement des comptes…", Modifier.fillMaxSize())
+            state.loading && data == null -> LoadingIndicator(stringResource(R.string.expenses_loading), Modifier.fillMaxSize())
             data == null -> {
-                Label(state.error ?: "Une erreur est survenue.", 15, 600, colors.warning)
-                Label("Réessayer", 15, 700, colors.accentText, Modifier.clickable(role = Role.Button, onClick = onRetry))
+                Label(state.error ?: stringResource(R.string.error_generic), 15, 600, colors.warning)
+                Label(stringResource(R.string.retry), 15, 700, colors.accentText, Modifier.clickable(role = Role.Button, onClick = onRetry))
             }
             else -> Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()),

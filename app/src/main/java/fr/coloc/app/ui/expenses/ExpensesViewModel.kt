@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.R
 import fr.coloc.app.data.repository.Debt
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
@@ -34,7 +36,7 @@ internal class ExpensesViewModel(
                 onSuccess = { data -> _uiState.update { it.copy(loading = false, settling = false, data = data) } },
                 onFailure = { e ->
                     _uiState.update {
-                        it.copy(loading = false, settling = false, error = e.message ?: "Une erreur est survenue.")
+                        it.copy(loading = false, settling = false, error = e.message ?: AppText.get(R.string.error_generic))
                     }
                 },
             )
@@ -48,7 +50,7 @@ internal class ExpensesViewModel(
             settleDebt(debt).fold(
                 onSuccess = { load() },
                 onFailure = { e ->
-                    _uiState.update { it.copy(settling = false, error = e.message ?: "Une erreur est survenue.") }
+                    _uiState.update { it.copy(settling = false, error = e.message ?: AppText.get(R.string.error_generic)) }
                 },
             )
         }

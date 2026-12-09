@@ -12,7 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.data.repository.ExpensesData
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.colors
@@ -25,18 +27,18 @@ internal fun BalanceCard(data: ExpensesData) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Label("TON SOLDE", 11, 700, white.copy(alpha = .8f), Modifier.weight(1f), tracking = 0.45)
+            Label(stringResource(R.string.balance_title), 11, 700, white.copy(alpha = .8f), Modifier.weight(1f), tracking = 0.45)
             Label(
-                if (data.myBalance >= 0) "On te doit" else "Tu dois", 12, 700, white,
+                stringResource(if (data.myBalance >= 0) R.string.balance_owed_to_you else R.string.balance_you_owe), 12, 700, white,
                 Modifier.clip(RoundedCornerShape(50)).background(white.copy(alpha = .18f))
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             )
         }
         Label(data.myBalance.signedEuros(), 38, 800, white, tracking = -0.8)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmallStat("Total coloc", data.total.euros(), Modifier.weight(1f))
-            SmallStat("Tu as payé", data.myPaid.euros(), Modifier.weight(1f))
-            SmallStat("Ta part", data.myShare.euros(), Modifier.weight(1f))
+            SmallStat(stringResource(R.string.balance_total), data.total.euros(), Modifier.weight(1f))
+            SmallStat(stringResource(R.string.balance_paid), data.myPaid.euros(), Modifier.weight(1f))
+            SmallStat(stringResource(R.string.balance_share), data.myShare.euros(), Modifier.weight(1f))
         }
     }
 }

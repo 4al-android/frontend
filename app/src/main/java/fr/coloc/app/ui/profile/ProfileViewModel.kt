@@ -7,9 +7,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.domain.usecase.LoadMyProfileUseCase
+import fr.coloc.app.data.model.AppLanguage
 import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.domain.usecase.LogoutUseCase
+import fr.coloc.app.domain.usecase.ObserveLanguageUseCase
 import fr.coloc.app.domain.usecase.ObserveThemeUseCase
+import fr.coloc.app.domain.usecase.SetLanguageUseCase
 import fr.coloc.app.domain.usecase.SetThemeUseCase
 import fr.coloc.app.domain.usecase.UploadAvatarUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,11 +27,14 @@ internal class ProfileViewModel(
     private val uploadAvatar: UploadAvatarUseCase,
     observeTheme: ObserveThemeUseCase,
     private val setTheme: SetThemeUseCase,
+    observeLanguage: ObserveLanguageUseCase,
+    private val setLanguage: SetLanguageUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch { observeLanguage().collect { language -> _uiState.update { it.copy(language = language) } } }
         viewModelScope.launch { observeTheme().collect { theme -> _uiState.update { it.copy(theme = theme) } } }
         viewModelScope.launch {
             loadProfile().onSuccess { profile -> _uiState.update { it.copy(profile = profile) } }
@@ -53,6 +59,8 @@ internal class ProfileViewModel(
 
     fun onTheme(mode: ThemeMode) = setTheme(mode)
 
+    fun onLanguage(language: AppLanguage) = setLanguage(language)
+
     fun onLogout() {
         if (_uiState.value.loggingOut) return
         _uiState.update { it.copy(loggingOut = true) }
@@ -68,7 +76,7 @@ internal class ProfileViewModel(
                 val app = this[APPLICATION_KEY] as ColocApplication
                 ProfileViewModel(
                     app.logoutUseCase, app.loadMyProfileUseCase, app.uploadAvatarUseCase,
-                    app.observeThemeUseCase, app.setThemeUseCase,
+                    app.observeThemeUseCase, app.setThemeUseCase, app.observeLanguageUseCase, app.setLanguageUseCase,
                 )
             }
         }

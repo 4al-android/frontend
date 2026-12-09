@@ -11,7 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.ui.ComponentPreviews
 import fr.coloc.app.ui.components.Label
@@ -34,8 +36,8 @@ internal fun ShoppingListCard(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Label("La liste est vide", 16, 700)
-                Label("Ajoute un article ou scanne un code-barres.", 13, 600, colors.muted)
+                Label(stringResource(R.string.shopping_empty), 16, 700)
+                Label(stringResource(R.string.shopping_empty_desc), 13, 600, colors.muted)
             }
             return@Panel
         }

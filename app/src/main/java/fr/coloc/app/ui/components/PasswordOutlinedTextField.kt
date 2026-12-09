@@ -7,6 +7,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -38,7 +39,7 @@ internal fun PasswordOutlinedTextField(
             IconButton(onClick = { visible = !visible }) {
                 Glyph(
                     if (visible) R.drawable.fig_eye_off else R.drawable.fig_eye, 22.dp, colors.muted,
-                    if (visible) "Masquer le mot de passe" else "Afficher le mot de passe",
+                    stringResource(if (visible) R.string.password_hide else R.string.password_show),
                 )
             }
         },

@@ -1,5 +1,7 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.data.remote.api.ExpenseApi
 import fr.coloc.app.data.remote.api.MeApi
@@ -42,7 +44,7 @@ internal class ExpenseRepository(
 
     suspend fun load(): Result<ExpensesData> = apiCall {
         val profile = me.getMe()
-        val id = profile.colocation?.id ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
+        val id = profile.colocation?.id ?: throw ApiException(0, "no_colocation", AppText.get(R.string.error_no_coloc))
         cid = id
 
         coroutineScope {
@@ -86,7 +88,7 @@ internal class ExpenseRepository(
     }
 
     suspend fun settle(debt: Debt): Result<Unit> = apiCall {
-        val id = cid ?: throw ApiException(0, "no_colocation", "Tu n'as pas encore de colocation.")
+        val id = cid ?: throw ApiException(0, "no_colocation", AppText.get(R.string.error_no_coloc))
         api.settle(id, SettleInput(Math.round(debt.amount * 100), false, debt.fromId, debt.toId))
     }
 }

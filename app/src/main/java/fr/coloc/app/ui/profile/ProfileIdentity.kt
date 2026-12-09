@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.data.model.UserProfile
 import fr.coloc.app.ui.ComponentPreviews
 import fr.coloc.app.ui.PreviewPage
@@ -34,7 +36,7 @@ internal fun ProfileIdentity(
             onPick = onAvatarPicked,
             loading = state.uploadingAvatar,
             enabled = editable,
-            label = if (state.uploadingAvatar) "Envoi de la photo…" else "Changer la photo",
+            label = stringResource(if (state.uploadingAvatar) R.string.avatar_uploading else R.string.avatar_change),
         )
         if (state.fullName.isNotEmpty()) Label(state.fullName, 22, 800, modifier = Modifier.padding(top = 8.dp))
         if (state.profile.email.isNotEmpty()) Label(state.profile.email, 14, 500, colors.muted)

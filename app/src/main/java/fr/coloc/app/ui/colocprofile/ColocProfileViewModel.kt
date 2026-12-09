@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.R
 import fr.coloc.app.domain.usecase.LoadColocProfileUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +31,7 @@ internal class ColocProfileViewModel(
             loadProfile().fold(
                 onSuccess = { data -> _uiState.update { it.copy(loading = false, data = data) } },
                 onFailure = { e ->
-                    _uiState.update { it.copy(loading = false, error = e.message ?: "Une erreur est survenue.") }
+                    _uiState.update { it.copy(loading = false, error = e.message ?: AppText.get(R.string.error_generic)) }
                 },
             )
         }

@@ -1,5 +1,7 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.model.TaskBoard
 import fr.coloc.app.data.model.TaskHistoryPage
 import fr.coloc.app.data.model.TaskItem
@@ -28,7 +30,7 @@ internal class TasksRepository(
         val meData = apiCall { me.getMe() }.getOrThrow()
         currentUserId = meData.user?.id
         val cid = meData.colocation?.id
-            ?: throw IOException("Rejoignez une colocation pour accéder aux tâches.")
+            ?: throw IOException(AppText.get(R.string.join_for_tasks))
         colocationId = cid
         return cid
     }

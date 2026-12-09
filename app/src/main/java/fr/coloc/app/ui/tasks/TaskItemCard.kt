@@ -16,8 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.AppText
 import fr.coloc.app.R
 import fr.coloc.app.data.model.TaskItem
 import fr.coloc.app.data.model.TaskStatus
@@ -47,7 +49,7 @@ internal fun TaskItemCard(
     val subtitleParts = buildList {
         if (task.dueLabel.isNotBlank()) add(task.dueLabel)
         task.recurrenceLabel?.takeIf { it.isNotBlank() }?.let { add(it.lowercase()) }
-            ?: task.estimatedMinutes?.let { add("$it min") }
+            ?: task.estimatedMinutes?.let { add(AppText.get(R.string.minutes_short, it)) }
         if (showAssignee && task.assigneeName.isNotBlank()) add(task.assigneeName)
     }
 
@@ -92,7 +94,7 @@ internal fun TaskItemCard(
                             Glyph(R.drawable.fig_check, 14.dp, Color.White)
                         }
                         Label(
-                            "Valider",
+                            stringResource(R.string.validate),
                             13,
                             700,
                             if (primary) Color.White else colors.text,
@@ -107,7 +109,7 @@ internal fun TaskItemCard(
                             .clickable(enabled = !busy, role = Role.Button, onClick = onUndo)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {
-                        Label("Annuler", 12, 700, colors.accentText, line = 16)
+                        Label(stringResource(R.string.cancel), 12, 700, colors.accentText, line = 16)
                     }
                 }
             }

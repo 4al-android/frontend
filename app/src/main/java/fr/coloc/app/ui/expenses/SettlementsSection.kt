@@ -15,8 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.data.repository.Debt
 import fr.coloc.app.ui.components.Initials
 import fr.coloc.app.ui.components.Label
@@ -26,12 +28,12 @@ import fr.coloc.app.ui.theme.colors
 @Composable
 internal fun SettlementsSection(debts: List<Debt>, busy: Boolean, onSettle: (Debt) -> Unit, readOnly: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Label("Remboursements suggérés", 21, 800, line = 29, tracking = -0.42)
+        Label(stringResource(R.string.settlements_title), 21, 800, line = 29, tracking = -0.42)
         if (debts.isEmpty()) {
-            Label("Tout le monde est à jour 🎉", 15, 600, colors.muted)
+            Label(stringResource(R.string.settlements_none), 15, 600, colors.muted)
         } else {
             Label(
-                "${debts.size} remboursement${if (debts.size > 1) "s" else ""} suffisent pour que tout le monde revienne à 0 €.",
+                stringResource(if (debts.size > 1) R.string.settlements_count_many else R.string.settlements_count_one, debts.size),
                 13, 600, colors.muted,
             )
             Panel(Modifier.fillMaxWidth(), radius = 24.dp) {
@@ -51,12 +53,12 @@ private fun DebtRow(debt: Debt, busy: Boolean, onSettle: (Debt) -> Unit, readOnl
         Label("›", 14, 700, colors.muted, Modifier.padding(horizontal = 6.dp))
         Initials(initials(debt.to), colors.third, 28.dp, 10)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Label("${debt.from} doit à ${debt.to}", 12, 600, colors.muted)
+            Label(stringResource(R.string.settlement_owes_to, debt.from, debt.to), 12, 600, colors.muted)
             Label(debt.amount.euros(), 17, 800)
         }
         if (debt.involvesMe && !readOnly) {
             Label(
-                if (busy) "…" else "Régler", 13, 700, Color.White,
+                if (busy) "…" else stringResource(R.string.settle), 13, 700, Color.White,
                 Modifier.clip(RoundedCornerShape(50)).background(colors.accent)
                     .clickable(enabled = !busy, role = Role.Button) { onSettle(debt) }
                     .padding(horizontal = 16.dp, vertical = 10.dp),

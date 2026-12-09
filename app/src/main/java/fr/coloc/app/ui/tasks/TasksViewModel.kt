@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.R
 import fr.coloc.app.data.model.TaskScope
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.domain.usecase.CompleteTaskUseCase
@@ -202,7 +204,7 @@ internal class TasksViewModel(
                     )
                 }
             } catch (error: IOException) {
-                state.update { it.copy(error = error.message ?: "Connexion impossible. Réessayez.") }
+                state.update { it.copy(error = error.message ?: AppText.get(R.string.error_connection_retry)) }
             } finally {
                 state.update { it.copy(busy = false) }
             }

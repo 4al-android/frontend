@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,7 @@ internal fun AvatarPicker(
     photo: String?,
     onPick: (String) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = if (photo == null) "Ajouter une photo" else "Changer la photo",
+    label: String = stringResource(if (photo == null) R.string.avatar_add else R.string.avatar_change),
     loading: Boolean = false,
     enabled: Boolean = true,
 ) {

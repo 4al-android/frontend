@@ -20,6 +20,10 @@ android {
         buildConfigField("String", "ONESIGNAL_APP_ID", "\"1055c0be-8674-42e4-be45-e6a0766f5ebc\"")
     }
 
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

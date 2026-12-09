@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.AppText
 import fr.coloc.app.R
 import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.ui.ComponentPreviews
@@ -57,7 +58,7 @@ internal fun ShoppingItemRow(article: ShoppingArticle, onToggle: () -> Unit, ena
 }
 
 internal fun articleSubtitle(article: ShoppingArticle): String =
-    "Ajouté par ${article.addedBy}" + (article.estimatedPriceCents?.let { " · ~" + (it / 100.0).euros() } ?: "")
+    AppText.get(R.string.shopping_added_by, article.addedBy) + (article.estimatedPriceCents?.let { " · ~" + (it / 100.0).euros() } ?: "")
 
 @ComponentPreviews
 @Composable

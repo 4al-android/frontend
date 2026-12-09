@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +48,7 @@ internal fun MapSearchBar(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MapRoundButton(R.drawable.fig_arrow_back, "Retour", onBack)
+            MapRoundButton(R.drawable.fig_arrow_back, stringResource(R.string.back), onBack)
             Row(
                 Modifier.weight(1f).height(54.dp).shadow(6.dp, CircleShape).background(colors.card, CircleShape)
                     .border(1.dp, colors.border, CircleShape).padding(horizontal = 18.dp),
@@ -56,7 +57,7 @@ internal fun MapSearchBar(
             ) {
                 Glyph(R.drawable.fig_search, 20.dp, colors.muted)
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Label("Quartier, ville…", 16, 500, colors.muted)
+                    if (query.isEmpty()) Label(stringResource(R.string.map_search_placeholder), 16, 500, colors.muted)
                     BasicTextField(
                         query, onQueryChanged, Modifier.fillMaxWidth(),
                         singleLine = true,

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,18 +39,18 @@ internal fun AccountStep(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        Label("Crée ton compte", 34, 800, line = 42, tracking = -0.8)
+        Label(stringResource(R.string.register_account_title), 34, 800, line = 42, tracking = -0.8)
         Spacer(Modifier.height(10.dp))
-        Label("Quelques infos pour que tes colocs te reconnaissent.", 16, 500, colors.muted)
+        Label(stringResource(R.string.register_account_subtitle), 16, 500, colors.muted)
 
         Spacer(Modifier.height(28.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NameField("Prénom", form.firstName, { onChange(form.copy(firstName = it)) }, Modifier.weight(1f))
-            NameField("Nom", form.lastName, { onChange(form.copy(lastName = it)) }, Modifier.weight(1f))
+            NameField(stringResource(R.string.field_first_name), form.firstName, { onChange(form.copy(firstName = it)) }, Modifier.weight(1f))
+            NameField(stringResource(R.string.field_last_name), form.lastName, { onChange(form.copy(lastName = it)) }, Modifier.weight(1f))
         }
 
         Spacer(Modifier.height(18.dp))
-        Label("Adresse e-mail", 14, 700)
+        Label(stringResource(R.string.field_email), 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
             value = form.email,
@@ -57,14 +58,14 @@ internal fun AccountStep(
             icon = R.drawable.fig_mail,
             isError = form.emailError,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            placeholder = "prenom.nom@mail.fr",
+            placeholder = stringResource(R.string.field_email_placeholder),
         )
 
         Spacer(Modifier.height(18.dp))
-        Label("Mot de passe", 14, 700)
+        Label(stringResource(R.string.field_password), 14, 700)
         Spacer(Modifier.height(8.dp))
         PasswordOutlinedTextField(
-            form.password, { onChange(form.copy(password = it)) }, placeholder = "Ton mot de passe",
+            form.password, { onChange(form.copy(password = it)) }, placeholder = stringResource(R.string.register_password_placeholder),
         )
         if (form.password.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
@@ -86,7 +87,7 @@ internal fun AccountStep(
                 ),
             )
             Label(
-                "J'accepte les conditions d'utilisation et la politique de confidentialité.",
+                stringResource(R.string.register_terms),
                 14, 500, colors.muted, Modifier.padding(start = 10.dp),
             )
         }

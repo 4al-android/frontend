@@ -1,10 +1,12 @@
 package fr.coloc.app.ui.fridge
 
+import androidx.annotation.StringRes
+import fr.coloc.app.R
 import fr.coloc.app.data.model.Category
 import fr.coloc.app.data.model.Product
 
-internal enum class Filter(val label: String) {
-    All("Tout"), Shared("Commun"), Mine("À moi"),
+internal enum class Filter(@StringRes val label: Int) {
+    All(R.string.fridge_filter_all), Shared(R.string.fridge_filter_shared), Mine(R.string.fridge_filter_mine),
 }
 
 internal data class FridgeControls(

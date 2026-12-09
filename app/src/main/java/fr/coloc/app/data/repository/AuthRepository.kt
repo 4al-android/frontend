@@ -1,6 +1,8 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.AppText
 import fr.coloc.app.BuildConfig
+import fr.coloc.app.R
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.model.PickedFile
 import fr.coloc.app.data.model.UserProfile
@@ -53,14 +55,10 @@ internal class AuthRepository(
 
     suspend fun uploadAvatar(uri: String): Result<String> {
         val file = runCatching { readFile(uri) }.getOrNull()
-            ?: return Result.failure(IllegalArgumentException(UNREADABLE_PHOTO))
+            ?: return Result.failure(IllegalArgumentException(AppText.get(R.string.profile_photo_unreadable)))
         val name = "avatar." + file.mimeType.substringAfter('/', "jpg")
         val part = MultipartBody.Part.createFormData("file", name, file.bytes.toRequestBody(file.mimeType.toMediaType()))
         return apiCall { me.uploadAvatar(part) }.map { mediaUrl(it.avatarUrl) }
-    }
-
-    private companion object {
-        const val UNREADABLE_PHOTO = "Impossible de lire cette photo."
     }
 }
 

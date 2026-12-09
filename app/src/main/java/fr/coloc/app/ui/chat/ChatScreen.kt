@@ -16,17 +16,19 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import fr.coloc.app.R
 import fr.coloc.app.data.local.demoMessages
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
@@ -84,16 +86,16 @@ private fun ChatContent(
             Row(gutter.padding(top = 8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Label(state.error, 14, 600, colors.warning, Modifier.weight(1f))
                 Label(
-                    "Réessayer", 14, 700, colors.accentText,
+                    stringResource(R.string.retry), 14, 700, colors.accentText,
                     Modifier.clickable(role = Role.Button, onClick = onRetry).padding(8.dp),
                 )
             }
         }
         val body = Modifier.weight(1f).fillMaxWidth().then(gutter)
         when {
-            state.loading && state.items.isEmpty() -> LoadingIndicator("Chargement des messages…", body)
+            state.loading && state.items.isEmpty() -> LoadingIndicator(stringResource(R.string.chat_loading), body)
             state.items.isEmpty() && state.typing == null -> Box(body, contentAlignment = Alignment.Center) {
-                Label("Aucun message pour le moment", 16, 600, colors.muted)
+                Label(stringResource(R.string.chat_empty), 16, 600, colors.muted)
             }
             else -> ChatMessageList(state.items, state.typing, state.typingInitials, body)
         }

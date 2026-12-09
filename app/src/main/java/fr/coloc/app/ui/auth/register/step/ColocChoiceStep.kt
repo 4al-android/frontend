@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
@@ -28,24 +29,24 @@ internal fun ColocChoiceStep(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        Label("Et ta coloc ?", 34, 800, line = 42, tracking = -0.8)
+        Label(stringResource(R.string.register_choice_title), 34, 800, line = 42, tracking = -0.8)
         Spacer(Modifier.height(10.dp))
-        Label("Rejoins celle de tes colocataires ou crée-la si tu es le premier.", 16, 500, colors.muted)
+        Label(stringResource(R.string.register_choice_subtitle), 16, 500, colors.muted)
 
         Spacer(Modifier.height(28.dp))
         ChoiceCard(
             icon = R.drawable.fig_members,
-            title = "Rejoindre une coloc",
-            description = "Avec le code d'invitation ou le QR code d'un coloc.",
-            badge = "Le plus courant",
+            title = stringResource(R.string.register_choice_join),
+            description = stringResource(R.string.register_choice_join_desc),
+            badge = stringResource(R.string.register_choice_join_badge),
             selected = choice == ColocChoice.JOIN,
             onClick = { onChoice(ColocChoice.JOIN) },
         )
         Spacer(Modifier.height(14.dp))
         ChoiceCard(
             icon = R.drawable.fig_home,
-            title = "Créer une coloc",
-            description = "Tu deviens admin et tu invites les autres.",
+            title = stringResource(R.string.register_choice_create),
+            description = stringResource(R.string.register_choice_create_desc),
             badge = null,
             selected = choice == ColocChoice.CREATE,
             onClick = { onChoice(ColocChoice.CREATE) },
@@ -58,7 +59,7 @@ internal fun ColocChoiceStep(
         ) {
             Glyph(R.drawable.fig_pin, 16.dp, colors.muted)
             Label(
-                "Tu pourras rejoindre une autre coloc plus tard depuis ton profil.",
+                stringResource(R.string.register_choice_later),
                 13, 500, colors.muted, Modifier.padding(start = 10.dp),
             )
         }

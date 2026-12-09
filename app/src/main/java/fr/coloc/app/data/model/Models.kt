@@ -1,9 +1,12 @@
 package fr.coloc.app.data.model
 
+import androidx.annotation.StringRes
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import java.util.Locale
 
-internal enum class Category(val label: String) {
-    Fresh("Frais"), Pantry("Épicerie"), Frozen("Surgelés"),
+internal enum class Category(@StringRes val label: Int) {
+    Fresh(R.string.category_fresh), Pantry(R.string.category_pantry), Frozen(R.string.category_frozen),
 }
 
 internal enum class Owner(val label: String, val initials: String) {
@@ -53,7 +56,7 @@ internal data class Product(
     val lowStock get() = active && quantity <= lowStockThreshold
     val amount get() = when {
         unit != null -> "${quantity * amountPerUnit} $unit"
-        lowStock -> if (quantity == 1) "1 restant" else "$quantity restants"
+        lowStock -> if (quantity == 1) AppText.get(R.string.product_left_one) else AppText.get(R.string.product_left_many, quantity)
         else -> "×$quantity"
     }
 }
@@ -101,7 +104,7 @@ internal data class Activity(
         type = "shopping_done",
         authorName = author.label,
         authorInitials = author.initials,
-        title = "${author.label} a fait les courses",
+        title = AppText.get(R.string.activity_shopping_title, author.label),
         timeAgo = timeAgo,
         place = place,
         items = items,

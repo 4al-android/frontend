@@ -1,5 +1,7 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.model.ShoppingArticle
 import fr.coloc.app.data.model.shoppingArticle
 import fr.coloc.app.data.remote.ApiException
@@ -9,8 +11,8 @@ import fr.coloc.app.data.remote.apiCall
 import fr.coloc.app.data.remote.dto.CustomSplitDto
 import fr.coloc.app.data.remote.dto.ShareDto
 import fr.coloc.app.data.remote.dto.ShoppingCheckoutInput
-import fr.coloc.app.data.remote.dto.ToFridgeInput
 import fr.coloc.app.data.remote.dto.ShoppingCreateInput
+import fr.coloc.app.data.remote.dto.ToFridgeInput
 import java.io.IOException
 
 internal class CoursesRepository(private val api: CoursesApi, private val me: MeApi) {
@@ -22,7 +24,7 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
         val profile = apiCall { me.getMe() }.getOrThrow()
         myId = profile.user?.id
         val colocation = profile.colocation
-            ?: throw IOException("Rejoignez une colocation pour accéder aux courses.")
+            ?: throw IOException(AppText.get(R.string.join_for_shopping))
         colocationId = colocation.id
         val articles = mutableListOf<ShoppingArticle>()
         val cursors = mutableSetOf<String>()
@@ -33,7 +35,7 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
                 if (item.status == "to_buy") articles += shoppingArticle(item)
             }
             cursor = page.nextCursor?.takeIf { it.isNotBlank() }
-            if (cursor != null && !cursors.add(cursor)) throw IOException("Pagination du serveur invalide.")
+            if (cursor != null && !cursors.add(cursor)) throw IOException(AppText.get(R.string.error_pagination))
         } while (cursor != null)
         return articles.distinctBy { it.id }
     }
@@ -48,7 +50,7 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
     suspend fun addByBarcode(ean: String): ShoppingArticle {
         val product = apiCall { api.byBarcode(ean) }.getOrElse { error ->
             if (error is ApiException && error.status == 404) {
-                throw ApiException(404, "unknown_barcode", "Aucun produit trouvé pour le code $ean.")
+                throw ApiException(404, "unknown_barcode", AppText.get(R.string.error_unknown_barcode, ean))
             }
             throw error
         }
@@ -77,7 +79,7 @@ internal class CoursesRepository(private val api: CoursesApi, private val me: Me
         personal: Boolean = false,
     ): List<String> {
         val cid = checkNotNull(colocationId)
-        val owner = if (personal) myId ?: throw IOException("Profil introuvable, réessayez.") else null
+        val owner = if (personal) myId ?: throw IOException(AppText.get(R.string.error_profile_missing)) else null
         val input = ShoppingCheckoutInput(
             itemIds, totalCents,
             toFridgeItemIds = toFridgeIds.takeIf { owner == null }?.ifEmpty { null },

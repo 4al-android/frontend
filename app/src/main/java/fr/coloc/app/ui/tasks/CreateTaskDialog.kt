@@ -25,9 +25,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.data.model.TaskMember
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.colors
@@ -56,18 +58,18 @@ internal fun CreateTaskDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Nouvelle tâche") },
+        title = { Text(stringResource(R.string.task_new)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Titre") },
+                    label = { Text(stringResource(R.string.task_field_title)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (members.isNotEmpty()) {
-                    Label("Assignée à", 12, 700, colors.muted)
+                    Label(stringResource(R.string.task_assigned_to), 12, 700, colors.muted)
                     Row(
                         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -85,12 +87,12 @@ internal fun CreateTaskDialog(
                         }
                     }
                 }
-                Label("Échéance", 12, 700, colors.muted)
+                Label(stringResource(R.string.task_due), 12, 700, colors.muted)
                 Row(
                     Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    listOf(0 to "Ce soir", 1 to "Demain", 2 to "Dans 2 j").forEach { (offset, label) ->
+                    listOf(0 to stringResource(R.string.task_due_tonight), 1 to stringResource(R.string.tomorrow), 2 to stringResource(R.string.task_due_in_2_days)).forEach { (offset, label) ->
                         val selected = dayOffset == offset
                         Box(
                             Modifier.clip(CircleShape)
@@ -105,7 +107,7 @@ internal fun CreateTaskDialog(
                 OutlinedTextField(
                     value = durationText,
                     onValueChange = { value -> durationText = value.filter { it.isDigit() }.take(4) },
-                    label = { Text("Durée estimée (min, optionnel)") },
+                    label = { Text(stringResource(R.string.task_duration)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
@@ -126,12 +128,12 @@ internal fun CreateTaskDialog(
                     onCreate(title, selectedAssignee, dueAt, minutes)
                 },
             ) {
-                Text("Ajouter")
+                Text(stringResource(R.string.add))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Annuler")
+                Text(stringResource(R.string.cancel))
             }
         },
     )

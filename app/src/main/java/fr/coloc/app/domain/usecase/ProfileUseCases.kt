@@ -1,5 +1,6 @@
 package fr.coloc.app.domain.usecase
 
+import fr.coloc.app.data.model.AppLanguage
 import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.data.model.UserProfile
 import fr.coloc.app.data.repository.AuthRepository
@@ -24,4 +25,12 @@ internal class ObserveThemeUseCase(private val settings: SettingsRepository) {
 
 internal class SetThemeUseCase(private val settings: SettingsRepository) {
     operator fun invoke(mode: ThemeMode) = settings.setTheme(mode)
+}
+
+internal class ObserveLanguageUseCase(private val settings: SettingsRepository) {
+    operator fun invoke(): StateFlow<AppLanguage> = settings.language
+}
+
+internal class SetLanguageUseCase(private val settings: SettingsRepository) {
+    operator fun invoke(language: AppLanguage) = settings.setLanguage(language)
 }

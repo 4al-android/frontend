@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,9 +62,9 @@ internal fun AddArticleBar(
         Box(
             Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).clickable(enabled, role = Role.Button, onClick = submit),
             contentAlignment = Alignment.Center,
-        ) { Glyph(R.drawable.fig_add, 22.dp, colors.accentText, "Ajouter l'article") }
+        ) { Glyph(R.drawable.fig_add, 22.dp, colors.accentText, stringResource(R.string.shopping_add_article)) }
         Box(Modifier.weight(1f)) {
-            if (name.isEmpty()) Label("Ajouter un article…", 17, 500, colors.muted)
+            if (name.isEmpty()) Label(stringResource(R.string.shopping_add_placeholder), 17, 500, colors.muted)
             BasicTextField(
                 name, { name = it }, Modifier.fillMaxWidth(),
                 enabled = enabled,
@@ -78,7 +79,7 @@ internal fun AddArticleBar(
             Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(colors.raised)
                 .clickable(enabled, role = Role.Button, onClick = onScan),
             contentAlignment = Alignment.Center,
-        ) { Glyph(R.drawable.fig_scanner, 24.dp, colors.text, "Scanner un code-barres") }
+        ) { Glyph(R.drawable.fig_scanner, 24.dp, colors.text, stringResource(R.string.shopping_scan)) }
     }
 }
 

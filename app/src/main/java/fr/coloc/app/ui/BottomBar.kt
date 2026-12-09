@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -44,7 +45,7 @@ internal fun BottomBar(currentRoute: String?, onSelect: (HomeTab) -> Unit, onAdd
                 Modifier.size(58.dp).clip(RoundedCornerShape(20.dp)).background(colors.accent)
                     .clickable(role = Role.Button, onClick = onAdd),
                 contentAlignment = Alignment.Center,
-            ) { Glyph(R.drawable.fig_add, 26.dp, Color.White, "Ajouter un produit") }
+            ) { Glyph(R.drawable.fig_add, 26.dp, Color.White, stringResource(R.string.fridge_add_product)) }
         }
         NavItem(
             HomeTab.COURSES.label,
@@ -62,7 +63,7 @@ internal fun BottomBar(currentRoute: String?, onSelect: (HomeTab) -> Unit, onAdd
 }
 
 @Composable
-private fun NavItem(label: String, icon: Int, active: Boolean, modifier: Modifier, onClick: (() -> Unit)? = null) {
+private fun NavItem(label: Int, icon: Int, active: Boolean, modifier: Modifier, onClick: (() -> Unit)? = null) {
     Column(
         modifier.height(52.dp)
             .clip(RoundedCornerShape(16.dp))
@@ -78,7 +79,7 @@ private fun NavItem(label: String, icon: Int, active: Boolean, modifier: Modifie
                 .background(if (active) colors.selected else Color.Transparent, CircleShape),
             contentAlignment = Alignment.Center,
         ) { Glyph(icon, 20.dp, if (active) colors.accentText else colors.muted) }
-        Label(label, 10, if (active) 700 else 600, if (active) colors.text else colors.muted)
+        Label(stringResource(label), 10, if (active) 700 else 600, if (active) colors.text else colors.muted)
     }
 }
 

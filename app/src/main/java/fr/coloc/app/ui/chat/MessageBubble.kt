@@ -9,7 +9,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.ui.ComponentPreviews
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
@@ -33,7 +35,7 @@ internal fun MessageBubble(
     ) {
         shared?.invoke()
         when {
-            deleted -> Label("Message supprimé", 15, 500, if (mine) Color.White.copy(alpha = 0.7f) else colors.muted)
+            deleted -> Label(stringResource(R.string.chat_deleted), 15, 500, if (mine) Color.White.copy(alpha = 0.7f) else colors.muted)
             text != null -> Label(
                 text, 16, 500, if (mine) Color.White else colors.text,
                 Modifier.padding(horizontal = if (shared != null) 6.dp else 0.dp), line = 22,

@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.R
 import fr.coloc.app.domain.usecase.LoginUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +36,7 @@ internal class LoginViewModel(private val login: LoginUseCase) : ViewModel() {
                 it.copy(
                     loading = false,
                     loggedIn = result.isSuccess,
-                    error = result.exceptionOrNull()?.let { e -> e.message ?: "Connexion impossible." },
+                    error = result.exceptionOrNull()?.let { e -> e.message ?: AppText.get(R.string.error_connection) },
                 )
             }
         }

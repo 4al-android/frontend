@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
@@ -42,7 +43,7 @@ internal fun ColocSheet(
     ) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).background(colors.border, CircleShape))
         if (sheet == null) {
-            Label("Chargement de la coloc…", 16, 600, colors.muted, Modifier.padding(vertical = 24.dp))
+            Label(stringResource(R.string.coloc_loading), 16, 600, colors.muted, Modifier.padding(vertical = 24.dp))
             return@Column
         }
 
@@ -79,7 +80,7 @@ internal fun ColocSheet(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Glyph(R.drawable.fig_pin, 18.dp, colors.muted)
-            Label("Position approximative : seul le quartier est affiché", 13, 500, colors.muted)
+            Label(stringResource(R.string.map_approximate), 13, 500, colors.muted)
         }
     }
 }

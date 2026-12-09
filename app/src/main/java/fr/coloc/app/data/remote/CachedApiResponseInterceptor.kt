@@ -1,19 +1,21 @@
 package fr.coloc.app.data.remote
 
 import android.util.Log
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.local.ApiResponseCacheRepository
 import fr.coloc.app.data.local.CachedApiResponse
 import fr.coloc.app.data.local.TokenStore
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.Protocol
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import java.io.IOException
 
 internal class CachedApiResponseInterceptor(
     baseUrl: String,
@@ -29,7 +31,7 @@ internal class CachedApiResponseInterceptor(
 
         if (request.method != "GET") {
             if (tokens.isOfflineOnly || !availability.isOnline.value) {
-                throw IOException("Les modifications sont désactivées hors connexion.")
+                throw IOException(AppText.get(R.string.offline_no_edit))
             }
             return try {
                 chain.proceed(request).also { response ->
@@ -90,7 +92,7 @@ internal class CachedApiResponseInterceptor(
 
     private fun cachedResponseOrThrow(sessionId: String?, url: String, request: okhttp3.Request): Response =
         sessionId?.let { readCached(it, url) }?.toResponse(request)
-            ?: throw IOException("Aucune donnée enregistrée pour cette page hors connexion.")
+            ?: throw IOException(AppText.get(R.string.offline_no_data))
 
     private fun readCached(sessionId: String, url: String): CachedApiResponse? = try {
         runBlocking { cache.find(sessionId, url) }
