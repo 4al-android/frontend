@@ -81,7 +81,7 @@ private fun RegisterContent(
                         RegisterStep.COLOC_CHOICE -> ColocChoiceStep(state.colocChoice, onColocChoice)
                         RegisterStep.JOIN_COLOC -> JoinColocStep(state.join, onJoin)
                         RegisterStep.CREATE_COLOC -> CreateColocStep(state.create, onCreate)
-                        RegisterStep.PROFILE -> ProfileStep(state.account, state.profile, onProfile, onAddPhoto = {})
+                        RegisterStep.PROFILE -> ProfileStep(state.account, state.profile, onProfile)
                     }
                 }
             }

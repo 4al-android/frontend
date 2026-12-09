@@ -28,7 +28,9 @@ internal class SaveProfileUseCase(
         taskAlerts: Boolean,
         messageAlerts: Boolean,
         fridgeAlerts: Boolean,
+        photoUri: String? = null,
     ): Result<Unit> {
+        if (photoUri != null) auth.uploadAvatar(photoUri).onFailure { return Result.failure(it) }
         val room = roomName.trim()
         if (room.isNotEmpty()) colocs.updateRoom(colocationId, room).onFailure { return Result.failure(it) }
         return auth.updateNotifications(taskAlerts, messageAlerts, fridgeAlerts)

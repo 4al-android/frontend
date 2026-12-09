@@ -24,7 +24,13 @@ internal data class MessageDto(
 )
 
 @Serializable
-internal data class UserRefDto(val id: String, val firstName: String, val avatarUrl: String? = null)
+internal data class UserRefDto(
+    val id: String,
+    val firstName: String,
+    val avatarUrl: String? = null,
+    val lastName: String = "",
+    val email: String = "",
+)
 
 @Serializable
 internal data class SharedEntityDto(val type: String, val id: String, val summary: String? = null)

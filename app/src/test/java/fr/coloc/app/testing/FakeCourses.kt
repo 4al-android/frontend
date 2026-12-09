@@ -30,6 +30,7 @@ internal fun shoppingItem(id: String, name: String = "Lait", status: String = "t
 internal class ColocMeApi : MeApi {
     override suspend fun getMe() = MeDto(ActiveColocationDto("c1", "Coloc"), UserRefDto("u1", "Rémy"))
     override suspend fun updateSettings(body: SettingsInput) = Unit
+    override suspend fun uploadAvatar(file: okhttp3.MultipartBody.Part) = throw UnsupportedOperationException()
 }
 
 internal class FakeCoursesApi : CoursesApi {

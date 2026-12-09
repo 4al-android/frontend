@@ -1,6 +1,7 @@
 package fr.coloc.app
 
 import android.app.Application
+import android.net.Uri
 import android.os.Build
 import com.onesignal.OneSignal
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver
@@ -8,6 +9,7 @@ import com.onesignal.user.subscriptions.PushSubscriptionChangedState
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.ApiResponseCacheRepository
 import fr.coloc.app.data.local.ColocDatabase
+import fr.coloc.app.data.model.PickedFile
 import fr.coloc.app.data.remote.API_BASE_URL
 import fr.coloc.app.data.remote.NetworkAvailability
 import fr.coloc.app.data.remote.RealtimeClient
@@ -43,6 +45,7 @@ import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
 import fr.coloc.app.domain.usecase.LoadHomeFeedUseCase
 import fr.coloc.app.domain.usecase.LoadMyHomeUseCase
+import fr.coloc.app.domain.usecase.LoadMyProfileUseCase
 import fr.coloc.app.domain.usecase.LoadTaskHistoryUseCase
 import fr.coloc.app.domain.usecase.LoadTaskMembersUseCase
 import fr.coloc.app.domain.usecase.LoadTasksBoardUseCase
@@ -70,12 +73,14 @@ import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
 import fr.coloc.app.domain.usecase.ToggleThanksUseCase
 import fr.coloc.app.domain.usecase.UndoTaskUseCase
+import fr.coloc.app.domain.usecase.UploadAvatarUseCase
 import fr.coloc.app.widget.WidgetRefreshService
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import retrofit2.create
 
 class ColocApplication : Application() {
@@ -106,7 +111,7 @@ class ColocApplication : Application() {
         NotificationRepository(retrofit.create(), tokenStore)
     }
     private val authRepository by lazy {
-        AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL, ::pushSubscriptionId)
+        AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL, ::pushSubscriptionId, ::readPickedFile)
     }
     private val colocationRepository by lazy { ColocationRepository(retrofit.create(), retrofit.create()) }
     private val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create()) }
@@ -130,6 +135,8 @@ class ColocApplication : Application() {
     internal val saveProfileUseCase by lazy { SaveProfileUseCase(colocationRepository, authRepository) }
     internal val loadColocProfileUseCase by lazy { LoadColocProfileUseCase(colocationRepository) }
     internal val logoutUseCase by lazy { LogoutUseCase(authRepository) }
+    internal val loadMyProfileUseCase by lazy { LoadMyProfileUseCase(authRepository) }
+    internal val uploadAvatarUseCase by lazy { UploadAvatarUseCase(authRepository) }
 
     // Accueil
     internal val observeHomeUseCase by lazy { ObserveHomeUseCase(colocRepository) }
@@ -210,6 +217,12 @@ class ColocApplication : Application() {
             }
         })
         pushSubscriptionId()?.let(::registerDevice)
+    }
+
+    private suspend fun readPickedFile(uri: String): PickedFile? = withContext(Dispatchers.IO) {
+        val parsed = Uri.parse(uri)
+        contentResolver.openInputStream(parsed)?.use { it.readBytes() }
+            ?.let { PickedFile(it, contentResolver.getType(parsed) ?: "image/jpeg") }
     }
 
     private fun pushSubscriptionId(): String? = OneSignal.User.pushSubscription.id.takeIf { it.isNotBlank() }

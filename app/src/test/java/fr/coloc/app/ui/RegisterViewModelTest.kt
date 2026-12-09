@@ -256,6 +256,26 @@ class RegisterViewModelTest {
         assertTrue(vm.uiState.value.finished)
         assertEquals("VOLT42", backend.colocations.joined.single().first)
         assertTrue(backend.colocations.rooms.isEmpty())
+        assertTrue(backend.me.avatars.isEmpty())
+    }
+
+    @Test
+    fun `fin du parcours - la photo choisie est envoyée`() {
+        val vm = filledViewModel()
+        vm.onProfile(ProfileForm(photoUri = "content://photo/1"))
+        vm.finish(ColocChoice.JOIN)
+        assertTrue(vm.uiState.value.finished)
+        assertEquals(1, backend.me.avatars.size)
+    }
+
+    @Test
+    fun `fin du parcours - un échec de photo bloque la fin et affiche l’erreur`() {
+        val vm = filledViewModel()
+        backend.me.avatarFailure = httpError(413, message = "Image trop lourde")
+        vm.onProfile(ProfileForm(photoUri = "content://photo/1"))
+        vm.finish(ColocChoice.JOIN)
+        assertFalse(vm.uiState.value.finished)
+        assertEquals("Image trop lourde", vm.uiState.value.error)
     }
 
     @Test

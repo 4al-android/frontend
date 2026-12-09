@@ -124,4 +124,5 @@ internal data class ProfileForm(
     val taskAlerts: Boolean = true,
     val messageAlerts: Boolean = true,
     val fridgeAlerts: Boolean = false,
+    val photoUri: String? = null,
 )

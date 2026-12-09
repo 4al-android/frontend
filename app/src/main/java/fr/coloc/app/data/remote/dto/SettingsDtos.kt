@@ -14,3 +14,6 @@ internal data class MeResponse(val id: String? = null, val colocation: MyColocat
 
 @Serializable
 internal data class MyColocation(val id: String, val name: String? = null)
+
+@Serializable
+internal data class AvatarUrlDto(val avatarUrl: String)

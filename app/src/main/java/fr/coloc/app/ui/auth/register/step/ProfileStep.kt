@@ -29,12 +29,11 @@ internal fun ProfileStep(
     account: AccountForm,
     form: ProfileForm,
     onChange: (ProfileForm) -> Unit,
-    onAddPhoto: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
         AvatarPicker(
-            initialsOf(account.firstName, account.lastName), onAddPhoto,
+            initialsOf(account.firstName, account.lastName), form.photoUri, { onChange(form.copy(photoUri = it)) },
             Modifier.align(Alignment.CenterHorizontally),
         )
 
@@ -77,5 +76,5 @@ internal fun ProfileStep(
 @PagePreviews
 @Composable
 private fun ProfileStepPreview() = PreviewPage {
-    ProfileStep(AccountForm(firstName = "Rémy", lastName = "Thibaut"), ProfileForm(roomName = "Chambre 1"), {}, {})
+    ProfileStep(AccountForm(firstName = "Rémy", lastName = "Thibaut"), ProfileForm(roomName = "Chambre 1"), {})
 }

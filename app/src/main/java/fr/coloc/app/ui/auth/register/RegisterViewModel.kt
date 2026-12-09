@@ -95,7 +95,7 @@ internal class RegisterViewModel(
     }.map { id -> _uiState.update { it.copy(colocationId = id) } }
 
     private suspend fun completeProfile(state: RegisterUiState): Result<Unit> = with(state.profile) {
-        saveProfile(checkNotNull(state.colocationId), roomName, taskAlerts, messageAlerts, fridgeAlerts)
+        saveProfile(checkNotNull(state.colocationId), roomName, taskAlerts, messageAlerts, fridgeAlerts, photoUri)
     }
 
     private fun fail(error: Throwable) {
