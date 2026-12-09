@@ -27,7 +27,7 @@ internal fun Glyph(asset: Int, size: Dp, tint: Color? = null, description: Strin
 }
 
 @Composable
-internal fun RoundIcon(asset: Int, name: String, onClick: (() -> Unit)? = null) {
+internal fun RoundIcon(asset: Int, name: String, onClick: (() -> Unit)? = null, badgeCount: Int = 0) {
     Box(
         Modifier.size(46.dp).clip(CircleShape).background(colors.raised)
             .border(1.dp, colors.border, CircleShape)
@@ -35,6 +35,18 @@ internal fun RoundIcon(asset: Int, name: String, onClick: (() -> Unit)? = null) 
         contentAlignment = Alignment.Center,
     ) {
         Glyph(asset, 20.dp, colors.text, name)
+        if (badgeCount > 0) {
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = (-1).dp, y = (-1).dp)
+                    .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
+                    .background(colors.warning, CircleShape)
+                    .border(1.dp, colors.card, CircleShape)
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Label(if (badgeCount > 99) "99+" else badgeCount.toString(), 10, 700, Color.White)
+            }
+        }
     }
 }
 

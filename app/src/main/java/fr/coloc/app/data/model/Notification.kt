@@ -1,6 +1,7 @@
 package fr.coloc.app.data.model
 
 import fr.coloc.app.data.remote.dto.NotificationDto
+import fr.coloc.app.navigation.Destination
 import java.time.Duration
 import java.time.Instant
 
@@ -23,6 +24,30 @@ internal enum class NotificationType {
     InviteExpiring,
     Welcome,
     Other;
+
+    val destination: String?
+        get() = when (this) {
+            NewMessage -> Destination.CHAT
+            ExpenseAdded, SettlementReceived -> Destination.EXPENSES
+            TaskAssigned, TaskReminder, TaskSwapRequest, TaskCompleted -> Destination.TASKS
+            FridgeExpiring, FridgeLowStock -> Destination.FRIGO
+            ShoppingDone -> Destination.COURSE
+            JoinRequest, JoinRequestAnswered, MemberJoined, MemberRemoved, InviteExpiring -> Destination.COLOC_PROFILE
+            ActivityThanks, Welcome -> Destination.HOME
+            Other -> null
+        }
+
+    val categoryLabel: String
+        get() = when (this) {
+            NewMessage -> "Messagerie"
+            ExpenseAdded, SettlementReceived -> "Dépenses"
+            TaskAssigned, TaskReminder, TaskSwapRequest, TaskCompleted -> "Tâches"
+            FridgeExpiring, FridgeLowStock -> "Frigo"
+            ShoppingDone -> "Courses"
+            JoinRequest, JoinRequestAnswered, MemberJoined, MemberRemoved, InviteExpiring -> "Ma coloc"
+            ActivityThanks, Welcome -> "Accueil"
+            Other -> "Notification"
+        }
 
     companion object {
         fun fromBackend(type: String): NotificationType = when (type.lowercase()) {

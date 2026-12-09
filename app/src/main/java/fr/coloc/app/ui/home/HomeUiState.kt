@@ -3,40 +3,60 @@ package fr.coloc.app.ui.home
 import fr.coloc.app.data.model.Activity
 import fr.coloc.app.data.model.Contribution
 import fr.coloc.app.data.model.Owner
-import fr.coloc.app.data.model.Product
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.IsoFields
 import java.util.Locale
 
 internal data class HomeUiState(
-    val user: Owner,
+    val userName: String,
+    val userInitials: String,
     val dateLabel: String,
     val weekNumber: Int,
+    val unreadMessages: Int = 0,
+    val unreadNotifications: Int = 0,
     val contributions: List<Contribution>,
     val tasksDone: Int,
     val tasksTotal: Int,
-    val expiring: Product?,
-    val lowStock: Product?,
-    val activity: Activity,
+    val activity: Activity?,
+    val feed: List<Activity> = listOfNotNull(activity),
 ) {
-    val progress get() = if (tasksTotal == 0) 0f else tasksDone.toFloat() / tasksTotal
+    val progress get() = if (tasksTotal <= 0) 0f else (tasksDone.toFloat() / tasksTotal).coerceIn(0f, 1f)
 }
+
+internal fun homeUiState(
+    userName: String,
+    userInitials: String,
+    contributions: List<Contribution>,
+    feed: List<Activity>,
+    today: LocalDate,
+    weekDate: LocalDate = today,
+    tasksSummary: Pair<Int, Int>? = null,
+    unreadMessages: Int = 0,
+    unreadNotifications: Int = 0,
+) = HomeUiState(
+    userName = userName,
+    userInitials = userInitials,
+    dateLabel = today.format(DateTimeFormatter.ofPattern("EEE d MMMM", Locale.FRENCH)).uppercase(Locale.FRENCH),
+    weekNumber = weekDate.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
+    unreadMessages = unreadMessages,
+    unreadNotifications = unreadNotifications,
+    contributions = contributions,
+    tasksDone = tasksSummary?.first ?: contributions.sumOf { it.done },
+    tasksTotal = tasksSummary?.second ?: contributions.sumOf { it.total },
+    activity = feed.firstOrNull(),
+    feed = feed,
+)
 
 internal fun homeUiState(
     user: Owner,
     contributions: List<Contribution>,
     activity: Activity,
-    products: List<Product>,
     today: LocalDate,
-) = HomeUiState(
-    user = user,
-    dateLabel = today.format(DateTimeFormatter.ofPattern("EEE d MMMM", Locale.FRENCH)).uppercase(Locale.FRENCH),
-    weekNumber = today.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
+) = homeUiState(
+    userName = user.label,
+    userInitials = user.initials,
     contributions = contributions,
-    tasksDone = contributions.sumOf { it.done },
-    tasksTotal = contributions.sumOf { it.total },
-    expiring = products.filter { it.active && it.expiresIn != null }.minByOrNull { it.expiresIn!! },
-    lowStock = products.firstOrNull(Product::lowStock),
-    activity = activity,
+    feed = listOf(activity),
+    today = today,
 )

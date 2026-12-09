@@ -26,10 +26,17 @@ internal data class BadgesDto(
 )
 
 @Serializable
+internal data class WeekRangeDto(
+    val start: String,
+    val end: String,
+)
+
+@Serializable
 internal data class TasksWeekDto(
     val done: Long = 0,
     val total: Long = 0,
     val percent: Int = 0,
+    val week: WeekRangeDto? = null,
     val byMember: List<MemberProgressDto> = emptyList(),
 )
 

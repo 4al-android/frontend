@@ -39,13 +39,11 @@ class UiStateTest {
     }
 
     @Test
-    fun homeDerivesTasksAndFridgeAlerts() {
-        val state = homeUiState(Owner.Remy, demoContributions, demoActivity, demoProducts, LocalDate.of(2026, 12, 2))
+    fun homeDerivesTasks() {
+        val state = homeUiState(Owner.Remy, demoContributions, demoActivity, LocalDate.of(2026, 12, 2))
         assertEquals(7, state.tasksDone)
         assertEquals(10, state.tasksTotal)
         assertEquals(0.7f, state.progress)
-        assertEquals("Lait demi-écrémé", state.expiring?.name)
-        assertEquals("Œufs", state.lowStock?.name)
         assertEquals("MER. 2 DÉCEMBRE", state.dateLabel)
         assertEquals(49, state.weekNumber)
     }

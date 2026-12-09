@@ -16,13 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -51,7 +45,6 @@ internal fun ColocSheet(
             Label("Chargement de la coloc…", 16, 600, colors.muted, Modifier.padding(vertical = 24.dp))
             return@Column
         }
-        var profileOpen by rememberSaveable(sheet.id) { mutableStateOf(false) }
 
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Box(Modifier.size(60.dp).background(colors.greenBg, RoundedCornerShape(18.dp)), contentAlignment = Alignment.Center) {
@@ -76,6 +69,10 @@ internal fun ColocSheet(
             }
         }
 
+        sheet.description?.takeIf { it.isNotBlank() }?.let { description ->
+            Label(description, 15, 500)
+        }
+
         Row(
             Modifier.fillMaxWidth().background(colors.raised, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -84,15 +81,6 @@ internal fun ColocSheet(
             Glyph(R.drawable.fig_pin, 18.dp, colors.muted)
             Label("Position approximative : seul le quartier est affiché", 13, 500, colors.muted)
         }
-
-        if (profileOpen) Label(sheet.description ?: "Cette coloc n'a pas encore de description.", 15, 500)
-
-        Button(
-            onClick = { profileOpen = !profileOpen },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = Color.White),
-        ) { Label(if (profileOpen) "Masquer le profil" else "Voir le profil", 17, 700, Color.White) }
     }
 }
 

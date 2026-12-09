@@ -1,6 +1,7 @@
 package fr.coloc.app.ui.notifications
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -41,7 +42,7 @@ private fun notifStyle(type: NotificationType): NotifStyle = when (type) {
     NotificationType.TaskSwapRequest ->
         NotifStyle(R.drawable.fig_tasks, { colors.accentText }, { colors.greenBg })
     NotificationType.NewMessage ->
-        NotifStyle(R.drawable.fig_message, { colors.accent }, { colors.greenBg })
+        NotifStyle(R.drawable.fig_message, { colors.accentText }, { colors.greenBg })
     NotificationType.ExpenseAdded,
     NotificationType.SettlementReceived ->
         NotifStyle(R.drawable.fig_euro, { colors.accentText }, { colors.greenBg })
@@ -52,7 +53,7 @@ private fun notifStyle(type: NotificationType): NotifStyle = when (type) {
         NotifStyle(R.drawable.fig_members, { colors.second }, { colors.greenBg })
     NotificationType.ActivityThanks,
     NotificationType.Welcome ->
-        NotifStyle(R.drawable.fig_heart, { colors.accent }, { colors.greenBg })
+        NotifStyle(R.drawable.fig_heart, { colors.accentText }, { colors.greenBg })
     NotificationType.InviteExpiring,
     NotificationType.Other ->
         NotifStyle(R.drawable.fig_clock, { colors.muted }, { colors.raised })
@@ -65,50 +66,78 @@ internal fun NotificationItem(
     modifier: Modifier = Modifier,
 ) {
     val style = notifStyle(notification.type)
-    val shape = RoundedCornerShape(20.dp)
+    val unread = !notification.read
+    val shape = RoundedCornerShape(22.dp)
+    val cardBg = if (unread) colors.card else colors.card.copy(alpha = 0.72f)
+    val borderColor = if (unread) colors.accent.copy(alpha = 0.35f) else colors.border
+    val iconShape = RoundedCornerShape(14.dp)
+
     Row(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (!notification.read) colors.card else colors.background, shape)
-            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button) { onClick() })
-            .padding(14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Top,
+            .background(cardBg, shape)
+            .border(1.dp, borderColor, shape)
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         if (notification.author != null) {
-            Initials(notification.author.initials, memberColor(notification.author), 42.dp, 15)
+            Box(Modifier.size(46.dp)) {
+                Initials(notification.author.initials, memberColor(notification.author), 44.dp, 15)
+                Box(
+                    Modifier.align(Alignment.BottomEnd).size(20.dp)
+                        .background(style.bg(), CircleShape)
+                        .border(1.5.dp, colors.card, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Glyph(style.icon, 11.dp, style.iconTint())
+                }
+            }
         } else {
             Box(
-                Modifier.size(42.dp).background(style.bg(), CircleShape),
+                Modifier.size(46.dp).background(style.bg(), iconShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Glyph(style.icon, 20.dp, style.iconTint())
+                Glyph(style.icon, 21.dp, style.iconTint())
             }
         }
 
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Label(
-                    notification.title, 14,
-                    weight = if (notification.read) 600 else 700,
-                    modifier = Modifier.weight(1f, fill = false),
-                    line = 19,
+                    notification.type.categoryLabel,
+                    11,
+                    700,
+                    style.iconTint(),
+                    Modifier.clip(CircleShape).background(style.bg()).padding(horizontal = 9.dp, vertical = 3.dp),
+                    line = 14,
                 )
-                Spacer(Modifier.width(8.dp))
-                Label(notification.timeAgo, 11, 600, colors.muted, line = 15)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Label(notification.timeAgo, 11, 600, colors.muted, line = 15)
+                    if (unread) {
+                        Box(Modifier.size(8.dp).background(colors.accent, CircleShape))
+                    }
+                }
             }
-            Label(notification.body, 13, 500, colors.muted, line = 18)
+            Label(
+                notification.title,
+                15,
+                weight = if (unread) 800 else 700,
+                line = 20,
+            )
+            if (notification.body.isNotBlank()) {
+                Label(notification.body, 13, 500, colors.muted, line = 18)
+            }
         }
 
-        if (!notification.read) {
-            Box(
-                Modifier.padding(top = 6.dp).size(8.dp).background(colors.accent, CircleShape),
-            )
+        if (notification.type.destination != null && onClick != null) {
+            Label("›", 20, 700, colors.muted)
         }
     }
 }

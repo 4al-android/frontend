@@ -1,11 +1,25 @@
 package fr.coloc.app.data.model
 
+import java.util.Locale
+
 internal enum class Category(val label: String) {
     Fresh("Frais"), Pantry("Épicerie"), Frozen("Surgelés"),
 }
 
 internal enum class Owner(val label: String, val initials: String) {
     Remy("Rémy", "RT"), Lea("Léa", "LM"), Racim("Racim", "RA"), Erwan("Erwan", "EL"),
+}
+
+internal fun initialsForName(name: String): String {
+    val trimmed = name.trim()
+    if (trimmed.isEmpty()) return "?"
+    Owner.entries.find { it.label.equals(trimmed, ignoreCase = true) }?.let { return it.initials }
+    val parts = trimmed.split(" ").filter { it.isNotBlank() }
+    return if (parts.size >= 2) {
+        "${parts[0].first()}${parts[1].first()}".uppercase(Locale.FRANCE)
+    } else {
+        trimmed.take(2).uppercase(Locale.FRANCE)
+    }
 }
 
 internal data class Product(
@@ -44,10 +58,22 @@ internal data class Product(
     }
 }
 
-internal data class Contribution(val member: Owner, val done: Int, val total: Int)
+internal data class Contribution(
+    val name: String,
+    val initials: String,
+    val done: Int,
+    val total: Int,
+    val member: Owner? = Owner.entries.find { it.label.equals(name, ignoreCase = true) },
+) {
+    constructor(member: Owner, done: Int, total: Int) : this(member.label, member.initials, done, total, member)
+}
 
 internal data class Activity(
-    val author: Owner,
+    val id: String = "",
+    val type: String = "shopping_done",
+    val authorName: String,
+    val authorInitials: String,
+    val title: String,
     val timeAgo: String,
     val place: String,
     val items: List<String>,
@@ -55,6 +81,36 @@ internal data class Activity(
     val totalCents: Int,
     val inFridge: Int,
     val thanks: Int,
-    val thankedBy: List<Owner>,
+    val thankedByInitials: List<String>,
     val thanked: Boolean = false,
-)
+    val author: Owner? = Owner.entries.find { it.label.equals(authorName, ignoreCase = true) },
+) {
+    constructor(
+        author: Owner,
+        timeAgo: String,
+        place: String,
+        items: List<String>,
+        articles: Int,
+        totalCents: Int,
+        inFridge: Int,
+        thanks: Int,
+        thankedBy: List<Owner>,
+        thanked: Boolean = false,
+    ) : this(
+        id = "demo",
+        type = "shopping_done",
+        authorName = author.label,
+        authorInitials = author.initials,
+        title = "${author.label} a fait les courses",
+        timeAgo = timeAgo,
+        place = place,
+        items = items,
+        articles = articles,
+        totalCents = totalCents,
+        inFridge = inFridge,
+        thanks = thanks,
+        thankedByInitials = thankedBy.map { it.initials },
+        thanked = thanked,
+        author = author,
+    )
+}
