@@ -21,7 +21,7 @@ internal data class ShoppingItemDto(
 internal data class ShoppingProductDto(val name: String, val category: String)
 
 @Serializable
-internal data class ShoppingUserDto(val firstName: String)
+internal data class ShoppingUserDto(val firstName: String, val avatarUrl: String? = null)
 
 @Serializable
 internal data class ShoppingCreateInput(

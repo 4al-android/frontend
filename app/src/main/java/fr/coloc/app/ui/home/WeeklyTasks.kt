@@ -60,7 +60,7 @@ private fun ContributionBar(contribution: Contribution, index: Int) {
             Box(Modifier.fillMaxWidth().fillMaxHeight(ratio).background(color, shape))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Initials(contribution.initials, color, 28.dp, 11)
+            Initials(contribution.initials, color, 28.dp, 11, contribution.photo)
             Label("${contribution.done}/${contribution.total}", 11, 700, tracking = 0.55)
         }
     }

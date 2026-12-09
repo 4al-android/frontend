@@ -111,7 +111,7 @@ private fun PaidBar(members: List<MemberBalance>) {
 @Composable
 private fun MemberRow(member: MemberBalance) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Initials(initials(member.name), memberAvatarColor(member.name), 36.dp, 13)
+        Initials(initials(member.name), memberAvatarColor(member.name), 36.dp, 13, member.photo)
         Label(if (member.isMe) stringResource(R.string.you) else member.name, 16, 700, modifier = Modifier.weight(1f))
         Label(member.paid.euros(), 14, 600, colors.muted)
         Box(Modifier.width(92.dp), contentAlignment = Alignment.CenterEnd) {

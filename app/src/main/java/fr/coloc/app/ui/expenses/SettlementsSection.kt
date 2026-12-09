@@ -49,9 +49,9 @@ internal fun SettlementsSection(debts: List<Debt>, busy: Boolean, onSettle: (Deb
 @Composable
 private fun DebtRow(debt: Debt, busy: Boolean, onSettle: (Debt) -> Unit, readOnly: Boolean) {
     Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Initials(initials(debt.from), colors.second, 28.dp, 10)
+        Initials(initials(debt.from), colors.second, 28.dp, 10, debt.fromPhoto)
         Label("›", 14, 700, colors.muted, Modifier.padding(horizontal = 6.dp))
-        Initials(initials(debt.to), colors.third, 28.dp, 10)
+        Initials(initials(debt.to), colors.third, 28.dp, 10, debt.toPhoto)
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Label(stringResource(R.string.settlement_owes_to, debt.from, debt.to), 12, 600, colors.muted)
             Label(debt.amount.euros(), 17, 800)

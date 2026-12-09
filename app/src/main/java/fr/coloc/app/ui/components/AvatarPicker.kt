@@ -19,12 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import fr.coloc.app.R
 import fr.coloc.app.ui.ComponentPreviews
 import fr.coloc.app.ui.PreviewPage
@@ -71,15 +69,7 @@ internal fun AvatarPicker(
 @Composable
 internal fun Avatar(initials: String, photo: String?, size: Dp, font: Int, modifier: Modifier = Modifier) {
     Box(modifier.size(size)) {
-        Initials(initials.ifBlank { "?" }, colors.accent, size, font)
-        if (photo != null) {
-            AsyncImage(
-                model = photo,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize().clip(CircleShape),
-            )
-        }
+        Initials(initials.ifBlank { "?" }, colors.accent, size, font, photo)
     }
 }
 

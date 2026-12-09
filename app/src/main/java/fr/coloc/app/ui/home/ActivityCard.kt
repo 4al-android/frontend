@@ -43,7 +43,7 @@ internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
     Panel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Initials(activity.authorInitials, avatarColor, 38.dp, 14)
+                Initials(activity.authorInitials, avatarColor, 38.dp, 14, activity.authorPhoto)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Label(activity.title, 15, 700, line = 20)
                     if (subtitle.isNotBlank()) {
@@ -108,7 +108,7 @@ internal fun ActivityCard(activity: Activity, onThanks: () -> Unit) {
                 val palette = listOf(colors.accent, colors.second, colors.third)
                 Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
                     activity.thankedByInitials.forEachIndexed { idx, init ->
-                        Initials(init, palette[abs(idx) % palette.size], 28.dp, 11)
+                        Initials(init, palette[abs(idx) % palette.size], 28.dp, 11, activity.thankedByPhotos.getOrNull(idx))
                     }
                 }
             }

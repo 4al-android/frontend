@@ -10,7 +10,7 @@
     <string name="login_loading">Connexion…</string>
     <string name="login_submit">Se connecter</string>
     <string name="login_offline_access">Accéder aux données enregistrées</string>
-    <string name="login_no_account">Pas encore de compte ? </string>
+    <string name="login_no_account">"Pas encore de compte ? "</string>
     <string name="login_create_account">Créer un compte</string>
     <string name="login_error_missing">Saisissez un e-mail et un mot de passe.</string>
     <string name="login_error_email">Adresse e-mail invalide.</string>
@@ -306,7 +306,6 @@
     <string name="tasks_week_range">SEMAINE %1$d · %2$s</string>
     <string name="widget_tasks">Tâches</string>
     <string name="widget_next">Prochaine tâche</string>
-    <string name="widget_presence_page">Présence dans la coloc</string>
     <string name="widget_presence">À la maison</string>
     <string name="widget_shopping">Courses</string>
     <string name="widget_chat">Messagerie</string>
@@ -315,12 +314,10 @@
     <string name="widget_expenses_caption">DÉPENSES COMMUNES</string>
     <string name="widget_to_do">%1$s à faire</string>
     <string name="at_work">Au travail</string>
-    <string name="widget_load_failed">Chargement impossible.</string>
-    <string name="loading">Chargement…</string>
     <string name="widget_see_task">Voir la tâche</string>
     <string name="widget_validate_at">Valider · %1$s</string>
     <string name="widget_products">%1$s PRODUITS</string>
-    <string name="and_separator"> et </string>
+    <string name="and_separator">" et "</string>
     <string name="widget_refreshing">Actualisation…</string>
     <string name="widget_up_to_date">À jour</string>
     <string name="widget_no_task">Aucune tâche prévue.</string>

@@ -49,6 +49,12 @@ internal class ColocRepository(
     private val _userInitials = MutableStateFlow(if (hasLiveBackend) "" else currentUser.initials)
     val userInitials: StateFlow<String> = _userInitials.asStateFlow()
 
+    private val _userPhoto = MutableStateFlow<String?>(null)
+    val userPhoto: StateFlow<String?> = _userPhoto.asStateFlow()
+    private var myId: String? = null
+    private var memberPhotos: Map<String, String> = emptyMap()
+    private var memberPhotosByName: Map<String, String> = emptyMap()
+
     private val _greetingDate = MutableStateFlow<LocalDate?>(null)
     val greetingDate: StateFlow<LocalDate?> = _greetingDate.asStateFlow()
 
@@ -86,6 +92,10 @@ internal class ColocRepository(
             colocationId = null
             _userName.value = ""
             _userInitials.value = ""
+            _userPhoto.value = null
+            myId = null
+            memberPhotos = emptyMap()
+            memberPhotosByName = emptyMap()
             _greetingDate.value = null
             _weekStartDate.value = null
             _tasksSummary.value = null
@@ -104,6 +114,8 @@ internal class ColocRepository(
             val userFirstName = homeData.greeting.firstName.ifBlank { meData.user?.firstName.orEmpty() }
             _userName.value = userFirstName
             _userInitials.value = initialsForName(userFirstName)
+            myId = meData.user?.id
+            _userPhoto.value = (homeData.greeting.avatarUrl ?: meData.user?.avatarUrl)?.let(::mediaUrl)
             Owner.entries.find { it.label.equals(userFirstName, ignoreCase = true) }?.let {
                 currentUser = it
             }
@@ -118,6 +130,8 @@ internal class ColocRepository(
 
             val members = colocationApi?.let { apiCall { it.members(cid) }.getOrNull() }.orEmpty()
             val memberNames = members.associate { it.userId to it.firstName }
+            memberPhotos = members.mapNotNull { m -> m.avatarUrl?.let { m.userId to mediaUrl(it) } }.toMap()
+            memberPhotosByName = members.mapNotNull { m -> m.avatarUrl?.let { m.firstName to mediaUrl(it) } }.toMap()
 
             _contributions.value = homeData.tasksWeek.byMember.map { progress ->
                 val firstName = memberNames[progress.userId]?.takeIf { it.isNotBlank() } ?: "?"
@@ -126,6 +140,7 @@ internal class ColocRepository(
                     initials = initialsForName(firstName),
                     done = progress.done.toInt(),
                     total = progress.total.toInt(),
+                    photo = photoOf(progress.userId, progress.avatarUrl),
                 )
             }
 
@@ -190,10 +205,18 @@ internal class ColocRepository(
         }
     }
 
+    private fun photoOf(userId: String?, explicit: String?): String? =
+        explicit?.let(::mediaUrl) ?: memberPhotos[userId] ?: _userPhoto.value?.takeIf { userId != null && userId == myId }
+
+    private fun photoOfName(name: String): String? =
+        memberPhotosByName[name] ?: _userPhoto.value?.takeIf { name.equals(_userName.value, ignoreCase = true) }
+
     private fun activityFromDto(item: FeedItemDto): Activity {
         val actorName = item.actor.firstName
         val payloadObj = item.payload?.let { runCatching { it.jsonObject }.getOrNull() }
         val thankedInitials = item.thanksUsers.map(::initialsForName)
+        val thankedPhotos = item.thanksUsers.map(::photoOfName)
+        val authorPhoto = photoOf(item.actor.id, item.actor.avatarUrl)
         val timeAgo = formatRelativeTime(item.createdAt)
 
         return when (item.type) {
@@ -220,6 +243,8 @@ internal class ColocRepository(
                     thanks = item.thanksCount.toInt(),
                     thankedByInitials = thankedInitials,
                     thanked = item.thankedByMe,
+                    authorPhoto = authorPhoto,
+                    thankedByPhotos = thankedPhotos,
                 )
             }
             else -> {
@@ -239,6 +264,8 @@ internal class ColocRepository(
                     thanks = item.thanksCount.toInt(),
                     thankedByInitials = thankedInitials,
                     thanked = item.thankedByMe,
+                    authorPhoto = authorPhoto,
+                    thankedByPhotos = thankedPhotos,
                 )
             }
         }

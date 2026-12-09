@@ -26,12 +26,12 @@ internal class HomeViewModel(
 
     private val headerFlow = combine(
         observeHome.userName,
-        observeHome.userInitials,
+        combine(observeHome.userInitials, observeHome.userPhoto, ::Pair),
         observeHome.greetingDate,
         observeHome.unreadMessages,
         observeHome.unreadNotifications,
-    ) { name, initials, date, unreadMsg, unreadNotif ->
-        HeaderSnapshot(name, initials, date, unreadMsg, unreadNotif)
+    ) { name, avatar, date, unreadMsg, unreadNotif ->
+        HeaderSnapshot(name, avatar.first, avatar.second, date, unreadMsg, unreadNotif)
     }
 
     private val tasksFlow = combine(
@@ -48,6 +48,7 @@ internal class HomeViewModel(
             homeUiState(
                 userName = header.name,
                 userInitials = header.initials,
+                userPhoto = header.photo,
                 contributions = tasks.first,
                 feed = feed,
                 today = today,
@@ -89,6 +90,7 @@ internal class HomeViewModel(
         return homeUiState(
             userName = observeHome.userName.value,
             userInitials = observeHome.userInitials.value,
+            userPhoto = observeHome.userPhoto.value,
             contributions = observeHome.contributions.value,
             feed = observeHome.feed.value,
             today = today,
@@ -102,6 +104,7 @@ internal class HomeViewModel(
     private data class HeaderSnapshot(
         val name: String,
         val initials: String,
+        val photo: String?,
         val date: LocalDate?,
         val unreadMessages: Int,
         val unreadNotifications: Int,

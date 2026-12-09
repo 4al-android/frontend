@@ -33,6 +33,7 @@ internal data class ColocSheetState(
     val hasRooms: Boolean,
     val rentLabel: String?,
     val initials: List<String>,
+    val photos: List<String?> = emptyList(),
     val namesLabel: String,
     val description: String?,
 )
@@ -46,6 +47,7 @@ internal fun colocSheetState(detail: ColocDetail) = ColocSheetState(
     hasRooms = detail.roomsAvailable > 0,
     rentLabel = detail.rentCents?.let { AppText.get(R.string.map_rent, (it / 100.0).roundToInt()) },
     initials = detail.memberNames.take(4).map { it.take(2).uppercase(Locale.FRANCE) },
+    photos = detail.memberPhotos.take(4),
     namesLabel = namesLabel(detail.memberNames, detail.membersCount),
     description = detail.description?.takeIf { it.isNotBlank() },
 )

@@ -37,15 +37,6 @@ internal fun TaskItemCard(
     onComplete: (() -> Unit)? = null,
     onUndo: (() -> Unit)? = null,
 ) {
-    val badgeColor = when {
-        task.status == TaskStatus.DONE -> colors.selected
-        task.status == TaskStatus.OVERDUE -> colors.warning
-        else -> when (index % 3) {
-            0 -> colors.warning
-            1 -> colors.third
-            else -> colors.second
-        }
-    }
     val subtitleParts = buildList {
         if (task.dueLabel.isNotBlank()) add(task.dueLabel)
         task.recurrenceLabel?.takeIf { it.isNotBlank() }?.let { add(it.lowercase()) }
@@ -59,11 +50,11 @@ internal fun TaskItemCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Box(
-                Modifier.size(44.dp).background(badgeColor, RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (task.status == TaskStatus.DONE) {
+            if (task.status == TaskStatus.DONE) {
+                Box(
+                    Modifier.size(44.dp).background(colors.selected, RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Glyph(R.drawable.fig_check, 18.dp, colors.accentText)
                 }
             }

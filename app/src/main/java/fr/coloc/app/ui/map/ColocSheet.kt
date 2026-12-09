@@ -20,12 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.ui.components.Glyph
+import fr.coloc.app.ui.components.Initials
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
@@ -65,7 +65,7 @@ internal fun ColocSheet(
 
         if (sheet.initials.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                MemberAvatars(sheet.initials)
+                MemberAvatars(sheet.initials, sheet.photos)
                 Label(sheet.namesLabel, 15, 500, colors.muted)
             }
         }
@@ -99,16 +99,16 @@ private fun InfoChip(icon: Int, text: String, highlighted: Boolean = false) {
 }
 
 @Composable
-private fun MemberAvatars(initials: List<String>) {
+private fun MemberAvatars(initials: List<String>, photos: List<String?>) {
     val palette = listOf(colors.second, colors.third, colors.accent, colors.accentText)
     val size = 36.dp
     val step = 24.dp
     Box(Modifier.width(size + step * (initials.size - 1)).height(size)) {
         initials.forEachIndexed { i, text ->
             Box(
-                Modifier.offset(x = step * i).size(size).background(palette[i % palette.size], CircleShape).border(2.dp, colors.card, CircleShape),
+                Modifier.offset(x = step * i).size(size).border(2.dp, colors.card, CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { Label(text, 12, 700, Color.White) }
+            ) { Initials(text, palette[i % palette.size], size, 12, photos.getOrNull(i)) }
         }
     }
 }

@@ -28,6 +28,7 @@ internal sealed interface ChatItem {
         val time: String,
         val read: Boolean,
         val messages: List<Message>,
+        val photo: String? = null,
     ) : ChatItem {
         override val key get() = "group-${messages.first().id}"
     }
@@ -86,6 +87,7 @@ internal fun chatItems(messages: List<Message>, userId: String?, today: LocalDat
             time = last.instant()?.atZone(zone)?.format(TIME).orEmpty(),
             read = mine && last.readBy.any { it != userId },
             messages = group,
+            photo = first.senderPhoto,
         )
         group = mutableListOf()
     }

@@ -10,7 +10,7 @@
     <string name="login_loading">Signing in…</string>
     <string name="login_submit">Sign in</string>
     <string name="login_offline_access">Open saved data</string>
-    <string name="login_no_account">No account yet? </string>
+    <string name="login_no_account">"No account yet? "</string>
     <string name="login_create_account">Create an account</string>
     <string name="login_error_missing">Enter an email and a password.</string>
     <string name="login_error_email">Invalid email address.</string>
@@ -306,7 +306,6 @@
     <string name="tasks_week_range">WEEK %1$d · %2$s</string>
     <string name="widget_tasks">Tasks</string>
     <string name="widget_next">Next task</string>
-    <string name="widget_presence_page">Who\'s home</string>
     <string name="widget_presence">At home</string>
     <string name="widget_shopping">Shopping</string>
     <string name="widget_chat">Messages</string>
@@ -315,12 +314,10 @@
     <string name="widget_expenses_caption">SHARED EXPENSES</string>
     <string name="widget_to_do">%1$s to do</string>
     <string name="at_work">At work</string>
-    <string name="widget_load_failed">Unable to load.</string>
-    <string name="loading">Loading…</string>
     <string name="widget_see_task">View task</string>
     <string name="widget_validate_at">Complete · %1$s</string>
     <string name="widget_products">%1$s PRODUCTS</string>
-    <string name="and_separator"> and </string>
+    <string name="and_separator">" and "</string>
     <string name="widget_refreshing">Refreshing…</string>
     <string name="widget_up_to_date">All done</string>
     <string name="widget_no_task">No task planned.</string>

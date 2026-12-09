@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 internal class ObserveHomeUseCase(private val coloc: ColocRepository) {
     val userName: StateFlow<String> get() = coloc.userName
     val userInitials: StateFlow<String> get() = coloc.userInitials
+    val userPhoto: StateFlow<String?> get() = coloc.userPhoto
     val greetingDate: StateFlow<LocalDate?> get() = coloc.greetingDate
     val weekStartDate: StateFlow<LocalDate?> get() = coloc.weekStartDate
     val tasksSummary: StateFlow<Pair<Int, Int>?> get() = coloc.tasksSummary

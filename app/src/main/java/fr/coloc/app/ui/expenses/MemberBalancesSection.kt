@@ -44,7 +44,7 @@ private fun MemberRow(member: MemberBalance, biggest: Double) {
     val color = if (positive) colors.accent else colors.warning
     Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Initials(initials(member.name), if (member.isMe) colors.accent else colors.second, 28.dp, 10)
+            Initials(initials(member.name), if (member.isMe) colors.accent else colors.second, 28.dp, 10, member.photo)
             Label(
                 if (member.isMe) stringResource(R.string.you) else member.name, 15, 700,
                 modifier = Modifier.weight(1f).padding(start = 10.dp),

@@ -56,6 +56,7 @@ internal fun ChatMessageList(
                     time = item.time,
                     senderName = item.senderName,
                     initials = item.initials,
+                    photo = item.photo,
                     read = item.read,
                     modifier = Modifier.animateItem(),
                 ) {

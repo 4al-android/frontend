@@ -67,6 +67,7 @@ internal data class Contribution(
     val done: Int,
     val total: Int,
     val member: Owner? = Owner.entries.find { it.label.equals(name, ignoreCase = true) },
+    val photo: String? = null,
 ) {
     constructor(member: Owner, done: Int, total: Int) : this(member.label, member.initials, done, total, member)
 }
@@ -87,6 +88,8 @@ internal data class Activity(
     val thankedByInitials: List<String>,
     val thanked: Boolean = false,
     val author: Owner? = Owner.entries.find { it.label.equals(authorName, ignoreCase = true) },
+    val authorPhoto: String? = null,
+    val thankedByPhotos: List<String?> = emptyList(),
 ) {
     constructor(
         author: Owner,

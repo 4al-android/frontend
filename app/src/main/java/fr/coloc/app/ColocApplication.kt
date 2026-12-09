@@ -14,6 +14,7 @@ import com.onesignal.user.subscriptions.PushSubscriptionChangedState
 import fr.coloc.app.data.local.ApiResponseCacheRepository
 import fr.coloc.app.data.local.ColocDatabase
 import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.local.shrinkImage
 import fr.coloc.app.data.model.AppLanguage
 import fr.coloc.app.data.model.PickedFile
 import fr.coloc.app.data.model.ThemeMode
@@ -68,7 +69,6 @@ import fr.coloc.app.domain.usecase.ObserveHomeUseCase
 import fr.coloc.app.domain.usecase.ObserveLanguageUseCase
 import fr.coloc.app.domain.usecase.ObserveNotificationsUseCase
 import fr.coloc.app.domain.usecase.ObserveThemeUseCase
-import fr.coloc.app.domain.usecase.ObserveWidgetCardUseCase
 import fr.coloc.app.domain.usecase.RefreshFridgeUseCase
 import fr.coloc.app.domain.usecase.RefreshHomeUseCase
 import fr.coloc.app.domain.usecase.RefreshNotificationsUseCase
@@ -206,7 +206,6 @@ class ColocApplication : Application() {
     internal val markAllNotificationsReadUseCase by lazy { MarkAllNotificationsReadUseCase(notificationRepository) }
 
     // Widgets
-    internal val observeWidgetCardUseCase by lazy { ObserveWidgetCardUseCase(widgetsRepository) }
     internal val observeCachedWidgetCardUseCase by lazy { ObserveCachedWidgetCardUseCase(widgetsRepository) }
     internal val refreshWidgetCardUseCase by lazy { RefreshWidgetCardUseCase(widgetsRepository) }
 
@@ -277,7 +276,8 @@ class ColocApplication : Application() {
     private suspend fun readPickedFile(uri: String): PickedFile? = withContext(Dispatchers.IO) {
         val parsed = Uri.parse(uri)
         contentResolver.openInputStream(parsed)?.use { it.readBytes() }
-            ?.let { PickedFile(it, contentResolver.getType(parsed) ?: "image/jpeg") }
+            ?.let(::shrinkImage)
+            ?.let { PickedFile(it, "image/jpeg") }
     }
 
     private fun pushSubscriptionId(): String? = OneSignal.User.pushSubscription.id.takeIf { it.isNotBlank() }

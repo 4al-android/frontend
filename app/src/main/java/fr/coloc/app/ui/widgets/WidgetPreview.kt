@@ -64,7 +64,9 @@ internal fun WidgetPreview(kind: WidgetKind, modifier: Modifier = Modifier) {
                     factory = { FrameLayout(it) },
                     update = { container ->
                         container.removeAllViews()
-                        container.addView(views.apply(container.context, container))
+                        val plainContext = container.context.applicationContext
+                            .createConfigurationContext(container.resources.configuration)
+                        container.addView(views.apply(plainContext, container))
                     },
                 )
             }

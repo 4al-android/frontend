@@ -30,6 +30,7 @@ internal fun MessageGroup(
     senderName: String? = null,
     initials: String? = null,
     read: Boolean = false,
+    photo: String? = null,
     bubbles: @Composable ColumnScope.() -> Unit,
 ) {
     val align = if (mine) Alignment.End else Alignment.Start
@@ -38,7 +39,7 @@ internal fun MessageGroup(
         if (!mine && senderName != null) Label(senderName, 13, 700, colors.accentText, indent)
         Row(verticalAlignment = Alignment.Bottom) {
             if (!mine) {
-                Initials(initials.orEmpty(), colors.third, 40.dp, 14)
+                Initials(initials.orEmpty(), colors.third, 40.dp, 14, photo)
                 Column(Modifier.padding(start = AvatarSpace - 40.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = bubbles)
             } else {
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp), content = bubbles)

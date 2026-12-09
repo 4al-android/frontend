@@ -53,7 +53,7 @@ internal fun ShoppingItemRow(article: ShoppingArticle, onToggle: () -> Unit, ena
             Label(article.name, 17, 700, if (article.checked) colors.muted else colors.text)
             Label(articleSubtitle(article), 14, 500, colors.muted)
         }
-        Initials(initials(article.addedBy), memberAvatarColor(article.addedBy), 40.dp, 14)
+        Initials(initials(article.addedBy), memberAvatarColor(article.addedBy), 40.dp, 14, article.addedByPhoto)
     }
 }
 

@@ -20,6 +20,7 @@ internal data class HomeUiState(
     val tasksTotal: Int,
     val activity: Activity?,
     val feed: List<Activity> = listOfNotNull(activity),
+    val userPhoto: String? = null,
 ) {
     val progress get() = if (tasksTotal <= 0) 0f else (tasksDone.toFloat() / tasksTotal).coerceIn(0f, 1f)
 }
@@ -34,7 +35,9 @@ internal fun homeUiState(
     tasksSummary: Pair<Int, Int>? = null,
     unreadMessages: Int = 0,
     unreadNotifications: Int = 0,
+    userPhoto: String? = null,
 ) = HomeUiState(
+    userPhoto = userPhoto,
     userName = userName,
     userInitials = userInitials,
     dateLabel = today.format(DateTimeFormatter.ofPattern("EEE d MMMM", AppText.locale)).uppercase(AppText.locale),

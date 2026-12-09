@@ -75,7 +75,7 @@ private fun ColumnScope.HomeContent(
         RoundIcon(R.drawable.fig_message, stringResource(R.string.home_messages), onChat, badgeCount = state.unreadMessages)
         RoundIcon(R.drawable.fig_bell, stringResource(R.string.home_notifications), onNotifications, badgeCount = state.unreadNotifications)
         Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.profile_title), onClick = onProfile)) {
-            Initials(state.userInitials.ifBlank { "?" }, colors.accent, 46.dp, 17)
+            Initials(state.userInitials.ifBlank { "?" }, colors.accent, 46.dp, 17, state.userPhoto)
         }
     }
     WeeklyTasks(state)

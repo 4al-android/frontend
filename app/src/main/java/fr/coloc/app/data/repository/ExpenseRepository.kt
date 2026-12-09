@@ -14,6 +14,8 @@ internal data class Debt(
     val from: String, val to: String, val amount: Double,
     val fromId: String = "", val toId: String = "",
     val involvesMe: Boolean = false,
+    val fromPhoto: String? = null,
+    val toPhoto: String? = null,
 )
 
 internal data class MemberBalance(
@@ -22,6 +24,7 @@ internal data class MemberBalance(
     val balance: Double,
     val isMe: Boolean,
     val paid: Double = 0.0,
+    val photo: String? = null,
 )
 
 internal data class ExpensesData(
@@ -59,6 +62,7 @@ internal class ExpenseRepository(
             val myShareCents = (myPaidCents - summary.myBalanceCents).coerceAtLeast(0)
 
             val names = summary.byMember.associate { it.userId to it.firstName }
+            val photos = summary.byMember.associate { it.userId to it.avatarUrl?.let(::mediaUrl) }
 
             ExpensesData(
                 colocName = profile.colocation.name,
@@ -70,7 +74,7 @@ internal class ExpenseRepository(
                 myBalance = summary.myBalanceCents / 100.0,
                 members = summary.byMember
                     .map {
-                        MemberBalance(it.userId, it.firstName, it.balanceCents / 100.0, it.userId == myId, it.paidCents / 100.0)
+                        MemberBalance(it.userId, it.firstName, it.balanceCents / 100.0, it.userId == myId, it.paidCents / 100.0, photos[it.userId])
                     }
                     .sortedByDescending { it.balance },
                 debts = balances.suggestedSettlements.map {
@@ -81,6 +85,8 @@ internal class ExpenseRepository(
                         fromId = it.fromUserId,
                         toId = it.toUserId,
                         involvesMe = it.fromUserId == myId || it.toUserId == myId,
+                        fromPhoto = photos[it.fromUserId],
+                        toPhoto = photos[it.toUserId],
                     )
                 },
             )

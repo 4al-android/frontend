@@ -149,6 +149,7 @@ private fun MemberRow(member: ColocMember) {
             if (member.isMe) colors.accent else colors.second,
             36.dp,
             12,
+            member.photo,
         )
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Label(if (member.isMe) stringResource(R.string.coloc_member_me, member.name) else member.name, 15, 700)

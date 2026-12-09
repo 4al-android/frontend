@@ -50,7 +50,7 @@ internal class ColocGlanceWidget(private val kind: WidgetKind) : GlanceAppWidget
 
 private val WidgetKind.route: String get() = when (this) {
     WidgetKind.TASKS -> Destination.TASKS
-    WidgetKind.NEXT -> Destination.NEXT_TASK
+    WidgetKind.NEXT -> Destination.TASKS
     WidgetKind.PRESENCE -> Destination.COLOC_PROFILE
     WidgetKind.SHOPPING -> Destination.COURSE
     WidgetKind.CHAT -> Destination.CHAT

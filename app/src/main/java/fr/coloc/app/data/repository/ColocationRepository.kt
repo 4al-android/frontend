@@ -19,6 +19,7 @@ internal data class ColocMember(
     val room: String,
     val isHome: Boolean,
     val isMe: Boolean,
+    val photo: String? = null,
 )
 
 internal data class ColocProfileData(
@@ -86,6 +87,7 @@ internal class ColocationRepository(
                         room = it.roomLabel.orEmpty(),
                         isHome = it.presence == "home",
                         isMe = it.userId == myId,
+                        photo = it.avatarUrl?.let(::mediaUrl),
                     )
                 }.sortedByDescending { it.isMe },
             )

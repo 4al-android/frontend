@@ -17,7 +17,7 @@ class FrenchStrings : StringResolver {
             .parse(File("src/main/res/values/strings.xml")).getElementsByTagName("string")
         (0 until nodes.length).associate { i ->
             val node = nodes.item(i)
-            node.attributes.getNamedItem("name").nodeValue to node.textContent.unescape()
+            node.attributes.getNamedItem("name").nodeValue to node.textContent.removeSurrounding("\"").unescape()
         }
     }
 

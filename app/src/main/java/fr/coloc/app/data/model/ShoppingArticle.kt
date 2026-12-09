@@ -3,6 +3,7 @@ package fr.coloc.app.data.model
 import fr.coloc.app.AppText
 import fr.coloc.app.R
 import fr.coloc.app.data.remote.dto.ShoppingItemDto
+import fr.coloc.app.data.repository.mediaUrl
 
 internal data class ShoppingArticle(
     val id: String,
@@ -12,6 +13,7 @@ internal data class ShoppingArticle(
     val addedBy: String,
     val checked: Boolean = false,
     val estimatedPriceCents: Int? = null,
+    val addedByPhoto: String? = null,
 )
 
 internal fun shoppingArticle(item: ShoppingItemDto): ShoppingArticle {
@@ -36,5 +38,6 @@ internal fun shoppingArticle(item: ShoppingItemDto): ShoppingArticle {
         addedBy = item.addedBy.firstName,
         checked = item.status == "bought",
         estimatedPriceCents = item.estimatedPriceCents,
+        addedByPhoto = item.addedBy.avatarUrl?.let(::mediaUrl),
     )
 }
