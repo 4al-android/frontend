@@ -8,7 +8,7 @@
         android:name=".ColocApplication"
         android:icon="@drawable/ic_coloc"
         android:label="Coloc"
-        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
         android:usesCleartextTraffic="false">
         <service android:name=".widget.WidgetRefreshService"
             android:permission="android.permission.BIND_JOB_SERVICE"

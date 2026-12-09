@@ -2,6 +2,8 @@ package fr.coloc.app.ui.widgets
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,25 +13,30 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.coloc.app.BuildConfig
+import fr.coloc.app.R
 import fr.coloc.app.data.model.WidgetKind
 import fr.coloc.app.ui.ComponentPreviews
+import fr.coloc.app.ui.components.Glyph
 import fr.coloc.app.ui.components.Label
+import fr.coloc.app.ui.components.Panel
 import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.theme.colors
 import fr.coloc.app.widget.WidgetRefreshService
@@ -92,59 +99,81 @@ internal fun WidgetPickerContent(
     onDismiss: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(0.92f).heightIn(max = 680.dp),
+        modifier = Modifier.fillMaxWidth(0.92f).heightIn(max = 720.dp),
         shape = RoundedCornerShape(28.dp),
         color = colors.background,
     ) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Label("Widgets", 21, 800)
-                TextButton(onClick = onDismiss) { Text("Fermer") }
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Label("Widgets", 24, 800, tracking = -0.5)
+                    Label("Garde un œil sur la coloc depuis ton écran d’accueil.", 14, 500, colors.muted)
+                }
+                Label(
+                    "Fermer", 14, 700, colors.accentText,
+                    Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onDismiss)
+                        .background(colors.raised).padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+            }
+            val hint = when {
+                readOnly -> "Les widgets restent consultables hors connexion."
+                !canPin -> "Ajoute les widgets depuis l’écran d’accueil de ton téléphone."
+                else -> null
+            }
+            if (hint != null) {
+                Label(
+                    hint, 13, 600, colors.accentText,
+                    Modifier.fillMaxWidth().background(colors.greenBg, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                )
+            }
+            if (showSampleToggle) {
+                Label(
+                    if (useSamples) "Données de test · utiliser la coloc" else "Données de la coloc · utiliser le test",
+                    12, 700, colors.muted,
+                    Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onToggleSamples)
+                        .border(1.dp, colors.border, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
+                )
             }
             Column(
                 modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                if (showSampleToggle) {
-                    TextButton(onClick = onToggleSamples) {
-                        Text(if (useSamples) "Utiliser les données de la coloc" else "Utiliser les données de test")
-                    }
-                }
-                if (readOnly) {
-                    Label("Les widgets restent consultables hors connexion.", 13, 500, colors.muted)
-                } else if (!canPin) {
-                    Label(
-                        "Ajoute les widgets depuis l’écran d’accueil de ton téléphone.",
-                        13,
-                        500,
-                        colors.muted,
-                    )
-                }
-                items.forEach { item ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Label(item.label, 15, 700)
-                            if (canPin) {
-                                TextButton(onClick = { onPin(item) }) { Text("Ajouter") }
-                            }
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .then(if (canPin) Modifier.clickable { onPin(item) } else Modifier),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            WidgetPreview(item.kind, Modifier.fillMaxWidth())
-                        }
-                    }
+                items.forEach { item -> WidgetPickerCard(item, canPin, onPin) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetPickerCard(item: WidgetPickerItem, canPin: Boolean, onPin: (WidgetPickerItem) -> Unit) {
+    val wide = item.kind.previewSize().width > 200.dp
+    Panel(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+            .then(if (canPin) Modifier.clickable(role = Role.Button) { onPin(item) } else Modifier),
+        radius = 24.dp,
+    ) {
+        Box(
+            Modifier.fillMaxWidth().padding(8.dp).background(colors.raised, RoundedCornerShape(18.dp)).padding(14.dp),
+            contentAlignment = Alignment.Center,
+        ) { WidgetPreview(item.kind, Modifier.fillMaxWidth()) }
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 4.dp, bottom = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Label(item.label, 16, 700)
+                Label(if (wide) "Large · 4 × 2" else "Petit · 2 × 2", 12, 600, colors.muted)
+            }
+            if (canPin) {
+                Row(
+                    Modifier.clip(CircleShape).background(colors.accent).clickable(role = Role.Button) { onPin(item) }
+                        .padding(horizontal = 14.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Glyph(R.drawable.fig_add, 14.dp, Color.White)
+                    Label("Ajouter", 14, 700, Color.White)
                 }
             }
         }

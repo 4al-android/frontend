@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.coloc.app.R
+import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.data.model.UserProfile
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
@@ -41,7 +42,7 @@ internal fun ProfileScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.loggedOut) { if (state.loggedOut) onLoggedOut() }
-    ProfileContent(state, onBack, viewModel::onLogout, viewModel::onAvatarPicked, onWidgets, modifier)
+    ProfileContent(state, onBack, viewModel::onLogout, viewModel::onAvatarPicked, viewModel::onTheme, onWidgets, modifier)
 }
 
 @Composable
@@ -50,6 +51,7 @@ private fun ProfileContent(
     onBack: () -> Unit,
     onLogout: () -> Unit,
     onAvatarPicked: (String) -> Unit,
+    onTheme: (ThemeMode) -> Unit,
     onWidgets: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -60,9 +62,7 @@ private fun ProfileContent(
             Label("Profil", 24, 800, modifier = Modifier.padding(start = 14.dp))
         }
         ProfileIdentity(state, onAvatarPicked, editable = !readOnly)
-        if (!readOnly) {
-            Button(onClick = onWidgets) { Label("Widgets", 16, 700) }
-        }
+        ProfileSettings(state.theme, onTheme, onWidgets.takeUnless { readOnly })
         Spacer(Modifier.height(8.dp))
         Button(
             onClick = onLogout,
@@ -84,17 +84,17 @@ private val demoProfile = ProfileUiState(UserProfile("Rémy", "Thibaut", "remy@c
 @PagePreviews
 @Composable
 private fun ProfilePreview() = PreviewPage {
-    ProfileContent(demoProfile, {}, {}, {}, {}, Modifier.fillMaxSize())
+    ProfileContent(demoProfile, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
 
 @PagePreviews
 @Composable
 private fun ProfileUploadingPreview() = PreviewPage {
-    ProfileContent(demoProfile.copy(uploadingAvatar = true), {}, {}, {}, {}, Modifier.fillMaxSize())
+    ProfileContent(demoProfile.copy(uploadingAvatar = true), {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
 
 @PagePreviews
 @Composable
 private fun ProfileLoggingOutPreview() = PreviewPage {
-    ProfileContent(demoProfile.copy(loggingOut = true), {}, {}, {}, {}, Modifier.fillMaxSize())
+    ProfileContent(demoProfile.copy(loggingOut = true), {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }

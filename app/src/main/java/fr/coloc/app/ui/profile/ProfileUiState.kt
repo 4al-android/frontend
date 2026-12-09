@@ -1,9 +1,11 @@
 package fr.coloc.app.ui.profile
 
+import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.data.model.UserProfile
 
 internal data class ProfileUiState(
     val profile: UserProfile = UserProfile(),
+    val theme: ThemeMode = ThemeMode.SYSTEM,
     val uploadingAvatar: Boolean = false,
     val error: String? = null,
     val loggingOut: Boolean = false,

@@ -7,7 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.domain.usecase.LoadMyProfileUseCase
+import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.domain.usecase.LogoutUseCase
+import fr.coloc.app.domain.usecase.ObserveThemeUseCase
+import fr.coloc.app.domain.usecase.SetThemeUseCase
 import fr.coloc.app.domain.usecase.UploadAvatarUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,11 +22,14 @@ internal class ProfileViewModel(
     private val logout: LogoutUseCase,
     private val loadProfile: LoadMyProfileUseCase,
     private val uploadAvatar: UploadAvatarUseCase,
+    observeTheme: ObserveThemeUseCase,
+    private val setTheme: SetThemeUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch { observeTheme().collect { theme -> _uiState.update { it.copy(theme = theme) } } }
         viewModelScope.launch {
             loadProfile().onSuccess { profile -> _uiState.update { it.copy(profile = profile) } }
         }
@@ -45,6 +51,8 @@ internal class ProfileViewModel(
         }
     }
 
+    fun onTheme(mode: ThemeMode) = setTheme(mode)
+
     fun onLogout() {
         if (_uiState.value.loggingOut) return
         _uiState.update { it.copy(loggingOut = true) }
@@ -58,7 +66,10 @@ internal class ProfileViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as ColocApplication
-                ProfileViewModel(app.logoutUseCase, app.loadMyProfileUseCase, app.uploadAvatarUseCase)
+                ProfileViewModel(
+                    app.logoutUseCase, app.loadMyProfileUseCase, app.uploadAvatarUseCase,
+                    app.observeThemeUseCase, app.setThemeUseCase,
+                )
             }
         }
     }

@@ -47,6 +47,7 @@ dependencies {
     implementation("com.mapbox.maps:android-ndk27:11.36.0")
     implementation("com.mapbox.extension:maps-compose-ndk27:11.36.0")
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("io.coil-kt.coil3:coil-compose:3.6.3")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.6.3")
     testImplementation("junit:junit:4.13.2")

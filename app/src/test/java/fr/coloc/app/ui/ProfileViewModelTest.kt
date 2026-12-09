@@ -1,10 +1,14 @@
 package fr.coloc.app.ui
 
 import fr.coloc.app.data.local.Tokens
+import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.data.remote.dto.MeDto
+import fr.coloc.app.data.repository.SettingsRepository
 import fr.coloc.app.data.remote.dto.UserRefDto
 import fr.coloc.app.domain.usecase.LoadMyProfileUseCase
 import fr.coloc.app.domain.usecase.LogoutUseCase
+import fr.coloc.app.domain.usecase.ObserveThemeUseCase
+import fr.coloc.app.domain.usecase.SetThemeUseCase
 import fr.coloc.app.domain.usecase.UploadAvatarUseCase
 import fr.coloc.app.testing.FakeBackend
 import fr.coloc.app.testing.MainDispatcherRule
@@ -25,11 +29,15 @@ class ProfileViewModelTest {
         tokens.save(Tokens("access", "refresh"), persist = true)
         me.meDto = MeDto(user = UserRefDto("u1", "Rémy", "/media/old.jpg", "Thibaut", "remy@coloc.fr"))
     }
+    private val appliedThemes = mutableListOf<ThemeMode>()
+    private val settings = SettingsRepository(applyTheme = { appliedThemes += it })
     private val vm by lazy {
         ProfileViewModel(
             LogoutUseCase(backend.authRepository),
             LoadMyProfileUseCase(backend.authRepository),
             UploadAvatarUseCase(backend.authRepository),
+            ObserveThemeUseCase(settings),
+            SetThemeUseCase(settings),
         )
     }
 
@@ -68,6 +76,16 @@ class ProfileViewModelTest {
         vm.onAvatarPicked("content://photo/1")
         assertTrue(backend.me.avatars.isEmpty())
         assertFalse(vm.uiState.value.error.isNullOrEmpty())
+    }
+
+    @Test
+    fun `le thème suit le téléphone par défaut puis applique le choix`() {
+        assertEquals(ThemeMode.SYSTEM, vm.uiState.value.theme)
+        vm.onTheme(ThemeMode.DARK)
+        assertEquals(ThemeMode.DARK, vm.uiState.value.theme)
+        assertEquals(listOf(ThemeMode.DARK), appliedThemes)
+        settings.restore()
+        assertEquals(ThemeMode.DARK, appliedThemes.last())
     }
 
     @Test

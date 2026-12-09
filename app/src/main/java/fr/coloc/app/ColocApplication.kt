@@ -3,13 +3,15 @@ package fr.coloc.app
 import android.app.Application
 import android.net.Uri
 import android.os.Build
+import androidx.appcompat.app.AppCompatDelegate
 import com.onesignal.OneSignal
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState
-import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.ApiResponseCacheRepository
 import fr.coloc.app.data.local.ColocDatabase
+import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.model.PickedFile
+import fr.coloc.app.data.model.ThemeMode
 import fr.coloc.app.data.remote.API_BASE_URL
 import fr.coloc.app.data.remote.NetworkAvailability
 import fr.coloc.app.data.remote.RealtimeClient
@@ -25,6 +27,7 @@ import fr.coloc.app.data.repository.ExpenseRepository
 import fr.coloc.app.data.repository.FridgeRepository
 import fr.coloc.app.data.repository.MapRepository
 import fr.coloc.app.data.repository.NotificationRepository
+import fr.coloc.app.data.repository.SettingsRepository
 import fr.coloc.app.data.repository.TasksRepository
 import fr.coloc.app.data.repository.WidgetsRepository
 import fr.coloc.app.domain.usecase.AddCourseArticleUseCase
@@ -37,9 +40,9 @@ import fr.coloc.app.domain.usecase.CreateTaskUseCase
 import fr.coloc.app.domain.usecase.DeleteTaskUseCase
 import fr.coloc.app.domain.usecase.IsLoggedInUseCase
 import fr.coloc.app.domain.usecase.JoinColocationUseCase
-import fr.coloc.app.domain.usecase.LoadColocDetailUseCase
 import fr.coloc.app.domain.usecase.ListenChatUseCase
 import fr.coloc.app.domain.usecase.LoadChatUseCase
+import fr.coloc.app.domain.usecase.LoadColocDetailUseCase
 import fr.coloc.app.domain.usecase.LoadColocProfileUseCase
 import fr.coloc.app.domain.usecase.LoadCoursesUseCase
 import fr.coloc.app.domain.usecase.LoadExpensesUseCase
@@ -58,6 +61,7 @@ import fr.coloc.app.domain.usecase.ObserveChatUseCase
 import fr.coloc.app.domain.usecase.ObserveFridgeUseCase
 import fr.coloc.app.domain.usecase.ObserveHomeUseCase
 import fr.coloc.app.domain.usecase.ObserveNotificationsUseCase
+import fr.coloc.app.domain.usecase.ObserveThemeUseCase
 import fr.coloc.app.domain.usecase.ObserveWidgetCardUseCase
 import fr.coloc.app.domain.usecase.RefreshFridgeUseCase
 import fr.coloc.app.domain.usecase.RefreshHomeUseCase
@@ -70,6 +74,7 @@ import fr.coloc.app.domain.usecase.SearchNeighborhoodsUseCase
 import fr.coloc.app.domain.usecase.SendChatMessageUseCase
 import fr.coloc.app.domain.usecase.SendTypingUseCase
 import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
+import fr.coloc.app.domain.usecase.SetThemeUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
 import fr.coloc.app.domain.usecase.ToggleThanksUseCase
 import fr.coloc.app.domain.usecase.UndoTaskUseCase
@@ -124,6 +129,9 @@ class ColocApplication : Application() {
         WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore)
     }
     private val mapRepository by lazy { MapRepository(retrofit.create(), retrofit.create()) }
+    private val settingsRepository by lazy {
+        SettingsRepository(getSharedPreferences("settings", MODE_PRIVATE), ::applyNightMode)
+    }
     private val deviceRepository by lazy { DeviceRepository(retrofit.create(), tokenStore, BuildConfig.VERSION_NAME) }
 
     // Connexion, inscription et profil
@@ -137,6 +145,8 @@ class ColocApplication : Application() {
     internal val logoutUseCase by lazy { LogoutUseCase(authRepository) }
     internal val loadMyProfileUseCase by lazy { LoadMyProfileUseCase(authRepository) }
     internal val uploadAvatarUseCase by lazy { UploadAvatarUseCase(authRepository) }
+    internal val observeThemeUseCase by lazy { ObserveThemeUseCase(settingsRepository) }
+    internal val setThemeUseCase by lazy { SetThemeUseCase(settingsRepository) }
 
     // Accueil
     internal val observeHomeUseCase by lazy { ObserveHomeUseCase(colocRepository) }
@@ -194,6 +204,7 @@ class ColocApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        settingsRepository.restore()
         appScope.launch(start = CoroutineStart.UNDISPATCHED) {
             var previousSession = tokenStore.session.value
             tokenStore.session.drop(1).collect { session ->
@@ -218,6 +229,14 @@ class ColocApplication : Application() {
         })
         pushSubscriptionId()?.let(::registerDevice)
     }
+
+    private fun applyNightMode(mode: ThemeMode) = AppCompatDelegate.setDefaultNightMode(
+        when (mode) {
+            ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+            ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
+        },
+    )
 
     private suspend fun readPickedFile(uri: String): PickedFile? = withContext(Dispatchers.IO) {
         val parsed = Uri.parse(uri)
