@@ -2,7 +2,6 @@ package fr.coloc.app.data.model
 
 import fr.coloc.app.AppText
 import fr.coloc.app.R
-import fr.coloc.app.data.remote.dto.NotificationDto
 import fr.coloc.app.navigation.Destination
 import java.time.Duration
 import java.time.Instant
@@ -83,15 +82,6 @@ internal data class Notification(
     val timeAgo: String,
     val author: Owner? = null,
     val read: Boolean = false,
-)
-
-internal fun notificationFromDto(dto: NotificationDto): Notification = Notification(
-    id = dto.id,
-    type = NotificationType.fromBackend(dto.type),
-    title = dto.title,
-    body = dto.body,
-    timeAgo = formatRelativeTime(dto.createdAt),
-    read = dto.readAt != null,
 )
 
 internal fun formatRelativeTime(isoString: String): String {

@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
                 onPageOpened = { requestedPage = null },
             )
             if (showPicker) ColocTheme {
-                WidgetPicker(onDismiss = { showPicker = false }, readOnly = offline)
+                WidgetPicker(onDismiss = { showPicker = false })
             }
         }
     }

@@ -1,5 +1,7 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.data.local.ColocDatabase
+import fr.coloc.app.data.local.FridgeItemEntity
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Category
@@ -21,6 +23,7 @@ internal class FridgeRepository(
     private val me: MeApi? = null,
     private val tokens: TokenStore? = null,
     initial: List<Product> = demoProducts,
+    private val db: ColocDatabase? = null,
 ) {
     private val _products = MutableStateFlow(if (tokens?.hasOfflineSession == true) emptyList() else initial)
     val products: StateFlow<List<Product>> = _products.asStateFlow()
@@ -37,19 +40,21 @@ internal class FridgeRepository(
             _products.value = emptyList()
         }
         if (tokens?.hasOfflineSession == true && api != null && me != null) {
-            val profile = apiCall { me.getMe() }.getOrNull()
-            val colocation = profile?.colocation
+            val colocation = runCatching { me?.activeColocation(db?.colocations()) }.getOrNull()
             if (colocation != null) {
                 colocationId = colocation.id
-                myId = profile.user?.id
-                val items = mutableListOf<FridgeItemDto>()
-                var cursor: String? = null
-                do {
-                    val page = apiCall { api.items(colocation.id, cursor = cursor) }.getOrThrow()
-                    items.addAll(page.items.filter { it.consumedAt == null })
-                    cursor = page.nextCursor?.takeIf { it.isNotBlank() }
-                } while (cursor != null)
-                val mapped = items.map { productFromDto(it, myId) }
+                myId = colocation.myUserId
+                val entities = withLocalFallback(local = { db?.fridge()?.items(colocation.id) }) {
+                    val items = mutableListOf<FridgeItemDto>()
+                    var cursor: String? = null
+                    do {
+                        val page = apiCall { api.items(colocation.id, cursor = cursor) }.getOrThrow()
+                        items.addAll(page.items.filter { it.consumedAt == null })
+                        cursor = page.nextCursor?.takeIf { it.isNotBlank() }
+                    } while (cursor != null)
+                    items.map { it.toEntity(colocation.id) }.also { db?.fridge()?.replaceAll(colocation.id, it) }
+                }
+                val mapped = entities.map { it.toProduct(myId) }
                 _products.value = mapped
                 return mapped
             }
@@ -70,9 +75,9 @@ internal class FridgeRepository(
         if (tokens?.isLoggedIn == true && api != null && cid != null) {
             try {
                 if (targetQty <= 0) {
-                    apiCall { api.consume(cid, id) }
+                    apiCall { api.consume(cid, id) }.onSuccess { db?.fridge()?.delete(id) }
                 } else if (delta != 0) {
-                    apiCall { api.adjust(cid, id, AdjustInputDto(delta)) }
+                    apiCall { api.adjust(cid, id, AdjustInputDto(delta)) }.onSuccess { db?.fridge()?.setQuantity(id, targetQty) }
                 }
             } catch (_: Exception) {}
         }
@@ -102,7 +107,9 @@ internal class FridgeRepository(
                 )
             }.getOrNull()
             if (res != null) {
-                val newProd = productFromDto(res, myId)
+                val entity = res.toEntity(cid)
+                db?.fridge()?.upsert(listOf(entity))
+                val newProd = entity.toProduct(myId)
                 _products.update { listOf(newProd) + it.filterNot { p -> p.id == newProd.id } }
                 return
             }
@@ -118,7 +125,7 @@ internal class FridgeRepository(
         _products.update { products -> products.map { if (it.id == id) it.copy(quantity = 0) else it } }
         val cid = colocationId
         if (tokens?.isLoggedIn == true && api != null && cid != null) {
-            apiCall { api.consume(cid, id) }
+            apiCall { api.consume(cid, id) }.onSuccess { db?.fridge()?.delete(id) }
         }
     }
 
@@ -127,7 +134,7 @@ internal class FridgeRepository(
         _products.update { products -> products.filterNot { it.id == id } }
         val cid = colocationId
         if (tokens?.isLoggedIn == true && api != null && cid != null) {
-            apiCall { api.delete(cid, id) }
+            apiCall { api.delete(cid, id) }.onSuccess { db?.fridge()?.delete(id) }
         }
     }
 
@@ -140,28 +147,41 @@ internal class FridgeRepository(
     }
 }
 
-internal fun productFromDto(item: FridgeItemDto, myId: String? = null): Product {
-    val category = when (item.product.category.lowercase()) {
+internal fun productFromDto(item: FridgeItemDto, myId: String? = null): Product = item.toEntity("").toProduct(myId)
+
+internal fun FridgeItemDto.toEntity(colocationId: String) = FridgeItemEntity(
+    id = id,
+    colocationId = colocationId,
+    name = product.name,
+    category = product.category,
+    quantity = quantity.toDoubleOrNull()?.toInt() ?: 1,
+    unit = unit,
+    ownerId = owner?.id,
+    ownerName = owner?.firstName,
+    daysLeft = daysLeft,
+    lowStock = lowStock,
+)
+
+internal fun FridgeItemEntity.toProduct(myId: String?): Product {
+    val category = when (category.lowercase()) {
         "frais" -> Category.Fresh
         "epicerie", "épicerie" -> Category.Pantry
         "surgeles", "surgelés" -> Category.Frozen
         else -> Category.Pantry
     }
-    val qty = item.quantity.toDoubleOrNull()?.toInt() ?: 1
-    val unit = when (item.unit) {
-        "piece" -> null
-        "pack" -> "paquet"
-        else -> item.unit
-    }
     return Product(
-        id = item.id,
-        name = item.product.name,
+        id = id,
+        name = name,
         category = category,
-        quantity = qty,
-        owner = item.owner?.firstName,
-        mine = myId != null && item.owner?.id == myId,
-        expiresIn = item.daysLeft,
-        unit = unit,
-        lowStockThreshold = if (item.lowStock) qty else 0,
+        quantity = quantity,
+        owner = ownerName,
+        mine = myId != null && ownerId == myId,
+        expiresIn = daysLeft,
+        unit = when (unit) {
+            "piece" -> null
+            "pack" -> "paquet"
+            else -> unit
+        },
+        lowStockThreshold = if (lowStock) quantity else 0,
     )
 }

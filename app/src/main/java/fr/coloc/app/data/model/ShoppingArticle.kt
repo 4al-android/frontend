@@ -16,17 +16,38 @@ internal data class ShoppingArticle(
     val addedByPhoto: String? = null,
 )
 
-internal fun shoppingArticle(item: ShoppingItemDto): ShoppingArticle {
-    val category = item.product.category
-    val unit = when (val value = item.unit) {
+internal fun shoppingArticle(item: ShoppingItemDto): ShoppingArticle = shoppingArticle(
+    id = item.id,
+    name = item.product.name,
+    quantity = item.quantity,
+    unit = item.unit,
+    category = item.product.category,
+    addedBy = item.addedBy.firstName,
+    status = item.status,
+    estimatedPriceCents = item.estimatedPriceCents,
+    addedByAvatarUrl = item.addedBy.avatarUrl,
+)
+
+internal fun shoppingArticle(
+    id: String,
+    name: String,
+    quantity: String,
+    unit: String,
+    category: String,
+    addedBy: String,
+    status: String,
+    estimatedPriceCents: Int?,
+    addedByAvatarUrl: String?,
+): ShoppingArticle {
+    val unitLabel = when (val value = unit) {
         "piece" -> AppText.get(R.string.unit_piece)
         "pack" -> AppText.get(R.string.unit_pack)
         else -> value
     }
     return ShoppingArticle(
-        id = item.id,
-        name = item.product.name,
-        detail = "${item.quantity} $unit",
+        id = id,
+        name = name,
+        detail = "$quantity $unitLabel",
         category = when (category) {
             "frais" -> AppText.get(R.string.shopping_category_fresh)
             "epicerie" -> AppText.get(R.string.shopping_category_pantry)
@@ -35,9 +56,9 @@ internal fun shoppingArticle(item: ShoppingItemDto): ShoppingArticle {
             "maison" -> AppText.get(R.string.shopping_category_home)
             else -> category.replace('_', ' ').replaceFirstChar { it.uppercase() }
         },
-        addedBy = item.addedBy.firstName,
-        checked = item.status == "bought",
-        estimatedPriceCents = item.estimatedPriceCents,
-        addedByPhoto = item.addedBy.avatarUrl?.let(::mediaUrl),
+        addedBy = addedBy,
+        checked = status == "bought",
+        estimatedPriceCents = estimatedPriceCents,
+        addedByPhoto = addedByAvatarUrl?.let(::mediaUrl),
     )
 }

@@ -1,7 +1,6 @@
 package fr.coloc.app.data.remote
 
 import fr.coloc.app.BuildConfig
-import fr.coloc.app.data.local.ApiResponseCacheRepository
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.remote.api.AuthApi
 import kotlinx.serialization.json.Json
@@ -28,7 +27,6 @@ internal fun createRetrofit(baseUrl: String, tokens: TokenStore): Retrofit =
 internal fun createHttpClient(
     baseUrl: String,
     tokens: TokenStore,
-    responseCache: ApiResponseCacheRepository? = null,
     availability: NetworkAvailability? = null,
 ): OkHttpClient {
     val base = OkHttpClient.Builder()
@@ -37,9 +35,7 @@ internal fun createHttpClient(
         .build()
     val refresher = createRetrofit(baseUrl, base).create<AuthApi>()
     val builder = base.newBuilder().addInterceptor(AuthInterceptor(tokens))
-    if (responseCache != null && availability != null) {
-        builder.addInterceptor(CachedApiResponseInterceptor(baseUrl, tokens, responseCache, availability))
-    }
+    if (availability != null) builder.addInterceptor(OfflineInterceptor(baseUrl, tokens, availability))
     return builder.authenticator(TokenAuthenticator(tokens, refresher)).build()
 }
 

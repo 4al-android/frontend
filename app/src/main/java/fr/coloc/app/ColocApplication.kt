@@ -11,9 +11,8 @@ import androidx.core.os.LocaleListCompat
 import com.onesignal.OneSignal
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState
-import fr.coloc.app.data.local.ApiResponseCacheRepository
-import fr.coloc.app.data.local.ColocDatabase
 import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.local.ColocDatabase
 import fr.coloc.app.data.local.shrinkImage
 import fr.coloc.app.data.model.AppLanguage
 import fr.coloc.app.data.model.PickedFile
@@ -83,6 +82,7 @@ import fr.coloc.app.domain.usecase.SetLanguageUseCase
 import fr.coloc.app.domain.usecase.SetProductQuantityUseCase
 import fr.coloc.app.domain.usecase.SetThemeUseCase
 import fr.coloc.app.domain.usecase.SettleDebtUseCase
+import fr.coloc.app.domain.usecase.SyncOfflineDataUseCase
 import fr.coloc.app.domain.usecase.ToggleThanksUseCase
 import fr.coloc.app.domain.usecase.UndoTaskUseCase
 import fr.coloc.app.domain.usecase.UploadAvatarUseCase
@@ -92,7 +92,11 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import retrofit2.create
@@ -101,7 +105,7 @@ class ColocApplication : Application() {
     private val appScope = MainScope()
     private val tokenStore by lazy { TokenStore(getSharedPreferences("session", MODE_PRIVATE)) }
     private val database by lazy { ColocDatabase.create(this) }
-    private val responseCacheRepository by lazy { ApiResponseCacheRepository(database.cachedApiResponseDao()) }
+    private val clearedSession by lazy { MutableStateFlow(tokenStore.session.value) }
     internal val networkAvailability by lazy { NetworkAvailability(this) }
     internal val hasOfflineSession: Boolean get() = tokenStore.hasOfflineSession
     internal val offlineOnlySession get() = tokenStore.offlineOnly
@@ -109,33 +113,33 @@ class ColocApplication : Application() {
     internal fun enterOfflineSession() = tokenStore.enterOfflineSession()
 
     private val httpClient by lazy {
-        createHttpClient(API_BASE_URL, tokenStore, responseCacheRepository, networkAvailability)
+        createHttpClient(API_BASE_URL, tokenStore, networkAvailability)
     }
     private val retrofit by lazy { createRetrofit(API_BASE_URL, httpClient) }
 
     private val realtimeClient by lazy { RealtimeClient(httpClient, API_BASE_URL) }
 
     private val fridgeRepository by lazy {
-        FridgeRepository(retrofit.create(), retrofit.create(), tokenStore)
+        FridgeRepository(retrofit.create(), retrofit.create(), tokenStore, db = database)
     }
     private val colocRepository by lazy {
-        ColocRepository(retrofit.create(), retrofit.create(), retrofit.create(), tokenStore)
+        ColocRepository(retrofit.create(), retrofit.create(), retrofit.create(), tokenStore, db = database)
     }
     private val notificationRepository by lazy {
-        NotificationRepository(retrofit.create(), tokenStore)
+        NotificationRepository(retrofit.create(), tokenStore, db = database)
     }
     private val authRepository by lazy {
         AuthRepository(retrofit.create(), retrofit.create(), tokenStore, Build.MODEL, ::pushSubscriptionId, ::readPickedFile)
     }
-    private val colocationRepository by lazy { ColocationRepository(retrofit.create(), retrofit.create()) }
+    private val colocationRepository by lazy { ColocationRepository(retrofit.create(), retrofit.create(), database) }
     private val expenseRepository by lazy { ExpenseRepository(retrofit.create(), retrofit.create()) }
     private val chatRepository by lazy {
-        ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events)
+        ChatRepository(retrofit.create(), retrofit.create(), retrofit.create(), realtimeClient::events, db = database)
     }
-    private val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create()) }
-    private val tasksRepository by lazy { TasksRepository(retrofit.create(), retrofit.create(), retrofit.create()) }
+    private val coursesRepository by lazy { CoursesRepository(retrofit.create(), retrofit.create(), database) }
+    private val tasksRepository by lazy { TasksRepository(retrofit.create(), retrofit.create(), retrofit.create(), database) }
     private val widgetsRepository by lazy {
-        WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore)
+        WidgetsRepository(retrofit.create(), retrofit.create(), tokenStore, database)
     }
     private val mapRepository by lazy { MapRepository(retrofit.create(), retrofit.create()) }
     private val settingsRepository by lazy {
@@ -209,6 +213,13 @@ class ColocApplication : Application() {
     internal val observeCachedWidgetCardUseCase by lazy { ObserveCachedWidgetCardUseCase(widgetsRepository) }
     internal val refreshWidgetCardUseCase by lazy { RefreshWidgetCardUseCase(widgetsRepository) }
 
+    internal val syncOfflineDataUseCase by lazy {
+        SyncOfflineDataUseCase(
+            colocRepository, fridgeRepository, coursesRepository, tasksRepository,
+            colocationRepository, chatRepository, notificationRepository,
+        )
+    }
+
     internal val searchMapUseCase by lazy { SearchMapUseCase(mapRepository) }
     internal val loadColocDetailUseCase by lazy { LoadColocDetailUseCase(mapRepository) }
     internal val searchNeighborhoodsUseCase by lazy { SearchNeighborhoodsUseCase(mapRepository) }
@@ -226,11 +237,17 @@ class ColocApplication : Application() {
             tokenStore.session.drop(1).collect { session ->
                 val expiredSession = previousSession
                 if (expiredSession != null && expiredSession != session) {
-                    responseCacheRepository.clearSession(expiredSession)
+                    withContext(Dispatchers.IO) { database.clearAllTables() }
                 }
                 previousSession = session
+                clearedSession.value = session
                 WidgetRefreshService.refreshInstalled(this@ColocApplication)
             }
+        }
+        appScope.launch {
+            combine(networkAvailability.isOnline, clearedSession, tokenStore.offlineOnly) { online, session, offlineOnly ->
+                session.takeIf { online && !offlineOnly && tokenStore.isLoggedIn }
+            }.distinctUntilChanged().filterNotNull().collect { syncOfflineDataUseCase() }
         }
         appScope.launch(Dispatchers.IO) {
             WidgetRefreshService.registerPreviews(this@ColocApplication)

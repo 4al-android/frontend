@@ -2,6 +2,7 @@ package fr.coloc.app.data.repository
 
 import fr.coloc.app.AppText
 import fr.coloc.app.R
+import fr.coloc.app.data.local.ColocDatabase
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.model.WidgetContent
 import fr.coloc.app.data.model.WidgetKind
@@ -24,6 +25,7 @@ internal class WidgetsRepository(
     private val api: WidgetsApi,
     private val me: MeApi,
     private val tokens: TokenStore,
+    private val db: ColocDatabase? = null,
 ) {
     private data class SessionCard(val session: String, val content: WidgetContent)
 
@@ -77,6 +79,8 @@ internal class WidgetsRepository(
                 else -> throw error
             }
             WidgetContent(note = reason)
+        } catch (error: IOException) {
+            db?.localCard(kind) ?: throw error
         }
         if (session != tokens.session.value) return cachedCard(kind).first() ?: WidgetContent()
         cards.getValue(kind).value = session?.let { SessionCard(it, content) }

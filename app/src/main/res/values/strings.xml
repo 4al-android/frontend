@@ -99,7 +99,7 @@
     <string name="widgets_title">Widgets</string>
     <string name="widgets_subtitle">Garde un œil sur la coloc depuis ton écran d’accueil.</string>
     <string name="close">Fermer</string>
-    <string name="widgets_offline">Les widgets restent consultables hors connexion.</string>
+    <string name="widget_offline_unavailable">Indisponible hors connexion.</string>
     <string name="widgets_no_pin">Ajoute les widgets depuis l’écran d’accueil de ton téléphone.</string>
     <string name="widgets_samples_on">Données de test · utiliser la coloc</string>
     <string name="widgets_samples_off">Données de la coloc · utiliser le test</string>

@@ -37,11 +37,12 @@ internal fun ColumnScope.NotificationsScreen(
     viewModel: NotificationsViewModel = viewModel(factory = NotificationsViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val readOnly = LocalOfflineReadOnly.current
     NotificationsContent(
         state = state,
         onBack = onBack,
         onNotificationSelect = { notif ->
-            viewModel.onNotificationClick(notif.id)
+            if (!readOnly) viewModel.onNotificationClick(notif.id)
             notif.type.destination?.let(onOpenDestination)
         },
         onMarkAllRead = viewModel::onMarkAllRead,

@@ -50,7 +50,7 @@ internal data class WidgetPickerItem(
 )
 
 @Composable
-internal fun WidgetPicker(onDismiss: () -> Unit, readOnly: Boolean = false) {
+internal fun WidgetPicker(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val manager = remember(context) { AppWidgetManager.getInstance(context) }
     val items = remember(context) {
@@ -74,9 +74,8 @@ internal fun WidgetPicker(onDismiss: () -> Unit, readOnly: Boolean = false) {
     ) {
         WidgetPickerContent(
             items = items,
-            canPin = !readOnly && manager.isRequestPinAppWidgetSupported,
-            readOnly = readOnly,
-            showSampleToggle = BuildConfig.DEBUG && !readOnly,
+            canPin = manager.isRequestPinAppWidgetSupported,
+            showSampleToggle = BuildConfig.DEBUG,
             useSamples = demo,
             onToggleSamples = { WidgetRefreshService.setSampleData(context, !demo) },
             onPin = { item ->
@@ -92,7 +91,6 @@ internal fun WidgetPicker(onDismiss: () -> Unit, readOnly: Boolean = false) {
 internal fun WidgetPickerContent(
     items: List<WidgetPickerItem>,
     canPin: Boolean,
-    readOnly: Boolean = false,
     showSampleToggle: Boolean,
     useSamples: Boolean,
     onToggleSamples: () -> Unit,
@@ -117,7 +115,6 @@ internal fun WidgetPickerContent(
                 )
             }
             val hint = when {
-                readOnly -> stringResource(R.string.widgets_offline)
                 !canPin -> stringResource(R.string.widgets_no_pin)
                 else -> null
             }

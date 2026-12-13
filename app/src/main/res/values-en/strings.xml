@@ -99,7 +99,7 @@
     <string name="widgets_title">Widgets</string>
     <string name="widgets_subtitle">Keep an eye on the flatshare from your home screen.</string>
     <string name="close">Close</string>
-    <string name="widgets_offline">Widgets stay available offline.</string>
+    <string name="widget_offline_unavailable">Unavailable offline.</string>
     <string name="widgets_no_pin">Add widgets from your phone\'s home screen.</string>
     <string name="widgets_samples_on">Test data · use the flatshare</string>
     <string name="widgets_samples_off">Flatshare data · use test data</string>

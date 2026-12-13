@@ -65,7 +65,7 @@ private fun ProfileContent(
             Label(stringResource(R.string.profile_title), 24, 800, modifier = Modifier.padding(start = 14.dp))
         }
         ProfileIdentity(state, onAvatarPicked, editable = !readOnly)
-        ProfileSettings(state.theme, onTheme, state.language, onLanguage, onWidgets.takeUnless { readOnly })
+        ProfileSettings(state.theme, onTheme, state.language, onLanguage, onWidgets)
         Spacer(Modifier.height(8.dp))
         Button(
             onClick = onLogout,

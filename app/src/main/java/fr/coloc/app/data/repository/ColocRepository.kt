@@ -2,6 +2,7 @@ package fr.coloc.app.data.repository
 
 import fr.coloc.app.AppText
 import fr.coloc.app.R
+import fr.coloc.app.data.local.ColocDatabase
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.demoActivity
 import fr.coloc.app.data.local.demoContributions
@@ -15,7 +16,9 @@ import fr.coloc.app.data.remote.api.HomeApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
 import fr.coloc.app.data.remote.dto.FeedItemDto
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +40,7 @@ internal class ColocRepository(
     currentUser: Owner = Owner.Remy,
     contributions: List<Contribution> = demoContributions,
     activity: Activity = demoActivity,
+    private val db: ColocDatabase? = null,
 ) {
     var currentUser: Owner = currentUser
         private set
@@ -106,16 +110,18 @@ internal class ColocRepository(
             _feed.value = emptyList()
         }
         if (tokens?.hasOfflineSession == true && homeApi != null && meApi != null) {
-            val meData = apiCall { meApi.getMe() }.getOrNull()
-            val cid = meData?.colocation?.id ?: return false
+            val colocation = runCatching { meApi?.activeColocation(db?.colocations()) }.getOrNull() ?: return false
+            val cid = colocation.id
             colocationId = cid
-            val homeData = apiCall { homeApi.home(cid) }.getOrNull() ?: return false
+            val homeData = apiCall { homeApi.home(cid) }.getOrElse { error ->
+                return error.isOffline() && loadOffline(colocation)
+            }
 
-            val userFirstName = homeData.greeting.firstName.ifBlank { meData.user?.firstName.orEmpty() }
+            val userFirstName = homeData.greeting.firstName.ifBlank { colocation.myFirstName.orEmpty() }
             _userName.value = userFirstName
             _userInitials.value = initialsForName(userFirstName)
-            myId = meData.user?.id
-            _userPhoto.value = (homeData.greeting.avatarUrl ?: meData.user?.avatarUrl)?.let(::mediaUrl)
+            myId = colocation.myUserId
+            _userPhoto.value = (homeData.greeting.avatarUrl ?: colocation.myAvatarUrl)?.let(::mediaUrl)
             Owner.entries.find { it.label.equals(userFirstName, ignoreCase = true) }?.let {
                 currentUser = it
             }
@@ -129,6 +135,7 @@ internal class ColocRepository(
             _unreadNotifications.value = homeData.badges.unreadNotifications.toInt()
 
             val members = colocationApi?.let { apiCall { it.members(cid) }.getOrNull() }.orEmpty()
+            if (members.isNotEmpty()) db?.colocations()?.replaceMembers(cid, members.map { it.toEntity(cid) })
             val memberNames = members.associate { it.userId to it.firstName }
             memberPhotos = members.mapNotNull { m -> m.avatarUrl?.let { m.userId to mediaUrl(it) } }.toMap()
             memberPhotosByName = members.mapNotNull { m -> m.avatarUrl?.let { m.firstName to mediaUrl(it) } }.toMap()
@@ -157,6 +164,25 @@ internal class ColocRepository(
             return true
         }
         return false
+    }
+
+    private suspend fun loadOffline(colocation: ActiveColocation): Boolean {
+        val dao = db ?: return false
+        val members = dao.colocations().members(colocation.id)
+        val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val tasks = dao.tasks().between(colocation.id, monday.toString(), monday.plusDays(7).toString())
+        if (members.isEmpty() && tasks.isEmpty()) return false
+        val firstName = members.firstOrNull { it.userId == colocation.myUserId }?.firstName.orEmpty()
+        _userName.value = firstName
+        _userInitials.value = initialsForName(firstName)
+        _contributions.value = tasks.groupBy { it.assigneeId }.values.map { assigned ->
+            val name = assigned.first().assigneeName
+            Contribution(name, initialsForName(name), assigned.count { it.status == "done" }, assigned.size)
+        }
+        _tasksSummary.value = tasks.count { it.status == "done" } to tasks.size
+        _feed.value = emptyList()
+        _activity.value = emptyActivity()
+        return true
     }
 
     suspend fun loadFeed() {
