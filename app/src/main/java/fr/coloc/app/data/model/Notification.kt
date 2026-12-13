@@ -1,6 +1,7 @@
 package fr.coloc.app.data.model
 
-import fr.coloc.app.data.remote.dto.NotificationDto
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.navigation.Destination
 import java.time.Duration
 import java.time.Instant
@@ -39,14 +40,14 @@ internal enum class NotificationType {
 
     val categoryLabel: String
         get() = when (this) {
-            NewMessage -> "Messagerie"
-            ExpenseAdded, SettlementReceived -> "Dépenses"
-            TaskAssigned, TaskReminder, TaskSwapRequest, TaskCompleted -> "Tâches"
-            FridgeExpiring, FridgeLowStock -> "Frigo"
-            ShoppingDone -> "Courses"
-            JoinRequest, JoinRequestAnswered, MemberJoined, MemberRemoved, InviteExpiring -> "Ma coloc"
-            ActivityThanks, Welcome -> "Accueil"
-            Other -> "Notification"
+            NewMessage -> AppText.get(R.string.notification_category_messages)
+            ExpenseAdded, SettlementReceived -> AppText.get(R.string.notification_category_expenses)
+            TaskAssigned, TaskReminder, TaskSwapRequest, TaskCompleted -> AppText.get(R.string.notification_category_tasks)
+            FridgeExpiring, FridgeLowStock -> AppText.get(R.string.notification_category_fridge)
+            ShoppingDone -> AppText.get(R.string.notification_category_shopping)
+            JoinRequest, JoinRequestAnswered, MemberJoined, MemberRemoved, InviteExpiring -> AppText.get(R.string.notification_category_coloc)
+            ActivityThanks, Welcome -> AppText.get(R.string.notification_category_home)
+            Other -> AppText.get(R.string.notification_category_other)
         }
 
     companion object {
@@ -83,15 +84,6 @@ internal data class Notification(
     val read: Boolean = false,
 )
 
-internal fun notificationFromDto(dto: NotificationDto): Notification = Notification(
-    id = dto.id,
-    type = NotificationType.fromBackend(dto.type),
-    title = dto.title,
-    body = dto.body,
-    timeAgo = formatRelativeTime(dto.createdAt),
-    read = dto.readAt != null,
-)
-
 internal fun formatRelativeTime(isoString: String): String {
     return try {
         val time = Instant.parse(isoString)
@@ -102,15 +94,15 @@ internal fun formatRelativeTime(isoString: String): String {
         val days = duration.toDays()
 
         when {
-            duration.isNegative -> "À l'instant"
-            minutes < 1 -> "À l'instant"
-            minutes < 60 -> "Il y a $minutes min"
-            hours < 24 -> "Il y a $hours h"
-            days == 1L -> "Hier"
-            days < 7L -> "Il y a $days j"
-            else -> "Il y a ${days / 7} sem"
+            duration.isNegative -> AppText.get(R.string.time_now)
+            minutes < 1 -> AppText.get(R.string.time_now)
+            minutes < 60 -> AppText.get(R.string.time_minutes, minutes)
+            hours < 24 -> AppText.get(R.string.time_hours, hours)
+            days == 1L -> AppText.get(R.string.yesterday)
+            days < 7L -> AppText.get(R.string.time_days, days)
+            else -> AppText.get(R.string.time_weeks, days / 7)
         }
     } catch (_: Exception) {
-        "Récemment"
+        AppText.get(R.string.time_recently)
     }
 }

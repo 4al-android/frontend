@@ -19,18 +19,20 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.theme.colors
 
 @Composable
 internal fun TaskStreakBanner(streakWeeks: Int) {
     val title = when (streakWeeks) {
-        0 -> "Démarre ta série"
-        1 -> "Série de 1 semaine"
-        else -> "Série de $streakWeeks semaines"
+        0 -> stringResource(R.string.streak_start)
+        1 -> stringResource(R.string.streak_one)
+        else -> stringResource(R.string.streak_many, streakWeeks)
     }
-    val subtitle = "Valide tes tâches avant dimanche pour passer à ${streakWeeks + 1}."
+    val subtitle = stringResource(R.string.streak_subtitle, streakWeeks + 1)
 
     Row(
         Modifier.fillMaxWidth()

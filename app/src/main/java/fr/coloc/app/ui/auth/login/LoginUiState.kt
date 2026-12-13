@@ -1,5 +1,8 @@
 package fr.coloc.app.ui.auth.login
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
+
 internal data class LoginUiState(
     val email: String = "",
     val password: String = "",
@@ -10,8 +13,8 @@ internal data class LoginUiState(
 )
 
 internal fun loginInputError(email: String, password: String): String? = when {
-    email.isBlank() || password.isBlank() -> "Saisissez un e-mail et un mot de passe."
-    !isEmailValid(email) -> "Adresse e-mail invalide."
+    email.isBlank() || password.isBlank() -> AppText.get(R.string.login_error_missing)
+    !isEmailValid(email) -> AppText.get(R.string.login_error_email)
     else -> null
 }
 

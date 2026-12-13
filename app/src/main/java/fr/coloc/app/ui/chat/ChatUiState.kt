@@ -1,5 +1,7 @@
 package fr.coloc.app.ui.chat
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.model.Message
 import fr.coloc.app.data.model.MessageType
 import java.time.Instant
@@ -7,7 +9,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-import java.util.Locale
 
 internal sealed interface ChatItem {
     val key: String
@@ -27,13 +28,14 @@ internal sealed interface ChatItem {
         val time: String,
         val read: Boolean,
         val messages: List<Message>,
+        val photo: String? = null,
     ) : ChatItem {
         override val key get() = "group-${messages.first().id}"
     }
 }
 
 internal data class ChatUiState(
-    val title: String = "Messagerie",
+    val title: String = "",
     val subtitle: String = "",
     val typing: String? = null,
     val typingInitials: String? = null,
@@ -53,8 +55,8 @@ internal fun chatUiState(
     today: LocalDate,
     zone: ZoneId,
 ) = ChatUiState(
-    title = title.ifBlank { "Messagerie" },
-    subtitle = if (memberCount > 0) "$memberCount membre${if (memberCount > 1) "s" else ""}" else "",
+    title = title.ifBlank { AppText.get(R.string.chat_title) },
+    subtitle = if (memberCount > 0) AppText.get(if (memberCount > 1) R.string.chat_members_many else R.string.chat_members_one, memberCount) else "",
     typing = typingLabel(typingNames),
     typingInitials = typingNames.firstOrNull()?.let(::initials),
     items = chatItems(messages, userId, today, zone),
@@ -62,12 +64,12 @@ internal fun chatUiState(
 
 internal fun typingLabel(names: List<String>): String? = when (names.size) {
     0 -> null
-    1 -> "${names[0]} écrit…"
-    2 -> "${names[0]} et ${names[1]} écrivent…"
-    else -> "Plusieurs colocs écrivent…"
+    1 -> AppText.get(R.string.chat_typing_one, names[0])
+    2 -> AppText.get(R.string.chat_typing_two, names[0], names[1])
+    else -> AppText.get(R.string.chat_typing_many)
 }
 
-internal fun initials(name: String) = name.trim().take(2).uppercase(Locale.FRENCH)
+internal fun initials(name: String) = name.trim().take(2).uppercase(AppText.locale)
 
 internal fun chatItems(messages: List<Message>, userId: String?, today: LocalDate, zone: ZoneId): List<ChatItem> {
     val items = mutableListOf<ChatItem>()
@@ -85,6 +87,7 @@ internal fun chatItems(messages: List<Message>, userId: String?, today: LocalDat
             time = last.instant()?.atZone(zone)?.format(TIME).orEmpty(),
             read = mine && last.readBy.any { it != userId },
             messages = group,
+            photo = first.senderPhoto,
         )
         group = mutableListOf()
     }
@@ -109,9 +112,9 @@ internal fun chatItems(messages: List<Message>, userId: String?, today: LocalDat
 }
 
 private fun dayLabel(date: LocalDate, today: LocalDate) = when (date) {
-    today -> "Aujourd'hui"
-    today.minusDays(1) -> "Hier"
-    else -> date.format(DAY)
+    today -> AppText.get(R.string.today)
+    today.minusDays(1) -> AppText.get(R.string.yesterday)
+    else -> date.format(DateTimeFormatter.ofPattern("EEE d MMM", AppText.locale))
 }
 
 private fun Message.instant(): Instant? = try {
@@ -121,4 +124,3 @@ private fun Message.instant(): Instant? = try {
 }
 
 private val TIME = DateTimeFormatter.ofPattern("HH:mm")
-private val DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRENCH)

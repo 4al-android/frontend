@@ -1,5 +1,7 @@
 package fr.coloc.app.ui.map
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.model.ColocDetail
 import fr.coloc.app.data.model.GeoPoint
 import fr.coloc.app.data.model.MapCluster
@@ -31,6 +33,7 @@ internal data class ColocSheetState(
     val hasRooms: Boolean,
     val rentLabel: String?,
     val initials: List<String>,
+    val photos: List<String?> = emptyList(),
     val namesLabel: String,
     val description: String?,
 )
@@ -42,22 +45,24 @@ internal fun colocSheetState(detail: ColocDetail) = ColocSheetState(
     membersLabel = membersLabel(detail.membersCount),
     roomsLabel = roomsLabel(detail.roomsAvailable),
     hasRooms = detail.roomsAvailable > 0,
-    rentLabel = detail.rentCents?.let { "~ ${(it / 100.0).roundToInt()} € / mois" },
+    rentLabel = detail.rentCents?.let { AppText.get(R.string.map_rent, (it / 100.0).roundToInt()) },
     initials = detail.memberNames.take(4).map { it.take(2).uppercase(Locale.FRANCE) },
+    photos = detail.memberPhotos.take(4),
     namesLabel = namesLabel(detail.memberNames, detail.membersCount),
     description = detail.description?.takeIf { it.isNotBlank() },
 )
 
 internal fun distanceLabel(meters: Double): String =
-    if (meters < 1000) "à ${(meters / 10).roundToInt() * 10} m"
-    else "à ${String.format(Locale.FRANCE, "%.1f", meters / 1000)} km"
+    if (meters < 1000) AppText.get(R.string.map_distance_m, (meters / 10).roundToInt() * 10)
+    else AppText.get(R.string.map_distance_km, String.format(Locale.FRANCE, "%.1f", meters / 1000))
 
-internal fun membersLabel(count: Int) = if (count == 1) "1 coloc" else "$count colocs"
+internal fun membersLabel(count: Int) =
+    if (count == 1) AppText.get(R.string.map_colocs_one) else AppText.get(R.string.colocs_count, count)
 
 internal fun roomsLabel(count: Int) = when (count) {
-    0 -> "Complet"
-    1 -> "1 chambre libre"
-    else -> "$count chambres libres"
+    0 -> AppText.get(R.string.map_rooms_full)
+    1 -> AppText.get(R.string.map_rooms_one)
+    else -> AppText.get(R.string.map_rooms_many, count)
 }
 
 internal fun namesLabel(names: List<String>, total: Int): String {
@@ -65,9 +70,11 @@ internal fun namesLabel(names: List<String>, total: Int): String {
     val others = maxOf(total, names.size) - shown.size
     return when {
         shown.isEmpty() -> ""
-        others > 0 -> "${shown.joinToString(", ")} et $others ${if (others == 1) "autre" else "autres"}"
+        others > 0 -> AppText.get(
+            if (others == 1) R.string.names_and_others_one else R.string.names_and_others_many, shown.joinToString(", "), others,
+        )
         shown.size == 1 -> shown.single()
-        else -> "${shown.dropLast(1).joinToString(", ")} et ${shown.last()}"
+        else -> AppText.get(R.string.names_and, shown.dropLast(1).joinToString(", "), shown.last())
     }
 }
 

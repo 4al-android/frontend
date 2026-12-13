@@ -40,6 +40,7 @@ internal class MapRepository(private val api: MapApi, private val me: MeApi) {
             roomsAvailable = dto.roomsAvailable,
             rentCents = dto.rentEstimateCents,
             memberNames = dto.members.map { it.firstName },
+            memberPhotos = dto.members.map { it.avatarUrl?.let(::mediaUrl) },
         )
     }
 

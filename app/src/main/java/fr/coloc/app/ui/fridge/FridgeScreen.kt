@@ -13,12 +13,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.coloc.app.R
 import fr.coloc.app.data.local.demoProducts
 import fr.coloc.app.data.model.Product
 import fr.coloc.app.ui.PagePreviews
@@ -49,7 +51,7 @@ private fun ColumnScope.FridgeContent(
     val controls = state.controls
     var showExpiring by rememberSaveable { mutableStateOf(false) }
 
-    Heading("Frigo", "${state.active.size} PRODUITS · ${state.alerts} ALERTES") {}
+    Heading(stringResource(R.string.fridge_title), stringResource(R.string.fridge_heading, state.active.size, state.alerts)) {}
     Panel(Modifier.fillMaxWidth(), 22.dp) {
         Row(Modifier.fillMaxWidth().padding(5.dp)) {
             Filter.entries.forEach { option ->
@@ -60,19 +62,19 @@ private fun ColumnScope.FridgeContent(
                         .semantics { this.selected = selected }
                         .clickable(role = Role.Tab) { onFilter(option) },
                     contentAlignment = Alignment.Center,
-                ) { Label(option.label, 12, 700, if (selected) Color.White else colors.muted) }
+                ) { Label(stringResource(option.label), 12, 700, if (selected) Color.White else colors.muted) }
             }
         }
     }
     FridgeSummary(state)
     if (state.expiring.isNotEmpty()) {
-        Section("Expire bientôt", "Tout voir") { showExpiring = true }
+        Section(stringResource(R.string.fridge_expiring), stringResource(R.string.see_all)) { showExpiring = true }
         ProductList(state.expiring) { ExpiryBadge(it) }
     }
-    Section("Dans le frigo", if (controls.sorted) "Tri par nom" else "Trier", onToggleSort)
+    Section(stringResource(R.string.fridge_in_fridge), stringResource(if (controls.sorted) R.string.sort_by_name else R.string.sort), onToggleSort)
     if (state.inventory.isEmpty()) {
         Panel(Modifier.fillMaxWidth()) {
-            Label("Aucun produit", 15, modifier = Modifier.padding(16.dp))
+            Label(stringResource(R.string.fridge_empty), 15, modifier = Modifier.padding(16.dp))
         }
     } else if (LocalOfflineReadOnly.current) {
         ProductList(state.inventory) { }
@@ -82,9 +84,9 @@ private fun ColumnScope.FridgeContent(
     if (showExpiring) {
         AlertDialog(
             onDismissRequest = { showExpiring = false },
-            title = { Label("Expire bientôt", 21, 800) },
+            title = { Label(stringResource(R.string.fridge_expiring), 21, 800) },
             text = { ProductList(state.expiring) { ExpiryBadge(it) } },
-            confirmButton = { TextButton(onClick = { showExpiring = false }) { Text("Fermer") } },
+            confirmButton = { TextButton(onClick = { showExpiring = false }) { Text(stringResource(R.string.close)) } },
         )
     }
 }

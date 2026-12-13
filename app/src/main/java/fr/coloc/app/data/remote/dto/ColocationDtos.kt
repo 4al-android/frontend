@@ -35,6 +35,7 @@ internal data class MemberDto(
     val firstName: String,
     val roomLabel: String? = null,
     val presence: String? = null,
+    val avatarUrl: String? = null,
 )
 
 @Serializable

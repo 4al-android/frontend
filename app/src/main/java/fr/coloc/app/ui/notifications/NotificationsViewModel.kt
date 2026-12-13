@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.R
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.domain.usecase.MarkAllNotificationsReadUseCase
 import fr.coloc.app.domain.usecase.MarkNotificationReadUseCase
@@ -70,7 +72,7 @@ internal class NotificationsViewModel(
                 _error.value = e.message
                 _sessionExpired.value = e.status == 401
             } catch (e: IOException) {
-                _error.value = e.message ?: "Connexion impossible."
+                _error.value = e.message ?: AppText.get(R.string.error_connection)
             } finally {
                 _loading.value = false
             }

@@ -18,8 +18,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import fr.coloc.app.ui.widgets.WidgetPageScreen
-import fr.coloc.app.data.model.WidgetKind
 import fr.coloc.app.ui.BottomBar
 import fr.coloc.app.ui.components.LocalOfflineReadOnly
 import fr.coloc.app.ui.components.OfflineReadOnlyBanner
@@ -66,7 +64,8 @@ internal fun ColocApp(
         }
     }
     val selectTab: (HomeTab) -> Unit = { tab ->
-        navController.navigate(tab.route) {
+        if (tab == HomeTab.HOME) navController.popBackStack(Destination.HOME, inclusive = false)
+        else navController.navigate(tab.route) {
             popUpTo(Destination.HOME) { saveState = true }
             launchSingleTop = true
             restoreState = true
@@ -75,8 +74,9 @@ internal fun ColocApp(
 
     LaunchedEffect(requestedPage, currentRoute) {
         if (requestedPage == null || currentRoute == null || currentRoute in listOf(Destination.LOGIN, Destination.REGISTER)) return@LaunchedEffect
-        if (requestedPage in setOf(Destination.TASKS, Destination.NEXT_TASK, Destination.COLOC_PROFILE, Destination.COURSE, Destination.FRIGO, Destination.CHAT, Destination.EXPENSES)) {
-            navController.navigate(requestedPage) { launchSingleTop = true }
+        val target = if (requestedPage == Destination.NEXT_TASK) Destination.TASKS else requestedPage
+        if (target in setOf(Destination.TASKS, Destination.COLOC_PROFILE, Destination.COURSE, Destination.FRIGO, Destination.CHAT, Destination.EXPENSES)) {
+            navController.navigate(target) { launchSingleTop = true }
         }
         onPageOpened()
     }
@@ -141,7 +141,6 @@ internal fun ColocApp(
                         )
                     }
                 }
-                composable(Destination.NEXT_TASK) { page { WidgetPageScreen(WidgetKind.NEXT) } }
                 composable(Destination.COLOC_PROFILE) {
                     ColocProfileScreen(onBack = { navController.popBackStack() }, modifier = authPage)
                 }

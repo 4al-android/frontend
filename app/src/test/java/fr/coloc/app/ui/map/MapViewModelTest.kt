@@ -35,6 +35,7 @@ class MapViewModelTest {
     private val repository = MapRepository(api, object : MeApi {
         override suspend fun getMe() = MeDto(colocation = ActiveColocationDto("mine"))
         override suspend fun updateSettings(body: SettingsInput) = Unit
+        override suspend fun uploadAvatar(file: okhttp3.MultipartBody.Part) = throw UnsupportedOperationException()
     })
     private val vm by lazy {
         MapViewModel(

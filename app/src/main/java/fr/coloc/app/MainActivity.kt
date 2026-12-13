@@ -2,10 +2,10 @@ package fr.coloc.app
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,7 +16,7 @@ import fr.coloc.app.ui.theme.ColocTheme
 import fr.coloc.app.ui.widgets.WidgetPicker
 import fr.coloc.app.widget.WidgetRefreshService
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private var requestedPage by mutableStateOf<String?>(null)
     private var showPicker by mutableStateOf(false)
 
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
                 onPageOpened = { requestedPage = null },
             )
             if (showPicker) ColocTheme {
-                WidgetPicker(onDismiss = { showPicker = false }, readOnly = offline)
+                WidgetPicker(onDismiss = { showPicker = false })
             }
         }
     }

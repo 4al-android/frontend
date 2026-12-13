@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -70,12 +71,12 @@ private fun LoginContent(
 ) {
     Column(modifier) {
         Spacer(Modifier.height(36.dp))
-        Label("Content de vous revoir !", 34, 800, line = 42, tracking = -0.8)
+        Label(stringResource(R.string.login_title), 34, 800, line = 42, tracking = -0.8)
         Spacer(Modifier.height(10.dp))
-        Label("Connectez-vous pour retrouver votre coloc.", 16, 500, colors.muted)
+        Label(stringResource(R.string.login_subtitle), 16, 500, colors.muted)
 
         Spacer(Modifier.height(28.dp))
-        Label("Adresse e-mail", 14, 700)
+        Label(stringResource(R.string.field_email), 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
             value = state.email,
@@ -83,14 +84,14 @@ private fun LoginContent(
             icon = R.drawable.fig_mail,
             isError = state.error != null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            placeholder = "prenom.nom@mail.fr",
+            placeholder = stringResource(R.string.field_email_placeholder),
         )
 
         Spacer(Modifier.height(18.dp))
-        Label("Mot de passe", 14, 700)
+        Label(stringResource(R.string.field_password), 14, 700)
         Spacer(Modifier.height(8.dp))
         PasswordOutlinedTextField(
-            state.password, onPassword, isError = state.error != null, placeholder = "Votre mot de passe",
+            state.password, onPassword, isError = state.error != null, placeholder = stringResource(R.string.login_password_placeholder),
         )
 
         AnimatedVisibility(visible = state.error != null) {
@@ -109,7 +110,7 @@ private fun LoginContent(
                     checkedColor = colors.accent, uncheckedColor = colors.border, checkmarkColor = Color.White,
                 ),
             )
-            Label("Rester connecté", 15, 600, modifier = Modifier.padding(start = 10.dp))
+            Label(stringResource(R.string.login_stay_connected), 15, 600, modifier = Modifier.padding(start = 10.dp))
         }
 
         Spacer(Modifier.height(22.dp))
@@ -124,19 +125,19 @@ private fun LoginContent(
                 disabledContainerColor = colors.accent.copy(alpha = 0.6f),
                 disabledContentColor = Color.White,
             ),
-        ) { Label(if (state.loading) "Connexion…" else "Se connecter", 17, 700, Color.White) }
+        ) { Label(stringResource(R.string.login_loading).takeIf { state.loading } ?: stringResource(R.string.login_submit), 17, 700, Color.White) }
 
         if (offlineAccessAvailable) {
             TextButton(onClick = onOfflineAccess, modifier = Modifier.fillMaxWidth()) {
-                Label("Accéder aux données enregistrées", 14, 700, colors.accentText)
+                Label(stringResource(R.string.login_offline_access), 14, 700, colors.accentText)
             }
         }
 
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            Label("Pas encore de compte ? ", 15, 500, colors.muted)
+            Label(stringResource(R.string.login_no_account), 15, 500, colors.muted)
             Label(
-                "Créer un compte", 15, 700, colors.accentText,
+                stringResource(R.string.login_create_account), 15, 700, colors.accentText,
                 Modifier.clickable(role = Role.Button, onClick = onRegister),
             )
         }

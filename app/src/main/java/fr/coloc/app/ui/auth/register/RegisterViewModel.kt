@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.R
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.domain.usecase.CreateColocationUseCase
 import fr.coloc.app.domain.usecase.JoinColocationUseCase
@@ -95,18 +97,17 @@ internal class RegisterViewModel(
     }.map { id -> _uiState.update { it.copy(colocationId = id) } }
 
     private suspend fun completeProfile(state: RegisterUiState): Result<Unit> = with(state.profile) {
-        saveProfile(checkNotNull(state.colocationId), roomName, taskAlerts, messageAlerts, fridgeAlerts)
+        saveProfile(checkNotNull(state.colocationId), roomName, taskAlerts, messageAlerts, fridgeAlerts, photoUri)
     }
 
     private fun fail(error: Throwable) {
         val state = _uiState.value
         val unknownCode = state.step == RegisterStep.JOIN_COLOC && (error as? ApiException)?.status == 404
-        _uiState.update { it.copy(loading = false, error = if (unknownCode) null else error.message ?: GENERIC_ERROR) }
+        _uiState.update { it.copy(loading = false, error = if (unknownCode) null else error.message ?: AppText.get(R.string.error_generic)) }
         if (unknownCode) onUnknownColocCode()
     }
 
     companion object {
-        private const val GENERIC_ERROR = "Une erreur est survenue."
         val Factory = viewModelFactory {
             initializer {
                 val app = this[APPLICATION_KEY] as ColocApplication

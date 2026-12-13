@@ -1,19 +1,22 @@
 package fr.coloc.app.ui.auth.register
 
+import androidx.annotation.StringRes
+import fr.coloc.app.AppText
+import fr.coloc.app.R
 import fr.coloc.app.data.model.Address
 import fr.coloc.app.ui.auth.login.isEmailValid
 
 internal enum class RegisterStep(
     val number: Int,
-    val action: String,
-    val loadingLabel: String = "Un instant…",
+    @StringRes val action: Int,
+    @StringRes val loadingLabel: Int = R.string.register_wait,
     val onlyFor: ColocChoice? = null,
 ) {
-    ACCOUNT(1, "Continuer", "Création de ton compte…"),
-    COLOC_CHOICE(2, "Continuer"),
-    JOIN_COLOC(2, "Rejoindre la coloc", "On rejoint ta coloc…", ColocChoice.JOIN),
-    CREATE_COLOC(2, "Créer la coloc", "Création de ta coloc…", ColocChoice.CREATE),
-    PROFILE(3, "C'est parti !", "On prépare ton espace…"),
+    ACCOUNT(1, R.string.register_continue, R.string.register_loading_account),
+    COLOC_CHOICE(2, R.string.register_continue),
+    JOIN_COLOC(2, R.string.register_join_action, R.string.register_loading_join, ColocChoice.JOIN),
+    CREATE_COLOC(2, R.string.register_create_action, R.string.register_loading_create, ColocChoice.CREATE),
+    PROFILE(3, R.string.register_finish_action, R.string.register_loading_profile),
 }
 
 internal const val REGISTER_STEP_COUNT = 3
@@ -71,15 +74,15 @@ internal data class AccountForm(
 }
 
 internal fun passwordRules(password: String): List<Pair<String, Boolean>> = listOf(
-    "8 caractères" to (password.length >= 8),
-    "1 chiffre" to password.any(Char::isDigit),
-    "1 symbole" to password.any { !it.isLetterOrDigit() && !it.isWhitespace() },
+    AppText.get(R.string.password_rule_length) to (password.length >= 8),
+    AppText.get(R.string.password_rule_digit) to password.any(Char::isDigit),
+    AppText.get(R.string.password_rule_symbol) to password.any { !it.isLetterOrDigit() && !it.isWhitespace() },
 )
 
 internal fun passwordStrengthLabel(strength: Int): String = when (strength) {
-    0, 1 -> "Faible"
-    2 -> "Moyen"
-    else -> "Solide"
+    0, 1 -> AppText.get(R.string.password_weak)
+    2 -> AppText.get(R.string.password_medium)
+    else -> AppText.get(R.string.password_strong)
 }
 
 // Step 2a
@@ -92,7 +95,7 @@ internal data class JoinColocForm(
 }
 
 internal const val COLOC_CODE_LENGTH = 6
-internal const val UNKNOWN_COLOC_CODE_ERROR = "Ce code ne correspond à aucune coloc."
+internal val UNKNOWN_COLOC_CODE_ERROR: String get() = AppText.get(R.string.register_unknown_code)
 
 internal fun normalizeColocCode(input: String): String =
     input.filter { it.isLetterOrDigit() }.uppercase().take(COLOC_CODE_LENGTH)
@@ -124,4 +127,5 @@ internal data class ProfileForm(
     val taskAlerts: Boolean = true,
     val messageAlerts: Boolean = true,
     val fridgeAlerts: Boolean = false,
+    val photoUri: String? = null,
 )

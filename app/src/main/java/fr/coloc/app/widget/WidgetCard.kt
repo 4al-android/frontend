@@ -7,6 +7,7 @@ import androidx.glance.LocalSize
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.layout.*
+import fr.coloc.app.AppText
 import fr.coloc.app.R
 import fr.coloc.app.data.model.WidgetContent
 import fr.coloc.app.data.model.WidgetKind
@@ -25,7 +26,7 @@ internal fun WidgetCard(kind: WidgetKind, data: WidgetContent, modifier: GlanceM
             WidgetKind.CHAT -> Messages(data)
             WidgetKind.PRESENCE -> Members(data)
             WidgetKind.EXPENSES -> if (data.value.isNotBlank()) {
-                Label("DÉPENSES COMMUNES", 10, muted, true)
+                Label(AppText.get(R.string.widget_expenses_caption), 10, muted, true)
                 Spacer(GlanceModifier.height(if (compact) 2.dp else 10.dp))
                 Label(data.value, if (compact) 22 else 28, bold = true)
             }
@@ -35,11 +36,11 @@ internal fun WidgetCard(kind: WidgetKind, data: WidgetContent, modifier: GlanceM
                     Spacer(GlanceModifier.height(if (compact) 2.dp else 8.dp))
                     Label(it.title, 13, white, true)
                     Spacer(GlanceModifier.height(if (compact) 2.dp else 8.dp))
-                    Badge(if (it.badge.isEmpty()) "Voir la tâche" else "Valider · ${it.badge}", white, sage, R.drawable.fig_check)
+                    Badge(if (it.badge.isEmpty()) AppText.get(R.string.widget_see_task) else AppText.get(R.string.widget_validate_at, it.badge), white, sage, R.drawable.fig_check)
                 }
             }
             WidgetKind.TASKS -> {
-                if (data.value.isNotEmpty()) Label("${data.value} à faire", 24, bold = true)
+                if (data.value.isNotEmpty()) Label(AppText.get(R.string.widget_to_do, data.value), 24, bold = true)
                 data.rows.take(if (compact) 1 else 2).forEach {
                     Spacer(GlanceModifier.height(4.dp))
                     Label("●  ${it.title} · ${it.detail}", 12, muted)
@@ -90,17 +91,17 @@ private fun CardHeader(kind: WidgetKind, data: WidgetContent) {
                 GlanceModifier.size(30.dp).background(primary).cornerRadius(15.dp), contentAlignment = Alignment.Center) {
                 Glyph(if (kind == WidgetKind.SHOPPING) R.drawable.fig_add else R.drawable.fig_send, 14, white)
             }
-            kind == WidgetKind.FRIDGE && data.value.isNotEmpty() -> Label("${data.value} PRODUITS", 10, muted, true)
+            kind == WidgetKind.FRIDGE && data.value.isNotEmpty() -> Label(AppText.get(R.string.widget_products, data.value), 10, muted, true)
         }
     }
 }
 
 private val WidgetKind.title: String get() = when (this) {
-    WidgetKind.TASKS -> "Tâches"
-    WidgetKind.NEXT -> "Prochaine tâche"
-    WidgetKind.PRESENCE -> "À la maison"
-    WidgetKind.SHOPPING -> "Courses"
-    WidgetKind.CHAT -> "Messagerie"
-    WidgetKind.FRIDGE -> "À consommer vite"
-    WidgetKind.EXPENSES -> "Dépenses communes"
+    WidgetKind.TASKS -> AppText.get(R.string.widget_tasks)
+    WidgetKind.NEXT -> AppText.get(R.string.widget_next)
+    WidgetKind.PRESENCE -> AppText.get(R.string.widget_presence)
+    WidgetKind.SHOPPING -> AppText.get(R.string.widget_shopping)
+    WidgetKind.CHAT -> AppText.get(R.string.widget_chat)
+    WidgetKind.FRIDGE -> AppText.get(R.string.widget_fridge)
+    WidgetKind.EXPENSES -> AppText.get(R.string.widget_expenses)
 }

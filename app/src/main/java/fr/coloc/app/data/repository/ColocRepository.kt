@@ -1,5 +1,8 @@
 package fr.coloc.app.data.repository
 
+import fr.coloc.app.AppText
+import fr.coloc.app.R
+import fr.coloc.app.data.local.ColocDatabase
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.demoActivity
 import fr.coloc.app.data.local.demoContributions
@@ -13,7 +16,9 @@ import fr.coloc.app.data.remote.api.HomeApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.apiCall
 import fr.coloc.app.data.remote.dto.FeedItemDto
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +40,7 @@ internal class ColocRepository(
     currentUser: Owner = Owner.Remy,
     contributions: List<Contribution> = demoContributions,
     activity: Activity = demoActivity,
+    private val db: ColocDatabase? = null,
 ) {
     var currentUser: Owner = currentUser
         private set
@@ -46,6 +52,12 @@ internal class ColocRepository(
 
     private val _userInitials = MutableStateFlow(if (hasLiveBackend) "" else currentUser.initials)
     val userInitials: StateFlow<String> = _userInitials.asStateFlow()
+
+    private val _userPhoto = MutableStateFlow<String?>(null)
+    val userPhoto: StateFlow<String?> = _userPhoto.asStateFlow()
+    private var myId: String? = null
+    private var memberPhotos: Map<String, String> = emptyMap()
+    private var memberPhotosByName: Map<String, String> = emptyMap()
 
     private val _greetingDate = MutableStateFlow<LocalDate?>(null)
     val greetingDate: StateFlow<LocalDate?> = _greetingDate.asStateFlow()
@@ -84,6 +96,10 @@ internal class ColocRepository(
             colocationId = null
             _userName.value = ""
             _userInitials.value = ""
+            _userPhoto.value = null
+            myId = null
+            memberPhotos = emptyMap()
+            memberPhotosByName = emptyMap()
             _greetingDate.value = null
             _weekStartDate.value = null
             _tasksSummary.value = null
@@ -94,14 +110,18 @@ internal class ColocRepository(
             _feed.value = emptyList()
         }
         if (tokens?.hasOfflineSession == true && homeApi != null && meApi != null) {
-            val meData = apiCall { meApi.getMe() }.getOrNull()
-            val cid = meData?.colocation?.id ?: return false
+            val colocation = runCatching { meApi?.activeColocation(db?.colocations()) }.getOrNull() ?: return false
+            val cid = colocation.id
             colocationId = cid
-            val homeData = apiCall { homeApi.home(cid) }.getOrNull() ?: return false
+            val homeData = apiCall { homeApi.home(cid) }.getOrElse { error ->
+                return error.isOffline() && loadOffline(colocation)
+            }
 
-            val userFirstName = homeData.greeting.firstName.ifBlank { meData.user?.firstName.orEmpty() }
+            val userFirstName = homeData.greeting.firstName.ifBlank { colocation.myFirstName.orEmpty() }
             _userName.value = userFirstName
             _userInitials.value = initialsForName(userFirstName)
+            myId = colocation.myUserId
+            _userPhoto.value = (homeData.greeting.avatarUrl ?: colocation.myAvatarUrl)?.let(::mediaUrl)
             Owner.entries.find { it.label.equals(userFirstName, ignoreCase = true) }?.let {
                 currentUser = it
             }
@@ -115,7 +135,10 @@ internal class ColocRepository(
             _unreadNotifications.value = homeData.badges.unreadNotifications.toInt()
 
             val members = colocationApi?.let { apiCall { it.members(cid) }.getOrNull() }.orEmpty()
+            if (members.isNotEmpty()) db?.colocations()?.replaceMembers(cid, members.map { it.toEntity(cid) })
             val memberNames = members.associate { it.userId to it.firstName }
+            memberPhotos = members.mapNotNull { m -> m.avatarUrl?.let { m.userId to mediaUrl(it) } }.toMap()
+            memberPhotosByName = members.mapNotNull { m -> m.avatarUrl?.let { m.firstName to mediaUrl(it) } }.toMap()
 
             _contributions.value = homeData.tasksWeek.byMember.map { progress ->
                 val firstName = memberNames[progress.userId]?.takeIf { it.isNotBlank() } ?: "?"
@@ -124,6 +147,7 @@ internal class ColocRepository(
                     initials = initialsForName(firstName),
                     done = progress.done.toInt(),
                     total = progress.total.toInt(),
+                    photo = photoOf(progress.userId, progress.avatarUrl),
                 )
             }
 
@@ -140,6 +164,25 @@ internal class ColocRepository(
             return true
         }
         return false
+    }
+
+    private suspend fun loadOffline(colocation: ActiveColocation): Boolean {
+        val dao = db ?: return false
+        val members = dao.colocations().members(colocation.id)
+        val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+        val tasks = dao.tasks().between(colocation.id, monday.toString(), monday.plusDays(7).toString())
+        if (members.isEmpty() && tasks.isEmpty()) return false
+        val firstName = members.firstOrNull { it.userId == colocation.myUserId }?.firstName.orEmpty()
+        _userName.value = firstName
+        _userInitials.value = initialsForName(firstName)
+        _contributions.value = tasks.groupBy { it.assigneeId }.values.map { assigned ->
+            val name = assigned.first().assigneeName
+            Contribution(name, initialsForName(name), assigned.count { it.status == "done" }, assigned.size)
+        }
+        _tasksSummary.value = tasks.count { it.status == "done" } to tasks.size
+        _feed.value = emptyList()
+        _activity.value = emptyActivity()
+        return true
     }
 
     suspend fun loadFeed() {
@@ -188,15 +231,23 @@ internal class ColocRepository(
         }
     }
 
+    private fun photoOf(userId: String?, explicit: String?): String? =
+        explicit?.let(::mediaUrl) ?: memberPhotos[userId] ?: _userPhoto.value?.takeIf { userId != null && userId == myId }
+
+    private fun photoOfName(name: String): String? =
+        memberPhotosByName[name] ?: _userPhoto.value?.takeIf { name.equals(_userName.value, ignoreCase = true) }
+
     private fun activityFromDto(item: FeedItemDto): Activity {
         val actorName = item.actor.firstName
         val payloadObj = item.payload?.let { runCatching { it.jsonObject }.getOrNull() }
         val thankedInitials = item.thanksUsers.map(::initialsForName)
+        val thankedPhotos = item.thanksUsers.map(::photoOfName)
+        val authorPhoto = photoOf(item.actor.id, item.actor.avatarUrl)
         val timeAgo = formatRelativeTime(item.createdAt)
 
         return when (item.type) {
             "shopping_done" -> {
-                val store = payloadObj.str("store") ?: "Courses coloc"
+                val store = payloadObj.str("store") ?: AppText.get(R.string.activity_default_store)
                 val items = payloadObj?.get("items")?.let { el ->
                     runCatching { el.jsonArray.mapNotNull { it.jsonPrimitive.contentOrNull } }.getOrNull()
                 }.orEmpty()
@@ -208,7 +259,7 @@ internal class ColocRepository(
                     type = item.type,
                     authorName = actorName,
                     authorInitials = initialsForName(actorName),
-                    title = "$actorName a fait les courses",
+                    title = AppText.get(R.string.activity_shopping_title, actorName),
                     timeAgo = timeAgo,
                     place = store,
                     items = items,
@@ -218,6 +269,8 @@ internal class ColocRepository(
                     thanks = item.thanksCount.toInt(),
                     thankedByInitials = thankedInitials,
                     thanked = item.thankedByMe,
+                    authorPhoto = authorPhoto,
+                    thankedByPhotos = thankedPhotos,
                 )
             }
             else -> {
@@ -237,32 +290,34 @@ internal class ColocRepository(
                     thanks = item.thanksCount.toInt(),
                     thankedByInitials = thankedInitials,
                     thanked = item.thankedByMe,
+                    authorPhoto = authorPhoto,
+                    thankedByPhotos = thankedPhotos,
                 )
             }
         }
     }
 
     private fun describeActivity(type: String, actor: String, payload: JsonObject?): Pair<String, String> = when (type) {
-        "task_completed" -> "$actor a terminé une tâche" to (payload.str("title") ?: "")
-        "task_acknowledged" -> "$actor a pris une tâche" to (payload.str("title") ?: "")
-        "fridge_item_added" -> "$actor a rempli le frigo" to (payload.str("name") ?: payload.str("product_name") ?: "")
+        "task_completed" -> AppText.get(R.string.activity_task_completed, actor) to (payload.str("title") ?: "")
+        "task_acknowledged" -> AppText.get(R.string.activity_task_taken, actor) to (payload.str("title") ?: "")
+        "fridge_item_added" -> AppText.get(R.string.activity_fridge_added, actor) to (payload.str("name") ?: payload.str("product_name") ?: "")
         "expense_added" -> {
             val label = payload.str("label").orEmpty()
             val cents = payload.int("amount_cents")
             val amount = cents?.let { String.format(Locale.FRANCE, "%.2f €", it / 100.0) }.orEmpty()
-            "$actor a ajouté une dépense" to listOf(label, amount).filter { it.isNotBlank() }.joinToString(" · ")
+            AppText.get(R.string.activity_expense_added, actor) to listOf(label, amount).filter { it.isNotBlank() }.joinToString(" · ")
         }
         "settlement_done" -> {
             val to = payload.str("to_first_name")
             val cents = payload.int("amount_cents")
             val amount = cents?.let { String.format(Locale.FRANCE, "%.2f €", it / 100.0) }.orEmpty()
-            val title = if (!to.isNullOrBlank()) "$actor a remboursé $to" else "$actor a fait un remboursement"
+            val title = if (!to.isNullOrBlank()) AppText.get(R.string.activity_settled_with, actor, to) else AppText.get(R.string.activity_settled, actor)
             title to amount
         }
-        "member_joined" -> "$actor a rejoint la coloc" to ""
-        "member_left" -> "$actor a quitté la coloc" to ""
-        "house_rule_added" -> "$actor a ajouté une règle de vie" to (payload.str("title") ?: payload.str("text") ?: "")
-        else -> "$actor a publié une activité" to ""
+        "member_joined" -> AppText.get(R.string.activity_member_joined, actor) to ""
+        "member_left" -> AppText.get(R.string.activity_member_left, actor) to ""
+        "house_rule_added" -> AppText.get(R.string.activity_rule_added, actor) to (payload.str("title") ?: payload.str("text") ?: "")
+        else -> AppText.get(R.string.activity_other, actor) to ""
     }
 
     private fun JsonObject?.str(key: String): String? =

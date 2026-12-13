@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
@@ -41,12 +42,11 @@ internal fun CheckoutDialog(
     val totalCents = parseCents(amount)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Label("Valider les courses", 21, 800) },
+        title = { Label(stringResource(R.string.checkout_title), 21, 800) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Label(
-                    if (personal) "Montant du ticket, à ta charge uniquement."
-                    else "Montant du ticket, partagé à parts égales entre les colocs.",
+                    stringResource(if (personal) R.string.checkout_personal else R.string.checkout_shared),
                     14, 500, colors.muted,
                 )
                 ColocTextField(
@@ -56,12 +56,12 @@ internal fun CheckoutDialog(
                 )
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Label("Pour moi", 15, 700)
-                        Label("Pas partagé, rangé à ton nom", 13, 500, colors.muted)
+                        Label(stringResource(R.string.fridge_for_me), 15, 700)
+                        Label(stringResource(R.string.checkout_for_me_desc), 13, 500, colors.muted)
                     }
                     ColocSwitch(personal, { personal = it })
                 }
-                Label("Ranger au frigo", 15, 700)
+                Label(stringResource(R.string.checkout_to_fridge), 15, 700)
                 articles.forEach { article ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Label(article.name, 15, 600, modifier = Modifier.weight(1f))
@@ -74,11 +74,11 @@ internal fun CheckoutDialog(
         },
         confirmButton = {
             TextButton(enabled = totalCents != null, onClick = { totalCents?.let { onConfirm(it, toFridge.toList(), personal) } }) {
-                Label("Valider", 14, 700, colors.accentText)
+                Label(stringResource(R.string.validate), 14, 700, colors.accentText)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Label("Annuler", 14, 700, colors.muted) }
+            TextButton(onClick = onDismiss) { Label(stringResource(R.string.cancel), 14, 700, colors.muted) }
         },
     )
 }

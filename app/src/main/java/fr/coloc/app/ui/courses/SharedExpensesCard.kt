@@ -19,8 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.AppText
 import fr.coloc.app.R
 import fr.coloc.app.data.repository.Debt
 import fr.coloc.app.data.repository.ExpensesData
@@ -45,12 +47,12 @@ internal fun memberAvatarColor(name: String): Color =
 
 @Composable
 internal fun SharedExpensesCard(expenses: ExpensesData, onBalance: () -> Unit, modifier: Modifier = Modifier) {
-    val month = monthLabel(expenses.month).substringBefore(' ').uppercase(Locale.FRENCH)
+    val month = monthLabel(expenses.month).substringBefore(' ').uppercase(AppText.locale)
     Panel(modifier.fillMaxWidth(), 32.dp) {
         Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Caption("DÉPENSES COMMUNES · $month")
+                    Caption(stringResource(R.string.expenses_shared_month, month))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Label(String.format(Locale.FRANCE, "%.2f", expenses.total), 40, 800, modifier = Modifier.alignByBaseline(),
                             line = 48, tracking = -0.8)
@@ -58,7 +60,7 @@ internal fun SharedExpensesCard(expenses: ExpensesData, onBalance: () -> Unit, m
                     }
                 }
                 Label(
-                    "${expenses.membersCount} colocs", 13, 700, colors.accentText,
+                    stringResource(R.string.colocs_count, expenses.membersCount), 13, 700, colors.accentText,
                     Modifier.background(colors.greenBg, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
@@ -66,8 +68,8 @@ internal fun SharedExpensesCard(expenses: ExpensesData, onBalance: () -> Unit, m
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row {
                     Spacer(Modifier.weight(1f))
-                    Caption("PAYÉ")
-                    Box(Modifier.width(92.dp), contentAlignment = Alignment.CenterEnd) { Caption("SOLDE") }
+                    Caption(stringResource(R.string.expenses_paid))
+                    Box(Modifier.width(92.dp), contentAlignment = Alignment.CenterEnd) { Caption(stringResource(R.string.expenses_balance)) }
                 }
                 expenses.members.forEach { MemberRow(it) }
             }
@@ -83,16 +85,16 @@ internal fun SharedExpensesCard(expenses: ExpensesData, onBalance: () -> Unit, m
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             ) {
                 Glyph(R.drawable.fig_euro, 20.dp, colors.text)
-                Label("Équilibrer les comptes", 15, 700)
+                Label(stringResource(R.string.expenses_settle_all), 15, 700)
             }
         }
     }
 }
 
 internal fun debtLabel(debt: Debt, myId: String?): String = when (myId) {
-    debt.toId -> "${debt.from} te doit ${debt.amount.euros()}"
-    debt.fromId -> "Tu dois ${debt.amount.euros()} à ${debt.to}"
-    else -> "${debt.from} doit ${debt.amount.euros()} à ${debt.to}"
+    debt.toId -> AppText.get(R.string.debt_owes_you, debt.from, debt.amount.euros())
+    debt.fromId -> AppText.get(R.string.debt_you_owe, debt.amount.euros(), debt.to)
+    else -> AppText.get(R.string.debt_owes, debt.from, debt.amount.euros(), debt.to)
 }
 
 @Composable
@@ -109,8 +111,8 @@ private fun PaidBar(members: List<MemberBalance>) {
 @Composable
 private fun MemberRow(member: MemberBalance) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Initials(initials(member.name), memberAvatarColor(member.name), 36.dp, 13)
-        Label(if (member.isMe) "Toi" else member.name, 16, 700, modifier = Modifier.weight(1f))
+        Initials(initials(member.name), memberAvatarColor(member.name), 36.dp, 13, member.photo)
+        Label(if (member.isMe) stringResource(R.string.you) else member.name, 16, 700, modifier = Modifier.weight(1f))
         Label(member.paid.euros(), 14, 600, colors.muted)
         Box(Modifier.width(92.dp), contentAlignment = Alignment.CenterEnd) {
             Label(member.balance.signedEuros(), 14, 800, if (member.balance >= 0) colors.accentText else colors.warning)

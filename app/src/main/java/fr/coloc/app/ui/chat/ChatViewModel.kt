@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.AP
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.coloc.app.AppText
 import fr.coloc.app.ColocApplication
+import fr.coloc.app.R
 import fr.coloc.app.data.remote.ApiException
 import fr.coloc.app.domain.usecase.ListenChatUseCase
 import fr.coloc.app.domain.usecase.LoadChatUseCase
@@ -57,7 +59,7 @@ internal class ChatViewModel(
                     local.update { it.copy(error = e.message) }
                     return@launch
                 } catch (e: IOException) {
-                    local.update { it.copy(error = e.message ?: "Connexion impossible.") }
+                    local.update { it.copy(error = e.message ?: AppText.get(R.string.error_connection)) }
                     return@launch
                 } finally {
                     local.update { it.copy(loading = false) }
@@ -65,7 +67,7 @@ internal class ChatViewModel(
             }
             if (readOnly) return@launch
             listenChat()
-            local.update { it.copy(error = "Tu ne fais plus partie de cette colocation.") }
+            local.update { it.copy(error = AppText.get(R.string.chat_left_coloc)) }
         }
     }
 

@@ -19,7 +19,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.R
 import fr.coloc.app.data.model.TaskItem
 import fr.coloc.app.data.model.TaskWeekStats
 import fr.coloc.app.ui.components.Label
@@ -35,7 +37,7 @@ internal fun TaskStatsCard(
     val myProgress = if (stats.myTotal == 0) 0f else (stats.myDone.toFloat() / stats.myTotal).coerceIn(0f, 1f)
     val allProgress = if (stats.allTotal == 0) 0f else (stats.allDone.toFloat() / stats.allTotal).coerceIn(0f, 1f)
     val mainPercent = if (showAllHighlight) stats.allPercent else stats.myPercent
-    val mainCaption = if (showAllHighlight) "coloc" else "à moi"
+    val mainCaption = stringResource(if (showAllHighlight) R.string.task_stats_coloc else R.string.task_stats_mine)
 
     Panel(Modifier.fillMaxWidth()) {
         Row(
@@ -108,11 +110,11 @@ internal fun TaskStatsCard(
             }
 
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatLine(colors.accent, "Mes tâches", "${stats.myDone} / ${stats.myTotal}")
-                StatLine(colors.second, "Toute la coloc", "${stats.allDone} / ${stats.allTotal}")
+                StatLine(colors.accent, stringResource(R.string.task_stats_my_tasks), "${stats.myDone} / ${stats.myTotal}")
+                StatLine(colors.second, stringResource(R.string.task_stats_all), "${stats.allDone} / ${stats.allTotal}")
                 val nextText = nextTask?.let {
-                    "Prochaine : ${it.title.lowercase()} · ${it.dueLabel.lowercase()}"
-                } ?: "Aucune tâche prévue"
+                    stringResource(R.string.task_next, it.title.lowercase(), it.dueLabel.lowercase())
+                } ?: stringResource(R.string.task_none_planned)
                 Label(nextText, 12, 700, colors.accentText, line = 16)
             }
         }

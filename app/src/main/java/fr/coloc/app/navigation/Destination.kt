@@ -1,5 +1,8 @@
 package fr.coloc.app.navigation
 
+import androidx.annotation.StringRes
+import fr.coloc.app.R
+
 object Destination {
     const val LOGIN = "login"
     const val REGISTER = "register"
@@ -16,9 +19,9 @@ object Destination {
     const val MAP = "map"
 }
 
-enum class HomeTab(val route: String, val label: String) {
-    HOME(Destination.HOME, "Accueil"),
-    FRIGO(Destination.FRIGO, "Frigo"),
-    COURSES(Destination.COURSE, "Courses"),
-    TASKS(Destination.TASKS, "Tâches")
+enum class HomeTab(val route: String, @StringRes val label: Int) {
+    HOME(Destination.HOME, R.string.tab_home),
+    FRIGO(Destination.FRIGO, R.string.tab_fridge),
+    COURSES(Destination.COURSE, R.string.tab_shopping),
+    TASKS(Destination.TASKS, R.string.tab_tasks)
 }

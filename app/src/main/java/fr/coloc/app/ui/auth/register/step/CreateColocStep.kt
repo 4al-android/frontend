@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -28,28 +29,28 @@ internal fun CreateColocStep(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
-        Label("Crée ta coloc", 34, 800, line = 42, tracking = -0.8)
+        Label(stringResource(R.string.register_create_title), 34, 800, line = 42, tracking = -0.8)
 
         Spacer(Modifier.height(28.dp))
-        Label("Nom de la coloc", 14, 700)
+        Label(stringResource(R.string.register_create_name), 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
             value = form.name,
             onValueChange = { onChange(form.copy(name = it)) },
             icon = R.drawable.fig_home,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            placeholder = "Ma super coloc",
+            placeholder = stringResource(R.string.register_create_name_placeholder),
         )
 
         Spacer(Modifier.height(18.dp))
-        Label("Adresse", 14, 700)
+        Label(stringResource(R.string.register_create_address), 14, 700)
         Spacer(Modifier.height(8.dp))
         ColocTextField(
             value = form.street,
             onValueChange = { onChange(form.copy(street = it)) },
             icon = R.drawable.fig_pin,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            placeholder = "12 rue Saint-Maur",
+            placeholder = stringResource(R.string.register_create_street_placeholder),
         )
 
         Spacer(Modifier.height(12.dp))
@@ -68,16 +69,16 @@ internal fun CreateColocStep(
                 icon = null,
                 modifier = Modifier.weight(0.58f),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                placeholder = "Paris",
+                placeholder = stringResource(R.string.register_create_city_placeholder),
             )
         }
 
         Spacer(Modifier.height(18.dp))
-        OptionCard(R.drawable.fig_members, "Nombre de colocs") {
+        OptionCard(R.drawable.fig_members, stringResource(R.string.register_create_members)) {
             MembersStepper(form.members) { onChange(form.copy(members = it)) }
         }
         Spacer(Modifier.height(12.dp))
-        OptionCard(R.drawable.fig_map, "Visible sur la carte", "Seul le quartier est affiché") {
+        OptionCard(R.drawable.fig_map, stringResource(R.string.register_create_visible), stringResource(R.string.register_create_visible_desc)) {
             ColocSwitch(form.visibleOnMap, { onChange(form.copy(visibleOnMap = it)) })
         }
     }

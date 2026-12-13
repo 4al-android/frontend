@@ -7,6 +7,7 @@ import androidx.glance.LocalSize
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.background
 import androidx.glance.layout.*
+import fr.coloc.app.AppText
 import fr.coloc.app.R
 import fr.coloc.app.data.model.WidgetContent
 
@@ -14,7 +15,7 @@ import fr.coloc.app.data.model.WidgetContent
 internal fun FridgeItems(data: WidgetContent, compact: Boolean) {
     val wide = LocalSize.current.width >= 275.dp
     data.rows.take(if (compact) 2 else 3).forEach { item ->
-        val color = if (item.badge == "Demain" || (item.badge.substringBefore(" ").toIntOrNull() ?: 3) <= 2) orange else green
+        val color = if (item.badge == AppText.get(R.string.tomorrow) || (item.badge.substringBefore(" ").toIntOrNull() ?: 3) <= 2) orange else green
         Row(GlanceModifier.fillMaxWidth().padding(vertical = if (compact) 2.dp else 5.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Box(GlanceModifier.size(if (compact) 21.dp else 28.dp).background(color).cornerRadius(9.dp),

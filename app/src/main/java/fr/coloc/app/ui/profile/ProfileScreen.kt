@@ -1,5 +1,6 @@
 package fr.coloc.app.ui.profile
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -7,7 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
@@ -16,10 +19,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.coloc.app.R
+import fr.coloc.app.data.model.AppLanguage
+import fr.coloc.app.data.model.ThemeMode
+import fr.coloc.app.data.model.UserProfile
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
 import fr.coloc.app.ui.components.Label
@@ -37,7 +44,7 @@ internal fun ProfileScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.loggedOut) { if (state.loggedOut) onLoggedOut() }
-    ProfileContent(state, onBack, viewModel::onLogout, modifier, onWidgets)
+    ProfileContent(state, onBack, viewModel::onLogout, viewModel::onAvatarPicked, viewModel::onTheme, viewModel::onLanguage, onWidgets, modifier)
 }
 
 @Composable
@@ -45,18 +52,21 @@ private fun ProfileContent(
     state: ProfileUiState,
     onBack: () -> Unit,
     onLogout: () -> Unit,
+    onAvatarPicked: (String) -> Unit,
+    onTheme: (ThemeMode) -> Unit,
+    onLanguage: (AppLanguage) -> Unit,
+    onWidgets: () -> Unit,
     modifier: Modifier = Modifier,
-    onWidgets: () -> Unit = {},
 ) {
-    Column(modifier) {
+    val readOnly = LocalOfflineReadOnly.current
+    Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
-            Label("Profil", 24, 800, modifier = Modifier.padding(start = 14.dp))
+            RoundIcon(R.drawable.fig_arrow_back, stringResource(R.string.back), onBack)
+            Label(stringResource(R.string.profile_title), 24, 800, modifier = Modifier.padding(start = 14.dp))
         }
-        if (!LocalOfflineReadOnly.current) {
-            Button(onClick = onWidgets) { Label("Widgets", 16, 700) }
-        }
-        Spacer(Modifier.weight(1f))
+        ProfileIdentity(state, onAvatarPicked, editable = !readOnly)
+        ProfileSettings(state.theme, onTheme, state.language, onLanguage, onWidgets)
+        Spacer(Modifier.height(8.dp))
         Button(
             onClick = onLogout,
             enabled = !state.loggingOut,
@@ -68,18 +78,26 @@ private fun ProfileContent(
                 disabledContainerColor = colors.warning.copy(alpha = 0.6f),
                 disabledContentColor = Color.White,
             ),
-        ) { Label(if (state.loggingOut) "Déconnexion…" else "Se déconnecter", 17, 700, Color.White) }
+        ) { Label(stringResource(if (state.loggingOut) R.string.profile_logging_out else R.string.profile_logout), 17, 700, Color.White) }
     }
 }
+
+private val demoProfile = ProfileUiState(UserProfile("Rémy", "Thibaut", "remy@coloc.fr"))
 
 @PagePreviews
 @Composable
 private fun ProfilePreview() = PreviewPage {
-    ProfileContent(ProfileUiState(), {}, {}, Modifier.fillMaxSize())
+    ProfileContent(demoProfile, {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
+}
+
+@PagePreviews
+@Composable
+private fun ProfileUploadingPreview() = PreviewPage {
+    ProfileContent(demoProfile.copy(uploadingAvatar = true), {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }
 
 @PagePreviews
 @Composable
 private fun ProfileLoggingOutPreview() = PreviewPage {
-    ProfileContent(ProfileUiState(loggingOut = true), {}, {}, Modifier.fillMaxSize())
+    ProfileContent(demoProfile.copy(loggingOut = true), {}, {}, {}, {}, {}, {}, Modifier.fillMaxSize())
 }

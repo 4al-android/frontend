@@ -23,6 +23,7 @@ import fr.coloc.app.data.remote.dto.UserRefDto
 internal class FakeChatMe(var colocation: ActiveColocationDto? = ActiveColocationDto("c1", "Coloc Voltaire")) : MeApi {
     override suspend fun getMe() = MeDto(colocation, UserRefDto("u1", "Rémy"))
     override suspend fun updateSettings(body: SettingsInput) = Unit
+    override suspend fun uploadAvatar(file: okhttp3.MultipartBody.Part) = throw UnsupportedOperationException()
 }
 
 internal class FakeChatColocations : ColocationApi {

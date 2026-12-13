@@ -1,12 +1,14 @@
 package fr.coloc.app.testing
 
 import fr.coloc.app.data.local.TokenStore
+import fr.coloc.app.data.model.PickedFile
 import fr.coloc.app.data.remote.api.AuthApi
 import fr.coloc.app.data.remote.api.ColocationApi
 import fr.coloc.app.data.remote.api.FridgeApi
 import fr.coloc.app.data.remote.api.HomeApi
 import fr.coloc.app.data.remote.api.MeApi
 import fr.coloc.app.data.remote.dto.AdjustInputDto
+import fr.coloc.app.data.remote.dto.AvatarUrlDto
 import fr.coloc.app.data.remote.dto.AuthSession
 import fr.coloc.app.data.remote.dto.BadgesDto
 import fr.coloc.app.data.remote.dto.ColocationDetailDto
@@ -40,6 +42,7 @@ import fr.coloc.app.data.remote.dto.ThanksCountDto
 import fr.coloc.app.data.remote.dto.TokenPair
 import fr.coloc.app.data.remote.dto.UserDto
 import fr.coloc.app.data.repository.AuthRepository
+import okhttp3.MultipartBody
 import fr.coloc.app.data.repository.ColocRepository
 import fr.coloc.app.data.repository.ColocationRepository
 import fr.coloc.app.data.repository.FridgeRepository
@@ -83,7 +86,16 @@ internal class FakeAuthApi : AuthApi {
 }
 
 internal class FakeMeApi : MeApi {
-    override suspend fun getMe() = MeDto()
+    var meDto = MeDto()
+    override suspend fun getMe() = meDto
+
+    val avatars = mutableListOf<MultipartBody.Part>()
+    var avatarFailure: Exception? = null
+    override suspend fun uploadAvatar(file: MultipartBody.Part): AvatarUrlDto {
+        avatarFailure?.let { throw it }
+        avatars += file
+        return AvatarUrlDto("https://cdn.coloc.fr/avatar.jpg")
+    }
 
     val settings = mutableListOf<SettingsInput>()
     override suspend fun updateSettings(body: SettingsInput) {
@@ -219,7 +231,8 @@ internal class FakeBackend {
     val home = FakeHomeApi()
     val tokens = TokenStore()
     var pushId: String? = "push-1"
-    val authRepository = AuthRepository(auth, me, tokens, "Pixel") { pushId }
+    var pickedFile: PickedFile? = PickedFile(byteArrayOf(1, 2, 3), "image/png")
+    val authRepository = AuthRepository(auth, me, tokens, "Pixel", { pushId }, { pickedFile })
     val colocationRepository = ColocationRepository(colocations)
     val fridgeRepository = FridgeRepository(fridge, me, tokens)
     val colocRepository = ColocRepository(home, me, colocations, tokens)

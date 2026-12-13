@@ -1,12 +1,12 @@
 package fr.coloc.app.ui.home
 
+import fr.coloc.app.AppText
 import fr.coloc.app.data.model.Activity
 import fr.coloc.app.data.model.Contribution
 import fr.coloc.app.data.model.Owner
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.IsoFields
-import java.util.Locale
 
 internal data class HomeUiState(
     val userName: String,
@@ -20,6 +20,7 @@ internal data class HomeUiState(
     val tasksTotal: Int,
     val activity: Activity?,
     val feed: List<Activity> = listOfNotNull(activity),
+    val userPhoto: String? = null,
 ) {
     val progress get() = if (tasksTotal <= 0) 0f else (tasksDone.toFloat() / tasksTotal).coerceIn(0f, 1f)
 }
@@ -34,10 +35,12 @@ internal fun homeUiState(
     tasksSummary: Pair<Int, Int>? = null,
     unreadMessages: Int = 0,
     unreadNotifications: Int = 0,
+    userPhoto: String? = null,
 ) = HomeUiState(
+    userPhoto = userPhoto,
     userName = userName,
     userInitials = userInitials,
-    dateLabel = today.format(DateTimeFormatter.ofPattern("EEE d MMMM", Locale.FRENCH)).uppercase(Locale.FRENCH),
+    dateLabel = today.format(DateTimeFormatter.ofPattern("EEE d MMMM", AppText.locale)).uppercase(AppText.locale),
     weekNumber = weekDate.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR),
     unreadMessages = unreadMessages,
     unreadNotifications = unreadNotifications,

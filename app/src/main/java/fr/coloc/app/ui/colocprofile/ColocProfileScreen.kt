@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,14 +61,14 @@ private fun ColocProfileContent(
     val data = state.data
     Column(modifier, verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
-            Label("Ma coloc", 20, 800, modifier = Modifier.padding(start = 14.dp))
+            RoundIcon(R.drawable.fig_arrow_back, stringResource(R.string.back), onBack)
+            Label(stringResource(R.string.home_my_coloc), 20, 800, modifier = Modifier.padding(start = 14.dp))
         }
         when {
-            state.loading && data == null -> LoadingIndicator("Chargement de la coloc…", Modifier.fillMaxSize())
+            state.loading && data == null -> LoadingIndicator(stringResource(R.string.coloc_loading), Modifier.fillMaxSize())
             data == null -> {
-                Label(state.error ?: "Une erreur est survenue.", 15, 600, colors.warning)
-                Label("Réessayer", 15, 700, colors.accentText, Modifier.clickable(role = Role.Button, onClick = onRetry))
+                Label(state.error ?: stringResource(R.string.error_generic), 15, 600, colors.warning)
+                Label(stringResource(R.string.retry), 15, 700, colors.accentText, Modifier.clickable(role = Role.Button, onClick = onRetry))
             }
             else -> Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -96,7 +97,7 @@ private fun ColocHeaderCard(data: ColocProfileData) {
             Label(data.address, 14, 600, colors.muted)
         }
         Label(
-            if (data.isPublic) "Coloc publique" else "Coloc privée",
+            stringResource(if (data.isPublic) R.string.coloc_public else R.string.coloc_private),
             12,
             700,
             colors.accentText,
@@ -109,9 +110,9 @@ private fun ColocHeaderCard(data: ColocProfileData) {
 private fun StatsRow(data: ColocProfileData) {
     Panel(Modifier.fillMaxWidth(), radius = 24.dp) {
         Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Stat("MEMBRES", data.membersCount.toString())
-            Stat("TÂCHES / SEM.", data.tasksPerWeek.toString())
-            Stat("DÉPENSES", "${data.expensesMonthEuros} €")
+            Stat(stringResource(R.string.coloc_stat_members), data.membersCount.toString())
+            Stat(stringResource(R.string.coloc_stat_tasks), data.tasksPerWeek.toString())
+            Stat(stringResource(R.string.coloc_stat_expenses), "${data.expensesMonthEuros} €")
         }
     }
 }
@@ -120,9 +121,9 @@ private fun StatsRow(data: ColocProfileData) {
 private fun InviteCodeCard(code: String) {
     Panel(Modifier.fillMaxWidth(), radius = 24.dp) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Caption("CODE D'INVITATION")
+            Caption(stringResource(R.string.coloc_invite_code))
             Label(code, 26, 800, colors.accentText, tracking = 1.5)
-            Label("Partage ce code pour inviter tes colocs.", 13, 600, colors.muted)
+            Label(stringResource(R.string.coloc_invite_desc), 13, 600, colors.muted)
         }
     }
 }
@@ -130,7 +131,7 @@ private fun InviteCodeCard(code: String) {
 @Composable
 private fun MembersSection(members: List<ColocMember>) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Label("Membres", 21, 800, line = 29, tracking = -0.42)
+        Label(stringResource(R.string.coloc_members), 21, 800, line = 29, tracking = -0.42)
         Panel(Modifier.fillMaxWidth(), radius = 24.dp) {
             members.forEachIndexed { index, member ->
                 if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(colors.border))
@@ -148,13 +149,14 @@ private fun MemberRow(member: ColocMember) {
             if (member.isMe) colors.accent else colors.second,
             36.dp,
             12,
+            member.photo,
         )
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Label(if (member.isMe) "${member.name} (toi)" else member.name, 15, 700)
+            Label(if (member.isMe) stringResource(R.string.coloc_member_me, member.name) else member.name, 15, 700)
             if (member.room.isNotBlank()) Label(member.room, 12, 600, colors.muted)
         }
         Label(
-            if (member.isHome) "À la maison" else "Absent",
+            stringResource(if (member.isHome) R.string.at_home else R.string.away),
             12,
             700,
             if (member.isHome) colors.accentText else colors.muted,

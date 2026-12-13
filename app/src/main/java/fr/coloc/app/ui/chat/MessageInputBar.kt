@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,7 +62,7 @@ internal fun MessageInputBar(
                         .background(colors.card, RoundedCornerShape(28.dp)).padding(horizontal = 20.dp, vertical = 14.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    if (value.isEmpty()) Label("Message…", 16, 500, colors.muted)
+                    if (value.isEmpty()) Label(stringResource(R.string.chat_placeholder), 16, 500, colors.muted)
                     field()
                 }
             },
@@ -70,9 +71,9 @@ internal fun MessageInputBar(
         val icon by animateColorAsState(if (canSend) Color.White else colors.muted, label = "sendIcon")
         Box(
             Modifier.size(56.dp).clip(CircleShape).background(background)
-                .clickable(enabled = canSend, role = Role.Button, onClickLabel = "Envoyer", onClick = onSend),
+                .clickable(enabled = canSend, role = Role.Button, onClickLabel = stringResource(R.string.chat_send), onClick = onSend),
             contentAlignment = Alignment.Center,
-        ) { Glyph(R.drawable.fig_send, 22.dp, icon, "Envoyer") }
+        ) { Glyph(R.drawable.fig_send, 22.dp, icon, stringResource(R.string.chat_send)) }
     }
 }
 

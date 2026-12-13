@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -79,7 +80,7 @@ private fun ColumnScope.TasksContent(
     val readOnly = LocalOfflineReadOnly.current
     LaunchedEffect(readOnly) { if (readOnly) showCreateDialog = false }
 
-    Heading("Tâches", formatWeekEyebrow(state.week)) {
+    Heading(stringResource(R.string.tasks_title), formatWeekEyebrow(state.week)) {
         if (!readOnly) {
             Box(
                 Modifier.size(48.dp)
@@ -90,7 +91,7 @@ private fun ColumnScope.TasksContent(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Glyph(R.drawable.fig_add, 22.dp, Color.White, "Ajouter une tâche")
+                Glyph(R.drawable.fig_add, 22.dp, Color.White, stringResource(R.string.tasks_add))
             }
         }
     }
@@ -114,7 +115,7 @@ private fun ColumnScope.TasksContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Label(
-                    tab.label,
+                    stringResource(tab.label),
                     13,
                     if (active) 700 else 600,
                     if (active) Color.White else colors.muted,
@@ -124,7 +125,7 @@ private fun ColumnScope.TasksContent(
     }
 
     if (state.busy && !state.loaded) {
-        Label("Chargement des tâches…", 14, 600, colors.muted)
+        Label(stringResource(R.string.tasks_loading), 14, 600, colors.muted)
     }
 
     state.error?.let { error ->
@@ -132,7 +133,7 @@ private fun ColumnScope.TasksContent(
             Column(Modifier.padding(16.dp)) {
                 Label(error, 14, 600)
                 TextButton(enabled = !state.busy, onClick = if (state.sessionExpired) onLogin else onRefresh) {
-                    Text(if (state.sessionExpired) "Se reconnecter" else "Réessayer")
+                    Text(stringResource(if (state.sessionExpired) R.string.reconnect else R.string.retry))
                 }
             }
         }
@@ -141,9 +142,9 @@ private fun ColumnScope.TasksContent(
     if (!state.loaded) return
 
     if (state.tab == TaskTab.HISTORY) {
-        Section("Historique", if (state.busy) "Sync…" else "Actualiser", onClick = if (state.busy) null else onRefresh)
+        Section(stringResource(R.string.tasks_history), stringResource(if (state.busy) R.string.tasks_syncing else R.string.tasks_refresh), onClick = if (state.busy) null else onRefresh)
         if (state.history.isEmpty()) {
-            EmptyTasksPanel("Aucune tâche terminée dans l'historique.")
+            EmptyTasksPanel(stringResource(R.string.tasks_history_empty))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 state.history.forEachIndexed { index, task ->
@@ -159,7 +160,7 @@ private fun ColumnScope.TasksContent(
             if (state.historyNextCursor != null) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     TextButton(enabled = !state.busy, onClick = onLoadMoreHistory) {
-                        Text("Charger plus")
+                        Text(stringResource(R.string.load_more))
                     }
                 }
             }
@@ -173,11 +174,11 @@ private fun ColumnScope.TasksContent(
         TaskStreakBanner(state.streakWeeks)
 
         val todo = state.sortedTodo
-        val sortAction = if (state.sort == TaskSort.DUE_DATE) "Trier" else "Trier · ${state.sort.label}"
-        Section("À faire · ${todo.size}", sortAction, onClick = onCycleSort)
+        val sortAction = if (state.sort == TaskSort.DUE_DATE) stringResource(R.string.sort) else stringResource(R.string.sort_with, stringResource(state.sort.label))
+        Section(stringResource(R.string.tasks_todo, todo.size), sortAction, onClick = onCycleSort)
 
         if (todo.isEmpty()) {
-            EmptyTasksPanel("Toutes les tâches de la semaine sont faites !")
+            EmptyTasksPanel(stringResource(R.string.tasks_all_done))
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 todo.forEachIndexed { index, task ->
@@ -193,7 +194,7 @@ private fun ColumnScope.TasksContent(
         }
 
         if (state.done.isNotEmpty()) {
-            Section("Terminées · ${state.done.size}", "")
+            Section(stringResource(R.string.tasks_done, state.done.size), "")
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 state.done.forEachIndexed { index, task ->
                     TaskItemCard(

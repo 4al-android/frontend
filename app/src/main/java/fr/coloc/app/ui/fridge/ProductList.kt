@@ -8,6 +8,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.data.model.Product
@@ -57,7 +58,7 @@ internal fun ProductList(products: List<Product>, accessory: @Composable (Produc
                             } else {
                                 Initials(initials(owner), colors.third, 16.dp, 7)
                             }
-                            Label(if (product.mine) "À moi" else owner ?: "Commun", 12, 600, colors.muted)
+                            Label(if (product.mine) stringResource(R.string.fridge_mine) else owner ?: stringResource(R.string.fridge_shared), 12, 600, colors.muted)
                         }
                     }
                     accessory(product)
@@ -79,6 +80,6 @@ internal fun ExpiryBadge(product: Product) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Glyph(R.drawable.fig_clock, 12.dp, tint)
-        Label(if (days == 1) "Demain" else "$days j", 11, 700, tint, line = 15)
+        Label(if (days == 1) stringResource(R.string.tomorrow) else stringResource(R.string.days_short, days), 11, 700, tint, line = 15)
     }
 }

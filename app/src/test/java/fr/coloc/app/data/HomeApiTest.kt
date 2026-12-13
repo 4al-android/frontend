@@ -1,6 +1,7 @@
 package fr.coloc.app.data
 
 import com.sun.net.httpserver.HttpServer
+import fr.coloc.app.BuildConfig
 import fr.coloc.app.data.local.TokenStore
 import fr.coloc.app.data.local.Tokens
 import fr.coloc.app.data.model.Owner
@@ -116,6 +117,48 @@ class HomeApiTest {
         assertTrue(reactCall.path.endsWith("/reactions"))
         assertTrue(repository.activity.value.thanked)
         assertEquals(3, repository.activity.value.thanks)
+    }
+
+    @Test
+    fun `les photos des colocs remontent jusqu'à l'accueil, la mienne par défaut quand je suis cité`() = runBlocking {
+        login()
+        reply("""{"colocation":{"id":"c1"},"user":{"id":"u-lea","first_name":"Léa","avatar_url":"/media/lea.jpg"}}""")
+        reply("""
+            {
+                "greeting": {"first_name": "Léa", "date": "2026-11-19"},
+                "badges": {},
+                "tasks_week": {
+                    "done": 1, "total": 2,
+                    "by_member": [
+                        {"user_id": "u-lea", "done": 1, "total": 1},
+                        {"user_id": "u-remy", "done": 0, "total": 1},
+                        {"user_id": "u-erwan", "done": 0, "total": 0, "avatar_url": "https://cdn.coloc.fr/erwan.jpg"}
+                    ]
+                },
+                "feed": [{
+                    "id": "ev-1", "type": "task_completed",
+                    "actor": {"id": "u-lea", "first_name": "Léa"},
+                    "created_at": "2026-11-19T10:00:00Z",
+                    "thanks_users": ["Rémy", "Racim"]
+                }]
+            }
+        """.trimIndent())
+        reply("""[
+            {"user_id": "u-lea", "first_name": "Léa"},
+            {"user_id": "u-remy", "first_name": "Rémy", "avatar_url": "https://cdn.coloc.fr/remy.jpg"},
+            {"user_id": "u-erwan", "first_name": "Erwan"}
+        ]""")
+
+        assertTrue(repository.load())
+        val mine = BuildConfig.API_BASE_URL + "media/lea.jpg"
+        assertEquals(mine, repository.userPhoto.value)
+        assertEquals(
+            listOf(mine, "https://cdn.coloc.fr/remy.jpg", "https://cdn.coloc.fr/erwan.jpg"),
+            repository.contributions.value.map { it.photo },
+        )
+        val activity = repository.feed.value.single()
+        assertEquals(mine, activity.authorPhoto)
+        assertEquals(listOf("https://cdn.coloc.fr/remy.jpg", null), activity.thankedByPhotos)
     }
 
     private fun login() {

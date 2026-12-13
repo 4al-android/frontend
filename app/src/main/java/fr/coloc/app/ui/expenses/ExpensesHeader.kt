@@ -11,20 +11,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import fr.coloc.app.AppText
 import fr.coloc.app.R
 import fr.coloc.app.data.repository.ExpensesData
 import fr.coloc.app.ui.components.Caption
 import fr.coloc.app.ui.components.Label
 import fr.coloc.app.ui.components.RoundIcon
 import fr.coloc.app.ui.theme.colors
-import java.util.Locale
 
 @Composable
 internal fun ExpensesHeader(data: ExpensesData?, onBack: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(R.drawable.fig_arrow_back, "Retour", onBack)
+            RoundIcon(R.drawable.fig_arrow_back, stringResource(R.string.back), onBack)
             Box(Modifier.weight(1f))
             if (data != null && data.month.isNotBlank()) {
                 Row(
@@ -35,10 +36,10 @@ internal fun ExpensesHeader(data: ExpensesData?, onBack: () -> Unit) {
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (data != null) {
-                val parts = listOfNotNull(data.colocName.takeIf { it.isNotBlank() }, "${data.membersCount} colocs")
-                Caption(parts.joinToString(" · ").uppercase(Locale.FRANCE))
+                val parts = listOfNotNull(data.colocName.takeIf { it.isNotBlank() }, stringResource(R.string.colocs_count, data.membersCount))
+                Caption(parts.joinToString(" · ").uppercase(AppText.locale))
             }
-            Label("Dépenses", 30, 800, line = 41, tracking = -0.6)
+            Label(stringResource(R.string.home_expenses), 30, 800, line = 41, tracking = -0.6)
         }
     }
 }

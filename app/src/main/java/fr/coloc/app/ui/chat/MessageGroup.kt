@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.ui.ComponentPreviews
@@ -29,6 +30,7 @@ internal fun MessageGroup(
     senderName: String? = null,
     initials: String? = null,
     read: Boolean = false,
+    photo: String? = null,
     bubbles: @Composable ColumnScope.() -> Unit,
 ) {
     val align = if (mine) Alignment.End else Alignment.Start
@@ -37,7 +39,7 @@ internal fun MessageGroup(
         if (!mine && senderName != null) Label(senderName, 13, 700, colors.accentText, indent)
         Row(verticalAlignment = Alignment.Bottom) {
             if (!mine) {
-                Initials(initials.orEmpty(), colors.third, 40.dp, 14)
+                Initials(initials.orEmpty(), colors.third, 40.dp, 14, photo)
                 Column(Modifier.padding(start = AvatarSpace - 40.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = bubbles)
             } else {
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp), content = bubbles)
@@ -45,7 +47,7 @@ internal fun MessageGroup(
         }
         Row(indent, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Label(time, 12, 700, colors.muted, tracking = 0.4)
-            if (mine && read) Glyph(R.drawable.fig_check, 16.dp, colors.accentText, "Lu")
+            if (mine && read) Glyph(R.drawable.fig_check, 16.dp, colors.accentText, stringResource(R.string.chat_read))
         }
     }
 }
