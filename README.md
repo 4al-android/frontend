@@ -34,18 +34,18 @@ L'application s'appuie sur une API REST hébergée :
 
 ### Écrans
 
-| Écran | Ce qu'on peut y faire |
-| --- | --- |
-| **Accueil** | Date et numéro de semaine, avancement des tâches de la coloc, part de chaque membre, fil d'activité (avec remerciements), accès rapide à la carte, à « Ma coloc » et aux dépenses. Pastilles de messages et de notifications non lus. |
-| **Frigo** | Inventaire partagé : recherche, filtres (tout, commun, à moi), tri, ajout d'un produit, modification des quantités, produits bientôt périmés et stock bas. |
-| **Courses** | Liste partagée : ajout manuel ou par **scan de code-barres** (pas très au point), cocher les articles, tri, passage en caisse qui transfère les achats vers le frigo. |
-| **Tâches** | Tâches de la semaine (toutes ou les miennes) et historique paginé. Création avec attribution, validation, annulation, suppression, série de semaines et statistiques. |
-| **Dépenses** | Solde de chaque membre, remboursements suggérés, règlement d'une dette. |
-| **Messagerie** | Chat de la colocation en **temps réel** (WebSocket) : messages, modifications, suppressions, vu des messages, indicateur de saisie. |
-| **Carte** | Colocations proches sur une carte Mapbox, recherche de quartier ou de ville, position de l'utilisateur, fiche détaillée d'une colocation. |
-| **Notifications** | Historique des notifications push, catégories, « tout marquer comme lu ». Un clic ouvre l'écran concerné. |
-| **Ma coloc** | Nom, adresse, code d'invitation, statistiques et membres (chambre, présence, photo). |
-| **Profil** | Photo de profil, choix du thème (clair, sombre ou système) et de la langue (français ou anglais), widgets, déconnexion. |
+| Écran             | Ce qu'on peut y faire                                                                                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Accueil**       | Date et numéro de semaine, avancement des tâches de la coloc, part de chaque membre, fil d'activité (avec remerciements), accès rapide à la carte, à « Ma coloc » et aux dépenses. Pastilles de messages et de notifications non lus. |
+| **Frigo**         | Inventaire partagé : recherche, filtres (tout, commun, à moi), tri, ajout d'un produit, modification des quantités, produits bientôt périmés et stock bas.                                                                            |
+| **Courses**       | Liste partagée : ajout manuel ou par **scan de code-barres** (pas très au point), cocher les articles, tri, passage en caisse qui transfère les achats vers le frigo.                                                                 |
+| **Tâches**        | Tâches de la semaine (toutes ou les miennes) et historique paginé. Création avec attribution, validation, annulation, suppression, série de semaines et statistiques.                                                                 |
+| **Dépenses**      | Solde de chaque membre, remboursements suggérés, règlement d'une dette.                                                                                                                                                               |
+| **Messagerie**    | Chat de la colocation en **temps réel** (WebSocket) : messages, modifications, suppressions, vu des messages, indicateur de saisie.                                                                                                   |
+| **Carte**         | Colocations proches sur une carte Mapbox, recherche de quartier ou de ville, position de l'utilisateur, fiche détaillée d'une colocation.                                                                                             |
+| **Notifications** | Historique des notifications push, catégories, « tout marquer comme lu ». Un clic ouvre l'écran concerné.                                                                                                                             |
+| **Ma coloc**      | Nom, adresse, code d'invitation, statistiques et membres (chambre, présence, photo).                                                                                                                                                  |
+| **Profil**        | Photo de profil, choix du thème (clair, sombre ou système) et de la langue (français ou anglais), widgets, déconnexion.                                                                                                               |
 
 ### Widgets d'écran d'accueil
 
@@ -70,12 +70,12 @@ lecture seule » s'affiche alors et les actions d'écriture sont masquées.
 
 ### Prérequis
 
-| Outil | Version |
-| --- | --- |
-| Android Studio | version récente compatible AGP 9.5 |
-| JDK | 17 ou plus (celui fourni avec Android Studio convient) |
-| Gradle | 9.8, téléchargé automatiquement par le wrapper |
-| Android | appareil ou émulateur en Android 8.0 (API 26) ou plus, cible API 37 |
+| Outil          | Version                                                             |
+| -------------- | ------------------------------------------------------------------- |
+| Android Studio | version récente compatible AGP 9.5                                  |
+| JDK            | 17 ou plus (celui fourni avec Android Studio convient)              |
+| Gradle         | 9.8, téléchargé automatiquement par le wrapper                      |
+| Android        | appareil ou émulateur en Android 8.0 (API 26) ou plus, cible API 37 |
 
 ### Récupérer le projet
 
@@ -191,26 +191,26 @@ View (Compose) ──observe──► ViewModel ──► UseCase ──► Repo
 
 ## Choix techniques
 
-| Sujet | Choix | Pourquoi |
-| --- | --- | --- |
-| Langage et UI | Kotlin, Jetpack Compose, Material 3 | Approche déclarative recommandée par Google, previews, pas de XML d'interface. |
-| Injection | Manuelle dans `ColocApplication`, transmise aux ViewModels par leur `Factory` | Un seul module : Hilt aurait ajouté de la configuration et du temps de build sans réel gain. |
-| Navigation | Navigation Compose | Routes déclarées dans `Destination`, ouverture directe d'un écran depuis une notification. |
-| Réseau | Retrofit, OkHttp, kotlinx.serialization | Standard Android. kotlinx.serialization évite la réflexion et gère le `snake_case` par une stratégie de nommage. |
-| Erreurs réseau | `apiCall { … }` retourne un `Result` | Les erreurs réseau, HTTP et de format sont converties en un seul type d'exception, simple à afficher. |
-| Authentification | Intercepteur et `Authenticator` OkHttp | Le jeton est ajouté à chaque requête et renouvelé automatiquement après une réponse 401. |
-| Base locale | Room, une table par domaine | `colocations`, `members`, `fridge_items`, `shopping_items`, `tasks`, `messages`, `message_reads`, `notifications`. Clés étrangères en cascade vers la colocation active : changer de coloc efface ses données. Les tables stockent les valeurs brutes de l'API et les libellés sont calculés à l'affichage, ce qui permet de changer de langue. |
-| Hors connexion | Synchronisation au retour du réseau et repli sur Room | Tous les écrans sont lisibles même s'ils n'ont jamais été ouverts. Un intercepteur refuse les écritures sans contacter le serveur. Un `CompositionLocal` masque les boutons d'action. |
-| Temps réel | WebSocket OkHttp, en réception seule | Toutes les écritures passent par REST, plus simple à rejouer et à tester. Les messages reçus sont enregistrés dans Room, l'indicateur de saisie reste en mémoire. |
-| Images | Coil 3 | Chargement asynchrone et cache des photos de profil. |
-| Carte | Mapbox Maps Compose | Carte vectorielle personnalisable et intégration Compose native. |
-| Code-barres | ML Kit Code Scanner (Play Services) | Interface de scan fournie par Google, sans permission caméra à demander. |
-| Notifications push | OneSignal | Envoi depuis le backend sans gérer Firebase directement. |
-| Widgets | Glance | Widgets écrits en Compose et rafraîchis par un service. |
-| Thème | `ColocTheme` (clair, sombre, système) | Palette Coloc et `MaterialTheme.colorScheme`, sans couleur en dur dans les écrans. Les previews `@PagePreviews` affichent chaque écran dans les deux thèmes. |
-| Langues | Ressources `values` (FR) et `values-en` (EN), choix dans l'appli | `generateLocaleConfig` active aussi le choix de langue par appli d'Android 13. |
-| Performances Compose | UiState immuables, `List` non mutées, références `viewModel::onXxx` | Moins de recompositions inutiles. Les calculs coûteux sont faits dans le ViewModel. |
-| Tests | JUnit, Mockito, MockWebServer, Robolectric, JaCoCo | Tests rapides sur la JVM, y compris Room et le rendu Compose, sans émulateur. |
+| Sujet                | Choix                                                                         | Pourquoi                                                                                                                                                                                                                                                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Langage et UI        | Kotlin, Jetpack Compose, Material 3                                           | Approche déclarative recommandée par Google, previews, pas de XML d'interface.                                                                                                                                                                                                                                                                  |
+| Injection            | Manuelle dans `ColocApplication`, transmise aux ViewModels par leur `Factory` | Un seul module : Hilt aurait ajouté de la configuration et du temps de build sans réel gain.                                                                                                                                                                                                                                                    |
+| Navigation           | Navigation Compose                                                            | Routes déclarées dans `Destination`, ouverture directe d'un écran depuis une notification.                                                                                                                                                                                                                                                      |
+| Réseau               | Retrofit, OkHttp, kotlinx.serialization                                       | Standard Android. kotlinx.serialization évite la réflexion et gère le `snake_case` par une stratégie de nommage.                                                                                                                                                                                                                                |
+| Erreurs réseau       | `apiCall { … }` retourne un `Result`                                          | Les erreurs réseau, HTTP et de format sont converties en un seul type d'exception, simple à afficher.                                                                                                                                                                                                                                           |
+| Authentification     | Intercepteur et `Authenticator` OkHttp                                        | Le jeton est ajouté à chaque requête et renouvelé automatiquement après une réponse 401.                                                                                                                                                                                                                                                        |
+| Base locale          | Room, une table par domaine                                                   | `colocations`, `members`, `fridge_items`, `shopping_items`, `tasks`, `messages`, `message_reads`, `notifications`. Clés étrangères en cascade vers la colocation active : changer de coloc efface ses données. Les tables stockent les valeurs brutes de l'API et les libellés sont calculés à l'affichage, ce qui permet de changer de langue. |
+| Hors connexion       | Synchronisation au retour du réseau et repli sur Room                         | Tous les écrans sont lisibles même s'ils n'ont jamais été ouverts. Un intercepteur refuse les écritures sans contacter le serveur. Un `CompositionLocal` masque les boutons d'action.                                                                                                                                                           |
+| Temps réel           | WebSocket OkHttp, en réception seule                                          | Toutes les écritures passent par REST, plus simple à rejouer et à tester. Les messages reçus sont enregistrés dans Room, l'indicateur de saisie reste en mémoire.                                                                                                                                                                               |
+| Images               | Coil 3                                                                        | Chargement asynchrone et cache des photos de profil.                                                                                                                                                                                                                                                                                            |
+| Carte                | Mapbox Maps Compose                                                           | Carte vectorielle personnalisable et intégration Compose native.                                                                                                                                                                                                                                                                                |
+| Code-barres          | ML Kit Code Scanner (Play Services)                                           | Interface de scan fournie par Google, sans permission caméra à demander.                                                                                                                                                                                                                                                                        |
+| Notifications push   | OneSignal                                                                     | Envoi depuis le backend sans gérer Firebase directement.                                                                                                                                                                                                                                                                                        |
+| Widgets              | Glance                                                                        | Widgets écrits en Compose et rafraîchis par un service.                                                                                                                                                                                                                                                                                         |
+| Thème                | `ColocTheme` (clair, sombre, système)                                         | Palette Coloc et `MaterialTheme.colorScheme`, sans couleur en dur dans les écrans. Les previews `@PagePreviews` affichent chaque écran dans les deux thèmes.                                                                                                                                                                                    |
+| Langues              | Ressources `values` (FR) et `values-en` (EN), choix dans l'appli              | `generateLocaleConfig` active aussi le choix de langue par appli d'Android 13.                                                                                                                                                                                                                                                                  |
+| Performances Compose | UiState immuables, `List` non mutées, références `viewModel::onXxx`           | Moins de recompositions inutiles. Les calculs coûteux sont faits dans le ViewModel.                                                                                                                                                                                                                                                             |
+| Tests                | JUnit, Mockito, MockWebServer, Robolectric, JaCoCo                            | Tests rapides sur la JVM, y compris Room et le rendu Compose, sans émulateur.                                                                                                                                                                                                                                                                   |
 
 ---
 
