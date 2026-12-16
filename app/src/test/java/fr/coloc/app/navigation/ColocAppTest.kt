@@ -50,8 +50,8 @@ class ColocAppTest {
         }
         val pages = listOf(
             Destination.TASKS, Destination.NEXT_TASK, Destination.COLOC_PROFILE,
-            Destination.COURSE, Destination.EXPENSES, Destination.FRIGO,
-            Destination.CHAT, Destination.NOTIFICATIONS,
+            Destination.COURSE, Destination.EXPENSES, Destination.CHAT,
+            Destination.NOTIFICATIONS, Destination.FRIGO,
         )
         pages.forEach {
             requested = it

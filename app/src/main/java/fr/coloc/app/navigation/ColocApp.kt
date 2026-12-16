@@ -75,12 +75,23 @@ internal fun ColocApp(
     }
 
     val openDestination: (String) -> Unit = { route ->
-        val target = if (route == Destination.NEXT_TASK) Destination.TASKS else route
-        val tab = HomeTab.entries.find { it.route == target }
+        val tab = HomeTab.entries.find { it.route == route }
         if (tab != null) {
             selectTab(tab)
-        } else if (target in setOf(
+        } else {
+            navController.navigate(route) { launchSingleTop = true }
+        }
+    }
+
+    LaunchedEffect(requestedPage, currentRoute) {
+        if (requestedPage == null || currentRoute == null || currentRoute in listOf(Destination.LOGIN, Destination.REGISTER)) return@LaunchedEffect
+        val target = if (requestedPage == Destination.NEXT_TASK) Destination.TASKS else requestedPage
+        if (target in setOf(
+                Destination.HOME,
+                Destination.TASKS,
                 Destination.COLOC_PROFILE,
+                Destination.COURSE,
+                Destination.FRIGO,
                 Destination.CHAT,
                 Destination.EXPENSES,
                 Destination.NOTIFICATIONS,
@@ -90,11 +101,6 @@ internal fun ColocApp(
         ) {
             navController.navigate(target) { launchSingleTop = true }
         }
-    }
-
-    LaunchedEffect(requestedPage, currentRoute) {
-        if (requestedPage == null || currentRoute == null || currentRoute in listOf(Destination.LOGIN, Destination.REGISTER)) return@LaunchedEffect
-        openDestination(requestedPage)
         onPageOpened()
     }
 
