@@ -91,14 +91,15 @@ internal data class JoinColocForm(
     val code: String = "",
     val error: String? = null,
 ) {
-    val isValid: Boolean get() = code.length == COLOC_CODE_LENGTH && error == null
+    val isValid: Boolean
+        get() = code.length in COLOC_CODE_RANGE && !code.startsWith('-') && !code.endsWith('-') && error == null
 }
 
-internal const val COLOC_CODE_LENGTH = 6
+internal val COLOC_CODE_RANGE = 4..12
 internal val UNKNOWN_COLOC_CODE_ERROR: String get() = AppText.get(R.string.register_unknown_code)
 
 internal fun normalizeColocCode(input: String): String =
-    input.filter { it.isLetterOrDigit() }.uppercase().take(COLOC_CODE_LENGTH)
+    input.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' || it == '-' }.take(COLOC_CODE_RANGE.last)
 
 // Step 2b
 
@@ -115,7 +116,7 @@ internal data class CreateColocForm(
         get() = name.isNotBlank() && street.isNotBlank() && postalCode.length == POSTAL_CODE_LENGTH && city.isNotBlank()
 }
 
-internal val COLOC_MEMBERS_RANGE = 2..12
+internal val COLOC_MEMBERS_RANGE = 2..6
 internal const val POSTAL_CODE_LENGTH = 5
 
 internal fun normalizePostalCode(input: String): String = input.filter(Char::isDigit).take(POSTAL_CODE_LENGTH)

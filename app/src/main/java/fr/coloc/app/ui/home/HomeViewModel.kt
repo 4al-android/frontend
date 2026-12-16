@@ -63,10 +63,6 @@ internal class HomeViewModel(
             buildInitialState(),
         )
 
-    init {
-        refresh()
-    }
-
     fun refresh() {
         viewModelScope.launch {
             refreshHome()

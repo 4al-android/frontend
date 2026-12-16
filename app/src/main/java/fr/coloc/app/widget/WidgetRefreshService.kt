@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -111,6 +112,26 @@ internal class WidgetRefreshService : JobService() {
                 if (ids.isNotEmpty()) {
                     context.sendBroadcast(android.content.Intent(android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE)
                         .setComponent(provider).putExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
+                }
+            }
+        }
+
+        suspend fun refreshNow(context: Context) {
+            if (samplesEnabled(context)) return
+            val retryAfter = context.getSharedPreferences("widget_refresh", Context.MODE_PRIVATE).getLong("retry_after", 0)
+            if (retryAfter > System.currentTimeMillis()) return refreshInstalled(context)
+            coroutineScope {
+                widgets.forEach { widget ->
+                    launch {
+                        try {
+                            widget.refresh(context)
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Exception) {
+                            Log.w("ColocWidget", "${widget.javaClass.simpleName}: ${error.javaClass.simpleName}")
+                            schedule(context, widget.javaClass)
+                        }
+                    }
                 }
             }
         }

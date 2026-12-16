@@ -37,7 +37,7 @@ internal class WidgetsRepository(
 
     private suspend fun activeColocation(): ActiveColocationDto? = lookup.withLock {
         val session = tokens.session.value ?: return@withLock null
-        if (cachedSession == session && TimeUnit.NANOSECONDS.toMillis(System.nanoTime()) < expiresAt) return@withLock cachedColocation
+        if (cachedColocation != null && cachedSession == session && TimeUnit.NANOSECONDS.toMillis(System.nanoTime()) < expiresAt) return@withLock cachedColocation
         val coloc = me.getMe().colocation
         cachedSession = session
         cachedColocation = coloc
@@ -62,7 +62,8 @@ internal class WidgetsRepository(
         when {
             session == null -> WidgetContent(note = AppText.get(R.string.widget_sign_in))
             card?.session == session -> card.content
-            else -> null
+            kind == WidgetKind.EXPENSES -> null
+            else -> db?.localCard(kind)
         }
     }
 

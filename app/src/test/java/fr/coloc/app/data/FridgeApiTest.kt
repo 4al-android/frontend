@@ -145,6 +145,13 @@ class FridgeApiTest {
         assertEquals(2, adjustBody.getInt("delta"))
     }
 
+    @Test
+    fun neverShowsDemoProductsWithLiveBackend() = runBlocking {
+        assertTrue(repository.products.value.isEmpty())
+        assertTrue(repository.load().isEmpty())
+        assertTrue(requests.isEmpty())
+    }
+
     private fun login() {
         tokens.save(Tokens("access-fridge", "refresh-fridge"), persist = false)
     }

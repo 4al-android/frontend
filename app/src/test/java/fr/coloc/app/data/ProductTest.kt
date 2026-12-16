@@ -20,6 +20,13 @@ class ProductTest {
     }
 
     @Test
+    fun initialHandlesEmptyNamesAndEmoji() {
+        assertEquals("?", Product("1", "", Category.Fresh).initial)
+        assertEquals("L", Product("1", "lait", Category.Fresh).initial)
+        assertEquals("🥚", Product("1", "🥚 œufs", Category.Fresh).initial)
+    }
+
+    @Test
     fun demoMatchesFridgeSummary() {
         assertEquals(listOf(11, 8, 5), Category.entries.map { category ->
             demoProducts.count { it.category == category }

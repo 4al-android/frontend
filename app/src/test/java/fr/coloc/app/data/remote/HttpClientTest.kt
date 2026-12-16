@@ -90,6 +90,24 @@ class HttpClientTest {
     }
 
     @Test
+    fun `seules les modifications réussies signalent un changement`() = runTest {
+        var changes = 0
+        val baseUrl = server.url("/api/v1/").toString()
+        val retrofit = createRetrofit(baseUrl, createHttpClient(baseUrl, tokens) { changes++ })
+        val api = retrofit.create<MeApi>()
+        respond(200, "{}")
+        apiCall { api.getMe() }
+        respond(500)
+        apiCall { api.updateSettings(SettingsInput()) }
+        respond(200, "{}")
+        apiCall { retrofit.create<AuthApi>().login(LoginRequest("e", "p", "d")) }
+        assertEquals(0, changes)
+        respond(200, "{}")
+        apiCall { api.updateSettings(SettingsInput()) }
+        assertEquals(1, changes)
+    }
+
+    @Test
     fun `un refresh refusé déconnecte`() = runTest {
         tokens.save(Tokens("old", "bad"), persist = false)
         respond(401)

@@ -49,7 +49,7 @@
     <string name="register_join_title">Rejoins ta coloc</string>
     <string name="register_join_subtitle">Entre le code d\'invitation envoyé par un de tes colocs.</string>
     <string name="register_join_code">Code d\'invitation</string>
-    <string name="register_join_hint">%1$d/%2$d caractères · Ton coloc le trouve dans les réglages de la coloc.</string>
+    <string name="register_join_hint">%1$d/%2$d caractères max · Ton coloc le trouve dans les réglages de la coloc.</string>
     <string name="register_unknown_code">Ce code ne correspond à aucune coloc.</string>
     <string name="register_profile_title">Dernière étape, %1$s</string>
     <string name="register_profile_subtitle">Aide tes colocs à te reconnaître et choisis tes alertes.</string>

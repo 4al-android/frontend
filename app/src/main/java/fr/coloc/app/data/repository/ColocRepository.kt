@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -87,7 +89,11 @@ internal class ColocRepository(
     private var colocationId: String? = null
     private var loadedSession = tokens?.session?.value
 
-    suspend fun load(): Boolean {
+    private val loading = Mutex()
+
+    suspend fun load(): Boolean = loading.withLock { loadHome() }
+
+    private suspend fun loadHome(): Boolean {
         val session = tokens?.session?.value
         if (session != loadedSession) {
             loadedSession = session

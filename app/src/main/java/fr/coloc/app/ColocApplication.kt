@@ -92,6 +92,8 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -103,6 +105,7 @@ import retrofit2.create
 
 class ColocApplication : Application() {
     private val appScope = MainScope()
+    private val dataChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     private val tokenStore by lazy { TokenStore(getSharedPreferences("session", MODE_PRIVATE)) }
     private val database by lazy { ColocDatabase.create(this) }
     private val clearedSession by lazy { MutableStateFlow(tokenStore.session.value) }
@@ -113,7 +116,7 @@ class ColocApplication : Application() {
     internal fun enterOfflineSession() = tokenStore.enterOfflineSession()
 
     private val httpClient by lazy {
-        createHttpClient(API_BASE_URL, tokenStore, networkAvailability)
+        createHttpClient(API_BASE_URL, tokenStore, networkAvailability) { dataChanges.tryEmit(Unit) }
     }
     private val retrofit by lazy { createRetrofit(API_BASE_URL, httpClient) }
 
@@ -249,6 +252,12 @@ class ColocApplication : Application() {
                 session.takeIf { online && !offlineOnly && tokenStore.isLoggedIn }
             }.distinctUntilChanged().filterNotNull().collect { syncOfflineDataUseCase() }
         }
+        appScope.launch {
+            dataChanges.collect {
+                launch { refreshHomeUseCase() }
+                WidgetRefreshService.refreshNow(this@ColocApplication)
+            }
+        }
         appScope.launch(Dispatchers.IO) {
             WidgetRefreshService.registerPreviews(this@ColocApplication)
         }
@@ -261,6 +270,10 @@ class ColocApplication : Application() {
             }
         })
         pushSubscriptionId()?.let(::registerDevice)
+    }
+
+    internal fun refreshWidgets() {
+        appScope.launch { WidgetRefreshService.refreshNow(this@ColocApplication) }
     }
 
     private fun applyNightMode(mode: ThemeMode) = AppCompatDelegate.setDefaultNightMode(

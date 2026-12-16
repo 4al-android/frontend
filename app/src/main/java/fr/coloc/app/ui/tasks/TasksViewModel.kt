@@ -17,7 +17,6 @@ import fr.coloc.app.domain.usecase.LoadTaskHistoryUseCase
 import fr.coloc.app.domain.usecase.LoadTaskMembersUseCase
 import fr.coloc.app.domain.usecase.LoadTasksBoardUseCase
 import fr.coloc.app.domain.usecase.UndoTaskUseCase
-import fr.coloc.app.widget.WidgetRefreshService
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,7 +32,6 @@ internal class TasksViewModel(
     private val completeTask: CompleteTaskUseCase,
     private val undoTask: UndoTaskUseCase,
     private val deleteTask: DeleteTaskUseCase,
-    private val onWidgetsChanged: () -> Unit = {},
 ) : ViewModel() {
     private val state = MutableStateFlow(TasksUiState())
     val uiState = state.asStateFlow()
@@ -75,7 +73,6 @@ internal class TasksViewModel(
         perform {
             completeTask(taskId)
             reloadActiveTab()
-            onWidgetsChanged()
         }
     }
 
@@ -83,7 +80,6 @@ internal class TasksViewModel(
         perform {
             undoTask(taskId)
             reloadActiveTab()
-            onWidgetsChanged()
         }
     }
 
@@ -91,7 +87,6 @@ internal class TasksViewModel(
         perform {
             deleteTask(taskId)
             reloadActiveTab()
-            onWidgetsChanged()
         }
     }
 
@@ -107,7 +102,6 @@ internal class TasksViewModel(
             createTask(title, assignedTo, dueAtIso, estimatedMinutes)
             onCreated()
             reloadActiveTab()
-            onWidgetsChanged()
         }
     }
 
@@ -223,7 +217,6 @@ internal class TasksViewModel(
                     app.completeTaskUseCase,
                     app.undoTaskUseCase,
                     app.deleteTaskUseCase,
-                    onWidgetsChanged = { WidgetRefreshService.refreshInstalled(app) },
                 )
             }
         }

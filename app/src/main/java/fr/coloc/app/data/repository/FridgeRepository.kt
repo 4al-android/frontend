@@ -25,7 +25,8 @@ internal class FridgeRepository(
     initial: List<Product> = demoProducts,
     private val db: ColocDatabase? = null,
 ) {
-    private val _products = MutableStateFlow(if (tokens?.hasOfflineSession == true) emptyList() else initial)
+    private val hasLiveBackend = api != null && me != null && tokens != null
+    private val _products = MutableStateFlow(if (hasLiveBackend) emptyList() else initial)
     val products: StateFlow<List<Product>> = _products.asStateFlow()
     private var colocationId: String? = null
     private var myId: String? = null
