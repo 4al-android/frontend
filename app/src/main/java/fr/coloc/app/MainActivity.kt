@@ -36,18 +36,22 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val isOnline by colocApplication.networkAvailability.isOnline.collectAsStateWithLifecycle()
             val offlineOnly by colocApplication.offlineOnlySession.collectAsStateWithLifecycle()
+            val pendingNotificationPage by colocApplication.pendingNotificationPage.collectAsStateWithLifecycle()
             val offline = !isOnline || offlineOnly
             LaunchedEffect(offline) {
                 if (offline) WidgetRefreshService.refreshInstalled(colocApplication)
             }
             ColocApp(
                 loggedIn = loggedIn,
-                requestedPage = requestedPage,
+                requestedPage = requestedPage ?: pendingNotificationPage,
                 offline = offline,
                 offlineAccessAvailable = colocApplication.hasOfflineSession,
                 onEnterOffline = colocApplication::enterOfflineSession,
                 onWidgets = { showPicker = true },
-                onPageOpened = { requestedPage = null },
+                onPageOpened = {
+                    if (requestedPage != null) requestedPage = null
+                    else colocApplication.consumePendingNotificationPage()
+                },
             )
             if (showPicker) ColocTheme {
                 WidgetPicker(onDismiss = { showPicker = false })

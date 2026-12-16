@@ -9,6 +9,8 @@ import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.onesignal.OneSignal
+import com.onesignal.notifications.INotificationClickEvent
+import com.onesignal.notifications.INotificationClickListener
 import com.onesignal.user.subscriptions.IPushSubscriptionObserver
 import com.onesignal.user.subscriptions.PushSubscriptionChangedState
 import fr.coloc.app.data.local.TokenStore
@@ -17,6 +19,7 @@ import fr.coloc.app.data.local.shrinkImage
 import fr.coloc.app.data.model.AppLanguage
 import fr.coloc.app.data.model.PickedFile
 import fr.coloc.app.data.model.ThemeMode
+import fr.coloc.app.data.model.resolveNotificationDestination
 import fr.coloc.app.data.remote.API_BASE_URL
 import fr.coloc.app.data.remote.NetworkAvailability
 import fr.coloc.app.data.remote.RealtimeClient
@@ -228,6 +231,13 @@ class ColocApplication : Application() {
     internal val searchNeighborhoodsUseCase by lazy { SearchNeighborhoodsUseCase(mapRepository) }
     internal val loadMyHomeUseCase by lazy { LoadMyHomeUseCase(mapRepository) }
 
+    private val _pendingNotificationPage = MutableStateFlow<String?>(null)
+    internal val pendingNotificationPage: StateFlow<String?> = _pendingNotificationPage.asStateFlow()
+
+    internal fun consumePendingNotificationPage() {
+        _pendingNotificationPage.value = null
+    }
+
     override fun onCreate() {
         super.onCreate()
         AppText.resolver = object : StringResolver {
@@ -262,6 +272,14 @@ class ColocApplication : Application() {
             WidgetRefreshService.registerPreviews(this@ColocApplication)
         }
         OneSignal.initWithContext(this, BuildConfig.ONESIGNAL_APP_ID)
+        OneSignal.Notifications.addClickListener(object : INotificationClickListener {
+            override fun onClick(event: INotificationClickEvent) {
+                resolveNotificationDestination(
+                    additionalData = event.notification.additionalData,
+                    launchUrl = event.notification.launchURL,
+                )?.let { _pendingNotificationPage.value = it }
+            }
+        })
         // L'identifiant d'abonnement arrive (ou change) de façon asynchrone : on le renvoie au serveur
         // à chaque fois, ainsi qu'au démarrage pour une session déjà ouverte.
         OneSignal.User.pushSubscription.addObserver(object : IPushSubscriptionObserver {

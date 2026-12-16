@@ -12,6 +12,9 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import fr.coloc.app.ColocApplication
 import fr.coloc.app.MainActivity
+import fr.coloc.app.data.model.resolveNotificationDestination
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -48,6 +51,7 @@ class ColocAppTest {
         val pages = listOf(
             Destination.TASKS, Destination.NEXT_TASK, Destination.COLOC_PROFILE,
             Destination.COURSE, Destination.EXPENSES, Destination.FRIGO,
+            Destination.CHAT, Destination.NOTIFICATIONS,
         )
         pages.forEach {
             requested = it
@@ -77,5 +81,15 @@ class ColocAppTest {
         assertFalse(controller.get().intent.hasExtra("open_page"))
         controller.newIntent(Intent(app, MainActivity::class.java).putExtra("open_page", Destination.FRIGO))
         controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun `la redirection de notification résout le type, la route et le fallback`() {
+        assertEquals(Destination.CHAT, resolveNotificationDestination(JSONObject(mapOf("type" to "new_message"))))
+        assertEquals(Destination.EXPENSES, resolveNotificationDestination(JSONObject(mapOf("open_page" to "expenses"))))
+        assertEquals(Destination.TASKS, resolveNotificationDestination(JSONObject(mapOf("destination" to "next_task"))))
+        assertEquals(Destination.CHAT, resolveNotificationDestination(null, "coloc://chat"))
+        assertEquals(Destination.NOTIFICATIONS, resolveNotificationDestination(null, null))
+        assertEquals(Destination.NOTIFICATIONS, resolveNotificationDestination(JSONObject(mapOf("type" to "unknown_type"))))
     }
 }

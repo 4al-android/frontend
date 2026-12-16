@@ -74,6 +74,64 @@ internal enum class NotificationType {
     }
 }
 
+private val knownRoutes = setOf(
+    Destination.HOME,
+    Destination.FRIGO,
+    Destination.COURSE,
+    Destination.PROFILE,
+    Destination.COLOC_PROFILE,
+    Destination.TASKS,
+    Destination.NOTIFICATIONS,
+    Destination.EXPENSES,
+    Destination.CHAT,
+    Destination.MAP,
+)
+
+private val routeKeys = listOf("open_page", "route", "destination", "page")
+private val typeKeys = listOf("type", "notification_type", "notificationType")
+
+internal fun resolveNotificationDestination(
+    additionalData: org.json.JSONObject?,
+    launchUrl: String? = null,
+): String? {
+    if (additionalData != null) {
+        for (key in routeKeys) {
+            val raw = additionalData.optString(key, "").trim()
+            if (raw.isNotEmpty()) {
+                normalizeRoute(raw)?.let { return it }
+            }
+        }
+        for (key in typeKeys) {
+            val raw = additionalData.optString(key, "").trim()
+            if (raw.isNotEmpty()) {
+                NotificationType.fromBackend(raw).destination?.let { return it }
+            }
+        }
+    }
+    if (!launchUrl.isNullOrBlank()) {
+        val candidate = extractRouteFromUrl(launchUrl.trim())
+        if (candidate != null) {
+            normalizeRoute(candidate)?.let { return it }
+        }
+    }
+    return Destination.NOTIFICATIONS
+}
+
+private fun normalizeRoute(raw: String): String? {
+    val lower = raw.lowercase()
+    if (lower == Destination.NEXT_TASK) return Destination.TASKS
+    if (lower in knownRoutes) return lower
+    return NotificationType.fromBackend(lower).destination
+}
+
+private fun extractRouteFromUrl(url: String): String? = try {
+    val uri = java.net.URI(url)
+    val segments = uri.path?.split('/')?.filter { it.isNotBlank() }.orEmpty()
+    segments.lastOrNull() ?: uri.host
+} catch (_: Exception) {
+    null
+}
+
 internal data class Notification(
     val id: String,
     val type: NotificationType,

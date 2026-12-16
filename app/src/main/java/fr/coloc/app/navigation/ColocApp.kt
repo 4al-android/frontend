@@ -74,12 +74,27 @@ internal fun ColocApp(
         }
     }
 
-    LaunchedEffect(requestedPage, currentRoute) {
-        if (requestedPage == null || currentRoute == null || currentRoute in listOf(Destination.LOGIN, Destination.REGISTER)) return@LaunchedEffect
-        val target = if (requestedPage == Destination.NEXT_TASK) Destination.TASKS else requestedPage
-        if (target in setOf(Destination.TASKS, Destination.COLOC_PROFILE, Destination.COURSE, Destination.FRIGO, Destination.CHAT, Destination.EXPENSES)) {
+    val openDestination: (String) -> Unit = { route ->
+        val target = if (route == Destination.NEXT_TASK) Destination.TASKS else route
+        val tab = HomeTab.entries.find { it.route == target }
+        if (tab != null) {
+            selectTab(tab)
+        } else if (target in setOf(
+                Destination.COLOC_PROFILE,
+                Destination.CHAT,
+                Destination.EXPENSES,
+                Destination.NOTIFICATIONS,
+                Destination.MAP,
+                Destination.PROFILE,
+            )
+        ) {
             navController.navigate(target) { launchSingleTop = true }
         }
+    }
+
+    LaunchedEffect(requestedPage, currentRoute) {
+        if (requestedPage == null || currentRoute == null || currentRoute in listOf(Destination.LOGIN, Destination.REGISTER)) return@LaunchedEffect
+        openDestination(requestedPage)
         onPageOpened()
     }
 
@@ -183,14 +198,7 @@ internal fun ColocApp(
                     page {
                         NotificationsScreen(
                             onBack = { navController.popBackStack() },
-                            onOpenDestination = { route ->
-                                val tab = HomeTab.entries.find { it.route == route }
-                                if (tab != null) {
-                                    selectTab(tab)
-                                } else {
-                                    navController.navigate(route) { launchSingleTop = true }
-                                }
-                            },
+                            onOpenDestination = openDestination,
                         )
                     }
                 }
