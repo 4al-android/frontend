@@ -28,13 +28,16 @@ internal fun createHttpClient(
     baseUrl: String,
     tokens: TokenStore,
     availability: NetworkAvailability? = null,
+    onDataChanged: () -> Unit = {},
 ): OkHttpClient {
     val base = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
     val refresher = createRetrofit(baseUrl, base).create<AuthApi>()
-    val builder = base.newBuilder().addInterceptor(AuthInterceptor(tokens))
+    val builder = base.newBuilder()
+        .addInterceptor(DataChangeInterceptor(onDataChanged))
+        .addInterceptor(AuthInterceptor(tokens))
     if (availability != null) builder.addInterceptor(OfflineInterceptor(baseUrl, tokens, availability))
     return builder.authenticator(TokenAuthenticator(tokens, refresher)).build()
 }

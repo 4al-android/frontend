@@ -43,7 +43,7 @@ class RegisterViewModelTest {
     private fun filledViewModel() = newViewModel().apply {
         onAccount(account)
         onCreate(CreateColocForm(name = "Coloc Voltaire", street = "12 rue Saint-Maur", postalCode = "75011", city = "Paris"))
-        onJoin(JoinColocForm(code = "VOLT42"))
+        onJoin(JoinColocForm(code = "VOLT42VOLT42"))
     }
 
 
@@ -146,30 +146,33 @@ class RegisterViewModelTest {
     @Test
     fun `code d'invitation nettoyé et exigé`() {
         val vm = newViewModel()
-        vm.onJoin(JoinColocForm(code = "ab-12 cd99"))
-        assertEquals("AB12CD", vm.uiState.value.join.code)
-        assertTrue(JoinColocForm(code = "AB12CD").isValid)
-        assertFalse(JoinColocForm(code = "AB12").isValid)
+        vm.onJoin(JoinColocForm(code = " vlt-4827é"))
+        assertEquals("VLT-4827", vm.uiState.value.join.code)
+        assertTrue(vm.uiState.value.join.isValid)
+        vm.onJoin(JoinColocForm(code = "abcd-efgh-ijkl"))
+        assertEquals("ABCD-EFGH-IJ", vm.uiState.value.join.code)
+        assertTrue(JoinColocForm(code = "AB12").isValid)
+        listOf("AB1", "-AB12", "AB12-", "ABCDEFGHIJKLM").forEach { assertFalse(it, JoinColocForm(code = it).isValid) }
     }
 
     @Test
     fun `code inconnu - erreur qui bloque puis s'efface à la saisie`() {
         val vm = newViewModel()
-        vm.onJoin(JoinColocForm(code = "ZZZ999"))
+        vm.onJoin(JoinColocForm(code = "ZZZ999ZZZ999"))
         vm.onUnknownColocCode()
         val join = vm.uiState.value.join
         assertEquals(UNKNOWN_COLOC_CODE_ERROR, join.error)
         assertFalse(join.isValid)
-        vm.onJoin(join.copy(code = "ZZZ998"))
+        vm.onJoin(join.copy(code = "ZZZ999ZZZ998"))
         assertNull(vm.uiState.value.join.error)
     }
 
     @Test
     fun `l'erreur reste si le code ne change pas`() {
         val vm = newViewModel()
-        vm.onJoin(JoinColocForm(code = "ZZZ999"))
+        vm.onJoin(JoinColocForm(code = "ZZZ999ZZZ999"))
         vm.onUnknownColocCode()
-        vm.onJoin(vm.uiState.value.join.copy(code = "zzz-999"))
+        vm.onJoin(vm.uiState.value.join.copy(code = "zzz999 zzz999"))
         assertEquals(UNKNOWN_COLOC_CODE_ERROR, vm.uiState.value.join.error)
     }
 
@@ -180,7 +183,7 @@ class RegisterViewModelTest {
         vm.onCreate(CreateColocForm(members = 1))
         assertEquals(2, vm.uiState.value.create.members)
         vm.onCreate(CreateColocForm(members = 99))
-        assertEquals(12, vm.uiState.value.create.members)
+        assertEquals(6, vm.uiState.value.create.members)
     }
 
     @Test
@@ -254,7 +257,7 @@ class RegisterViewModelTest {
         val vm = filledViewModel()
         vm.finish(ColocChoice.JOIN)
         assertTrue(vm.uiState.value.finished)
-        assertEquals("VOLT42", backend.colocations.joined.single().first)
+        assertEquals("VOLT42VOLT42", backend.colocations.joined.single().first)
         assertTrue(backend.colocations.rooms.isEmpty())
         assertTrue(backend.me.avatars.isEmpty())
     }
@@ -293,7 +296,7 @@ class RegisterViewModelTest {
         }
 
         backend.colocations.failure = null
-        vm.onJoin(JoinColocForm(code = "VOLT43"))
+        vm.onJoin(JoinColocForm(code = "VOLT42VOLT43"))
         repeat(2) { vm.onNext() }
         assertTrue(vm.uiState.value.finished)
         assertEquals(1, backend.auth.registrations.size)

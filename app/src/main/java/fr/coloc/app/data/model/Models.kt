@@ -25,6 +25,9 @@ internal fun initialsForName(name: String): String {
     }
 }
 
+private fun productInitial(name: String): String =
+    if (name.isEmpty()) "?" else name.take(name.offsetByCodePoints(0, 1)).uppercase()
+
 internal data class Product(
     val id: String,
     val name: String,
@@ -36,7 +39,7 @@ internal data class Product(
     val unit: String? = null,
     val amountPerUnit: Int = 1,
     val lowStockThreshold: Int = 0,
-    val initial: String = name.take(name.offsetByCodePoints(0, 1)).uppercase(),
+    val initial: String = productInitial(name),
 ) {
     constructor(
         id: Int,
@@ -49,7 +52,7 @@ internal data class Product(
         unit: String? = null,
         amountPerUnit: Int = 1,
         lowStockThreshold: Int = 0,
-        initial: String = name.take(name.offsetByCodePoints(0, 1)).uppercase(),
+        initial: String = productInitial(name),
     ) : this(id.toString(), name, category, quantity, owner, mine, expiresIn, unit, amountPerUnit, lowStockThreshold, initial)
 
     val active get() = quantity > 0

@@ -13,7 +13,7 @@ internal abstract class CollectionWidget(private val kind: WidgetKind) : GlanceA
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
-        WidgetRefreshService.schedule(context, javaClass)
+        WidgetRefreshService.schedule(context, javaClass, userInitiated = true)
     }
 
     internal suspend fun refresh(context: Context) {

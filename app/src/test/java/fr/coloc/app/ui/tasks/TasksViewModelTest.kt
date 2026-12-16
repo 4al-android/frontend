@@ -52,7 +52,6 @@ class TasksViewModelTest {
     )
 
     private val members = listOf(TaskMember("u1", "Rémy"), TaskMember("u2", "Léa"))
-    private var widgetRefreshes = 0
     private val repository = mock<TasksRepository> {
         onBlocking { loadBoard(any(), any()) } doReturn board(task("t1", "Poubelles"))
         onBlocking { loadMembers() } doReturn members
@@ -68,7 +67,6 @@ class TasksViewModelTest {
         CompleteTaskUseCase(repository),
         UndoTaskUseCase(repository),
         DeleteTaskUseCase(repository),
-        onWidgetsChanged = { widgetRefreshes++ },
     )
 
     @Test
@@ -136,7 +134,6 @@ class TasksViewModelTest {
         verifyBlocking(repository) { undo("t1") }
         verifyBlocking(repository) { delete("t1") }
         verifyBlocking(repository, times(3)) { loadBoard(TaskScope.MINE, false) }
-        assertEquals(3, widgetRefreshes)
     }
 
     @Test
@@ -149,7 +146,6 @@ class TasksViewModelTest {
         vm.create("Courses", "u2", "2026-11-05T20:00:00Z", 30) { created++ }
         verifyBlocking(repository) { create("Courses", "u2", "2026-11-05T20:00:00Z", 30) }
         assertEquals(1, created)
-        assertEquals(1, widgetRefreshes)
     }
 
     @Test

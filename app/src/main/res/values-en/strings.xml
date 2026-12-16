@@ -49,7 +49,7 @@
     <string name="register_join_title">Join your flatshare</string>
     <string name="register_join_subtitle">Enter the invite code sent by one of your flatmates.</string>
     <string name="register_join_code">Invite code</string>
-    <string name="register_join_hint">%1$d/%2$d characters · Your flatmate finds it in the flatshare settings.</string>
+    <string name="register_join_hint">%1$d/%2$d characters max · Your flatmate finds it in the flatshare settings.</string>
     <string name="register_unknown_code">This code doesn\'t match any flatshare.</string>
     <string name="register_profile_title">Last step, %1$s</string>
     <string name="register_profile_subtitle">Help your flatmates recognise you and pick your alerts.</string>

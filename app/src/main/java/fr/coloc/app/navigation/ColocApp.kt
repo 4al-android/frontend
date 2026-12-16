@@ -52,7 +52,9 @@ internal fun ColocApp(
 ) {
     val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-    val fridgeViewModel: FridgeViewModel = viewModel(factory = FridgeViewModel.Factory)
+    val fridgeViewModel: FridgeViewModel? =
+        if (currentRoute == null || currentRoute == Destination.LOGIN || currentRoute == Destination.REGISTER) null
+        else viewModel(factory = FridgeViewModel.Factory)
     var addProduct by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(offline) { if (offline) addProduct = false }
@@ -176,7 +178,7 @@ internal fun ColocApp(
                 composable(Destination.MAP) {
                     MapScreen(onBack = { navController.popBackStack() })
                 }
-                composable(Destination.FRIGO) { page { FridgeScreen(fridgeViewModel) } }
+                composable(Destination.FRIGO) { page { fridgeViewModel?.let { FridgeScreen(it) } } }
                 composable(Destination.NOTIFICATIONS) {
                     page {
                         NotificationsScreen(
@@ -224,7 +226,7 @@ internal fun ColocApp(
             AddProductDialog(
                 onDismiss = { addProduct = false },
                 onAdd = { name, mine ->
-                    fridgeViewModel.onAdd(name, mine)
+                    fridgeViewModel?.onAdd(name, mine)
                     selectTab(HomeTab.FRIGO)
                     addProduct = false
                 },

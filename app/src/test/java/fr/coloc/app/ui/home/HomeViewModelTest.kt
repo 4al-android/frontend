@@ -70,6 +70,7 @@ class HomeViewModelTest {
         assertEquals("Léa", vm.uiState.value.userName)
         assertEquals(1f, vm.uiState.value.progress)
         assertEquals(0, vm.uiState.value.unreadMessages)
+        vm.refresh()
         verifyBlocking(repository) { load() }
     }
 

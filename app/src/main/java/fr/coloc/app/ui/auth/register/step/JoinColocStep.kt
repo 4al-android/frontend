@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import fr.coloc.app.R
 import fr.coloc.app.ui.PagePreviews
 import fr.coloc.app.ui.PreviewPage
-import fr.coloc.app.ui.auth.register.COLOC_CODE_LENGTH
+import fr.coloc.app.ui.auth.register.COLOC_CODE_RANGE
 import fr.coloc.app.ui.auth.register.JoinColocForm
 import fr.coloc.app.ui.auth.register.UNKNOWN_COLOC_CODE_ERROR
 import fr.coloc.app.ui.components.ColocTextField
@@ -44,7 +44,7 @@ internal fun JoinColocStep(
                 keyboardType = KeyboardType.Ascii,
                 autoCorrectEnabled = false,
             ),
-            placeholder = "AB12CD",
+            placeholder = "VLT-4827",
         )
         Spacer(Modifier.height(8.dp))
         val error = form.error
@@ -52,7 +52,7 @@ internal fun JoinColocStep(
             Label(error, 14, 600, colors.warning)
         } else {
             Label(
-                stringResource(R.string.register_join_hint, form.code.length, COLOC_CODE_LENGTH),
+                stringResource(R.string.register_join_hint, form.code.length, COLOC_CODE_RANGE.last),
                 13, 500, colors.muted,
             )
         }
@@ -61,12 +61,12 @@ internal fun JoinColocStep(
 
 @PagePreviews
 @Composable
-private fun JoinColocStepPreview() = PreviewPage { JoinColocStep(JoinColocForm(code = "VOLT42"), {}) }
+private fun JoinColocStepPreview() = PreviewPage { JoinColocStep(JoinColocForm(code = "VLT-4827"), {}) }
 
 @PagePreviews
 @Composable
 private fun JoinColocStepErrorPreview() = PreviewPage {
-    JoinColocStep(JoinColocForm(code = "ZZZ999", error = UNKNOWN_COLOC_CODE_ERROR), {})
+    JoinColocStep(JoinColocForm(code = "ZZZ-9999", error = UNKNOWN_COLOC_CODE_ERROR), {})
 }
 
 @PagePreviews

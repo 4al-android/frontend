@@ -86,12 +86,6 @@ private fun ColocProfileContent(
 @Composable
 private fun ColocHeaderCard(data: ColocProfileData) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(
-            Modifier.size(56.dp).clip(RoundedCornerShape(18.dp)).background(colors.accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Glyph(R.drawable.fig_home, 28.dp, Color.White)
-        }
         Label(data.name, 28, 800, line = 36, tracking = -0.5)
         if (data.address.isNotBlank()) {
             Label(data.address, 14, 600, colors.muted)
